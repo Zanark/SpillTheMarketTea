@@ -35,6 +35,14 @@ news, not test stories. Actual desktop route completion was checked for all six
 sections, and the 390px menu/containment checks passed. No source success,
 licensed quote access, Pages redesign publication or human acceptance is claimed.
 
+**Recurring-review correction:** Next/Save/Undo now cancel any held gesture
+before changing stories. Otherwise removing a captured DOM card did not clear
+the component's pointer ref: releasing the mouse over its replacement could
+skip again or save the wrong story. A real mouse-held plus keyboard-Next/Undo
+browser regression failed before the fix and passed afterward. The subsequent
+single development-browser run passed all10 behavior cases, with the separate
+production-only case skipped.
+
 ## 5.1 The owner's direction
 
 The home feed should present one news item, not a dashboard of competing cards.

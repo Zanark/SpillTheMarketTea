@@ -14,7 +14,8 @@ Acceptance criteria:
 - Solution builds and API contract/failure tests pass.
 - Domain has no ASP.NET, EF Core or provider SDK dependency.
 - No success-shaped fixture fallback or credential-bearing frontend setting exists.
-Completion evidence: Five-project solution, actual-source list, health/OpenAPI/categories and entitlement failure implemented; 18 tests and formatting pass. Actual loopback routes exercised. Separate source-detail contract remains unimplemented.
+Completion evidence: Five-project solution, actual-source list, health/OpenAPI/categories and entitlement failure implemented; 24 tests and formatting pass, including six origin-integration cases. Exact GET-only CORS origins cover the original port3100 reader and current port3101 review lane, with unrelated origins/ports excluded. Actual loopback routes were previously exercised. Separate source-detail contract remains unimplemented; origin tests do not establish provider availability.
 Completion log:
 - 2026-12-08: Installed .NET 10 SDK verified.
 - 2026-12-08: Built/tested modular API; linked deadline covers stalled response bodies and preserves caller cancellation.
+- 2026-12-08: Reproduced both missing port3101 browser-access headers; corrected exact loopback origins and verified all24 tests plus formatting.

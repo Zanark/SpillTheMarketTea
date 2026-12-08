@@ -3,7 +3,7 @@
 Repository: Zanark/SpillTheMarketTea (public). Dedicated linked Project:
 https://github.com/users/Zanark/projects/18.
 
-Twelve finite MT-NN workstreams map one-to-one to repository issues and Project
+Thirteen finite MT-NN workstreams map one-to-one to repository issues and Project
 issue-items. Index 00 and perpetual ledger 99 are excluded. Local numbered TODOs
 own public-safe managed issue bodies; comments stay untouched. Project status
 uses actual discovered Todo / In Progress / Done options. BLOCKED stays open/Todo

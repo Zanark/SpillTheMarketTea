@@ -32,20 +32,6 @@ function StoryDeck({ stories }: { stories: Story[] }) {
     }
   }, [position]);
 
-  const act = (action: "save" | "next") => {
-    if (!story || locked.current) return;
-    locked.current = true;
-    if (action === "save" && !saveForLater(story.id)) {
-      setNotice("Could not save. Your reading position has not changed.");
-      locked.current = false;
-      return;
-    }
-    setNotice(action === "save" ? "Saved to this browser. Next story." : "Next story.");
-    setPrevious(position);
-    moved.current = true;
-    setPosition(position + 1);
-  };
-
   const cancel = useCallback((element: HTMLElement) => {
     const current = gesture.current;
     gesture.current = null;
@@ -58,6 +44,20 @@ function StoryDeck({ stories }: { stories: Story[] }) {
     window.addEventListener("blur", stop);
     return () => window.removeEventListener("blur", stop);
   }, [cancel]);
+  const act = (action: "save" | "next") => {
+    if (!story || locked.current) return;
+    if (surface.current) cancel(surface.current);
+    locked.current = true;
+    if (action === "save" && !saveForLater(story.id)) {
+      setNotice("Could not save. Your reading position has not changed.");
+      locked.current = false;
+      return;
+    }
+    setNotice(action === "save" ? "Saved to this browser. Next story." : "Next story.");
+    setPrevious(position);
+    moved.current = true;
+    setPosition(position + 1);
+  };
   const pointerDown = (event: PointerEvent<HTMLElement>) => {
     if (!event.isPrimary) { cancel(event.currentTarget); return; }
     if (locked.current || event.button !== 0 || window.getSelection()?.toString()
@@ -108,6 +108,7 @@ function StoryDeck({ stories }: { stories: Story[] }) {
       <button onClick={() => act("save")} disabled={!story} aria-label={story ? `${saved.includes(story.id) ? "Keep saved and next" : "Save"} ${story.title}` : "Save story"}><ArrowLeft size={16} /><Bookmark size={18} /><span>{story && saved.includes(story.id) ? "Saved · next" : "Save & next"}</span></button>
       <button className="undo-action" disabled={previous === null} onClick={() => {
         if (previous === null || locked.current) return;
+        if (surface.current) cancel(surface.current);
         locked.current = true; moved.current = true; setPosition(previous); setPrevious(null);
         setNotice("Previous story. Saved links are unchanged.");
       }}><Undo2 size={17} /><span>Undo</span></button>

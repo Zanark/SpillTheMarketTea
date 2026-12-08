@@ -50,6 +50,14 @@ development-browser evidence, not static-export/base-path qualification.
 Transport interception exists only inside isolated test browser contexts.
 The owner's real preview continues requesting actual source data.
 
+The optional API's read-only CORS policy explicitly permits both loopback host
+spellings on ports3100 and3101. Other origins/ports are not enabled. The
+recurring review reproduced the missing3101 access header before correcting
+the allowlist; six origin integration cases now cover allowed and rejected
+origins. All24 .NET cases and formatting passed. The current development-browser
+suite passed10 behavioral cases in one run, with its production-only case
+explicitly skipped;22 unit cases and frontend lint/types also passed.
+
 ## Optional API
 
 Requirements: .NET 10 SDK. Open a separate terminal:

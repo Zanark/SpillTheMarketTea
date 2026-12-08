@@ -45,6 +45,35 @@ public sealed class ApiTests
         Assert.Contains("MARKET_ENTITLEMENT_REQUIRED", await response.Content.ReadAsStringAsync());
     }
 
+    [Theory]
+    [InlineData("http://127.0.0.1:3100")]
+    [InlineData("http://localhost:3100")]
+    [InlineData("http://127.0.0.1:3101")]
+    [InlineData("http://localhost:3101")]
+    public async Task Documented_local_readers_can_access_the_api(string origin)
+    {
+        await using var app = CreateApp(false);
+        using var client = app.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/categories");
+        request.Headers.Add("Origin", origin);
+        using var response = await client.SendAsync(request);
+        response.EnsureSuccessStatusCode();
+        Assert.Equal(origin, Assert.Single(response.Headers.GetValues("Access-Control-Allow-Origin")));
+    }
+
+    [Theory]
+    [InlineData("http://localhost:3102")]
+    [InlineData("https://example.com")]
+    public async Task Other_origins_do_not_receive_browser_access(string origin)
+    {
+        await using var app = CreateApp(false);
+        using var client = app.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/categories");
+        request.Headers.Add("Origin", origin);
+        using var response = await client.SendAsync(request);
+        Assert.False(response.Headers.Contains("Access-Control-Allow-Origin"));
+    }
+
     private static WebApplicationFactory<Program> CreateApp(bool fail) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.ConfigureServices(services =>
         {

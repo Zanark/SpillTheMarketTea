@@ -190,3 +190,31 @@ test("a failed storage write does not advance or claim a saved story", async ({ 
   await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Could not save" })).toBeVisible();
 });
+
+test("keyboard navigation cancels a held drag instead of applying it to the next story", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+  const card = page.locator(".swipe-story");
+  await expect(card).toBeVisible();
+  const box = (await card.boundingBox())!;
+  await page.mouse.move(box.x + 18, box.y + 18);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 238, box.y + 18, { steps: 6 });
+  await page.getByRole("button", { name: "Next story", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: payload.articles[1].title })).toBeFocused();
+  await page.mouse.up();
+  await expect(page.getByRole("heading", { name: payload.articles[1].title })).toBeVisible();
+  await expect(page.getByRole("heading", { name: payload.articles[2].title })).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const secondBox = (await card.boundingBox())!;
+  await page.mouse.move(secondBox.x + secondBox.width - 18, secondBox.y + 18);
+  await page.mouse.down();
+  await page.mouse.move(secondBox.x + secondBox.width - 238, secondBox.y + 18, { steps: 6 });
+  await page.getByRole("button", { name: "Undo", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeFocused();
+  await page.mouse.up();
+  await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("market-tea.reader.v1")!).saved)).toEqual([]);
+});

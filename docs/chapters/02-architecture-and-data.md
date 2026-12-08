@@ -22,7 +22,10 @@ secret. Pages serves static assets only: it does not run ASP.NET, retain feed
 history, proxy arbitrary URLs or protect API keys. The optional API has a fixed
 upstream endpoint and supplies additional source-boundary control, not a way to
 evade provider throttling. Its local CORS allowlist is limited to the documented
-reader development origins on port 3100.
+reader development origins: `http://127.0.0.1:3100`, `http://localhost:3100`,
+`http://127.0.0.1:3101` and `http://localhost:3101`. Port3101 is the active
+redesign preview. The exact allowlist still permits only GET; unrelated origins
+and ports receive no browser-access header. CORS is not authentication.
 
 The five .NET projects are Domain, Application, Infrastructure, Api and Tests.
 Domain owns source-record validity. Application owns the source port, snapshot,

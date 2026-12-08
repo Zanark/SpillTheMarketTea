@@ -1,5 +1,42 @@
 # Architecture review record
 
+## 2026-12-08, 13:29 IST - Candidate-wide boundary review
+
+Reviewed the current tracked first-party inventory against the handbook-derived
+product/data contracts and numbered workstreams. Re-read gesture/queue ownership,
+the API composition, domain/application/source adapter, source/API tests, detail
+reader, Learn/About/layout, tracking synchronizer, static server and delivery
+workflow. Reused the earlier evidence for unchanged thin route wrappers,
+dependency configuration and source-validation code; no new publication,
+entitlement, physical-device or whole-product completion is inferred.
+
+Two tightly coupled defects were reproduced before correction:
+
+1. **A DOM lifecycle is not a logical-operation boundary.** Start a horizontal
+   mouse drag, activate Next with the keyboard while holding the mouse, then
+   release over the new story. The old pointer ref survived its DOM card and
+   advanced again. Cancel capture, displacement and gesture state before each
+   semantic Save/Next/Undo. The regression now checks keyboard Next and Undo,
+   including that Undo does not accidentally save the prior story.
+2. **Local-hosting changes cross the API boundary.** The new port3101 reader was
+   documented but absent from the API's exact CORS allowlist. Both new-origin
+   integration cases failed before the fix. Add only the two documented loopback
+   spellings on3101; retain GET-only access and reject unrelated origins/ports.
+   The test asserts browser-access headers, not a fictional HTTP403 policy.
+
+After correction, all24 .NET cases and formatting passed; frontend lint/types,
+22 unit cases and all10 development-browser cases passed. The production-only
+case explicitly skipped against the running development server. Test contexts
+intercept their own transport only; the user-facing reader still contacts the
+real provider. No existing app was stopped/restarted for this review.
+
+The modular monolith, fixed upstream adapter, strict source/provenance limits,
+URL-only saves and honest unavailable states remain appropriate. Do not invent
+microservices or bypass provider limits in response to these ownership/configuration
+bugs. New static-export/base-path qualification, licensed prices, durable ingestion,
+source-detail authoring, real touch/Safari, screen-reader and human acceptance
+remain separate open work rather than silently closed review findings.
+
 ## 2026-12-08 - First swipe candidate, live-review boundary
 
 Reviewed the candidate frontend delta against the unchanged backend/source

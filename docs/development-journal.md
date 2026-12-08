@@ -2,6 +2,32 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-08, 13:29 IST - Reproduced cross-boundary review fixes
+
+The recurring codebase/architecture review compared the tracked inventory and
+current implementation with the handbook-derived source, feature-preservation
+and modularity contracts. It found two concrete integration problems, not a
+reason for an architectural rewrite.
+
+A native held mouse drag could survive a keyboard Next operation because its
+React ref outlived the replaced article DOM. Mouse release then acted on a
+different story. Added a failing regression, cancelled the gesture before each
+semantic Next/Save/Undo, and extended the case to keyboard Undo and unchanged
+bookmarks. This is operation-owned cancellation, not a blanket prevention of
+native vertical reading or selection.
+
+Separately, the API still allowed only the original port3100 origin although
+the owner reviews development on3101. Both new origin cases failed. Added only
+the exact localhost/127.0.0.1 spellings on3101, preserving GET-only access.
+Original origins and unrelated-origin/port rejection are covered too. These
+in-memory integration checks do not prove an external provider is available.
+
+All24 .NET cases and formatting passed. Frontend lint/types,22 unit cases and
+all10 development-browser cases passed in one run; production-only hosting
+qualification was explicitly skipped rather than claimed. The live preview
+remains separate from main/Pages, no user browser profile was driven, and no
+fictional records were added to its data path.
+
 ## 2026-12-08 - Live local editorial candidate
 
 Created an isolated `design/swipe-reader` worktree rather than changing the

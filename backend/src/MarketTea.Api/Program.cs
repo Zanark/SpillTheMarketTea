@@ -12,7 +12,8 @@ builder.Services.AddHttpClient<INewsSource, GdeltNewsSource>(client =>
 });
 builder.Services.AddScoped<GetCurrentNews>();
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
-    policy.WithOrigins("http://127.0.0.1:3100", "http://localhost:3100").WithMethods("GET")));
+    policy.WithOrigins("http://127.0.0.1:3100", "http://localhost:3100",
+        "http://127.0.0.1:3101", "http://localhost:3101").WithMethods("GET")));
 builder.Services.AddProblemDetails();
 var app = builder.Build();
 app.UseExceptionHandler();
