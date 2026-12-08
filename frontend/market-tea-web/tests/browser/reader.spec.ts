@@ -148,7 +148,7 @@ test("RSS-supported story keeps Tea short, ELI5 playful and all research inside 
   await expect(page.getByRole("tabpanel").locator(".tea-hook")).toHaveCount(0);
 });
 
-test("stock badges lead every card, empty coverage stays empty and generation is explicit", async ({ page }) => {
+test("stock badges lead every card, empty coverage stays empty and active Tea brews once", async ({ page }) => {
   test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "Local editorial contract requires the backend origin.");
   const article = { ...payload.articles[0], title: "TCS quarterly earnings reported in India",
     url: "https://www.livemint.com/test-ai-tcs", publishedAt: current.toISOString(), publisher: "Mint",
@@ -180,9 +180,6 @@ test("stock badges lead every card, empty coverage stays empty and generation is
   const badges = opening.locator(".stock-impacts");
   await expect(badges).toContainText("Tata Consultancy Services");
   expect(await opening.evaluate(element => element.firstElementChild?.classList.contains("stock-impacts"))).toBe(true);
-  await expect(page.getByRole("button", { name: "Brew this story" })).toBeVisible();
-  expect(generations).toBe(0);
-  await page.getByRole("button", { name: "Brew this story" }).click();
   await expect(opening.locator(".impact-potential-upside")).toBeVisible();
   expect(generations).toBe(1);
   await page.getByRole("heading", { name: article.title }).click();
@@ -196,6 +193,28 @@ test("stock badges lead every card, empty coverage stays empty and generation is
   await expect(page.locator(".story-opening .stock-impacts")).toHaveCount(0);
   await expect(page.getByText("No stock-specific assessment", { exact: true })).toHaveCount(0);
   expect(generations).toBe(1);
+});
+
+test("active-story writer failure stops and permits an explicit retry without list fan-out", async ({ page }) => {
+  test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "Local editorial contract requires the backend origin.");
+  let generations = 0;
+  await page.route("**/api/v1/editorial?**", route => {
+    if (route.request().method() === "POST") {
+      generations++;
+      return route.fulfill({ status: 429, json: { detail: "The writer is working on another story. Try again shortly." } });
+    }
+    return route.fulfill({ json: { status: "not-generated", configured: true, stocks: [], editorial: null } });
+  });
+  await page.goto("./");
+  const alert = page.getByRole("region", { name: "Spill the Tea", exact: true }).getByRole("alert");
+  await expect(alert).toHaveText("The writer is working on another story. Try again shortly.");
+  expect(generations).toBe(1);
+  await page.getByRole("button", { name: "Brew this story" }).click();
+  await expect(alert).toHaveText("The writer is working on another story. Try again shortly.");
+  expect(generations).toBe(2);
+  await navigate(page, /^Companies/);
+  await expect(page.locator(".story-card").first()).toBeVisible();
+  expect(generations).toBe(2);
 });
 
 for (const width of [1280, 320]) {

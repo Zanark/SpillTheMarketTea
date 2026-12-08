@@ -40,4 +40,11 @@ describe("AI editorial receipts", () => {
     expect(() => parseEditorial(payload, story)).toThrow();
     expect(() => stockMentions([{ symbol: "TCS", name: "TCS" }, { symbol: "TCS", name: "TCS" }])).toThrow();
   });
+  it("preserves prompt revisions as provenance without pinning the wire contract to v1", () => {
+    const payload = ready();
+    payload.editorial.promptVersion = "grounded-tea-v4-reviewed";
+    expect(parseEditorial(payload, story).editorial?.promptVersion).toBe("grounded-tea-v4-reviewed");
+    payload.editorial.promptVersion = "";
+    expect(() => parseEditorial(payload, story)).toThrow(/invalid evidence/);
+  });
 });

@@ -127,10 +127,42 @@ public sealed class EditorialTests
         using var requestJson = JsonDocument.Parse(body!);
         Assert.Equal("test-model", requestJson.RootElement.GetProperty("model").GetString());
         Assert.False(requestJson.RootElement.GetProperty("stream").GetBoolean());
+        var format = requestJson.RootElement.GetProperty("response_format");
+        Assert.Equal("json_schema", format.GetProperty("type").GetString());
+        Assert.True(format.GetProperty("json_schema").GetProperty("strict").GetBoolean());
+        var properties = format.GetProperty("json_schema").GetProperty("schema").GetProperty("properties");
+        var inference = properties.GetProperty("shareholder").GetProperty("anyOf")[0].GetProperty("properties");
+        Assert.Equal(1, inference.GetProperty("evidenceQuotes").GetProperty("minItems").GetInt32());
+        Assert.Equal("TCS reported quarterly revenue growth.",
+            inference.GetProperty("evidenceQuotes").GetProperty("items").GetProperty("enum")[1].GetString());
+        Assert.Equal("TCS", properties.GetProperty("impacts").GetProperty("items")
+            .GetProperty("properties").GetProperty("symbol").GetProperty("enum")[0].GetString());
         var input = requestJson.RootElement.GetProperty("messages")[1].GetProperty("content").GetString()!;
         Assert.Contains(Article.Excerpt!, input);
         Assert.DoesNotContain("ApiKey", input);
         Assert.DoesNotContain("FirstSeenAt", input);
+    }
+
+    [Fact]
+    public async Task Source_without_reviewed_stocks_requires_an_empty_impact_array()
+    {
+        var article = Article with { Title = "Indian market update", Excerpt = "Indian markets await further details." };
+        var handler = new Handler(async request =>
+        {
+            using var json = JsonDocument.Parse(await request.Content!.ReadAsStringAsync());
+            var impacts = json.RootElement.GetProperty("response_format").GetProperty("json_schema")
+                .GetProperty("schema").GetProperty("properties").GetProperty("impacts");
+            Assert.Equal(0, impacts.GetProperty("maxItems").GetInt32());
+            Assert.False(impacts.GetProperty("items").TryGetProperty("properties", out _));
+            return Response(Draft() with
+            {
+                Happened = new("Indian markets await further details.", "reported", ["Indian markets await further details."]),
+                Shareholder = new("Holder relevance is not established.", "unknown", []),
+                WatchNext = new("Further details are not established.", "unknown", []),
+                Impacts = []
+            });
+        });
+        await new OpenAiEditorialWriter(new HttpClient(handler), Options()).WriteAsync(article, [], default);
     }
 
     [Theory]

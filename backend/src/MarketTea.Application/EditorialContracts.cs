@@ -40,7 +40,7 @@ public sealed class EditorialException(string code, string message, int statusCo
 public sealed class StoryEditorial(IStoryArchive archive, IEditorialWriter writer, IEditorialCache cache,
     TimeProvider clock) : IDisposable
 {
-    public const string PromptVersion = "grounded-tea-v1";
+    public const string PromptVersion = "grounded-tea-v6";
     private readonly SemaphoreSlim generation = new(1, 1);
 
     public async Task<EditorialState?> ReadAsync(string url, bool generate, CancellationToken token)

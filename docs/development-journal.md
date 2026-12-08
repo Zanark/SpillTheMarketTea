@@ -2,6 +2,59 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-08 - Finally connecting the writer, and discovering that JSON was the easy part
+
+The owner came back to the same missing feature: Tea still said the writer was
+not connected. That was the central promise of the app, not an optional polish
+item. The next step had to be an actual story appearing in their reader.
+
+The earlier resource snapshot had become stale. More RAM was available, and
+correct public model paths worked without credentials. The apparent missing
+runtime had another explanation: GitHub's latest-stable endpoint selected an
+assetless release, while the actual CPU builds were in the release listing.
+I pinned the runtime and licensed weights and checked their hashes locally.
+
+The first4B model answered, but that was not the breakthrough it appeared to
+be. Its JSON omitted required quote anchors. Constraining the schema fixed
+that problem and exposed the more important one: the model guessed a company's
+industry and invented a timeframe. A second review by the same model did not
+reliably remove unsupported claims. A newer4B trial confused a sale of existing
+shares with dilution. Those trials stayed outside the user's archive. I removed
+the expensive blind review pass rather than calling it a factual safeguard.
+
+The bounded larger-model trial used Qwen3.5-9B with a three-bit quantization,
+four low-priority CPU threads and a private native server. The final prompt
+keeps partial sales distinct from full exits and missing evidence distinct
+from evidence of no effect. None of that makes model prose independently true.
+Investor Mode still owns the original excerpt, report and interpretation receipt.
+
+The live reader now asks for missing Tea automatically for its active story,
+not every card in a list. A failed request stops and leaves an explicit retry;
+revisiting a completed story reuses its cache. I also removed an integration
+trap: the browser treated the old prompt version as the only valid protocol,
+which would have rejected the new writer despite a valid evidence structure.
+
+In an isolated real browser, an actual HDFC Bank departure story finally
+produced all four paragraphs without interception or substitute input.
+Generation took77.5seconds; the following cache read took24milliseconds.
+A real BusinessLine share-sale story took49.7seconds and did not invent
+dilution. The CPU cost is visible: this is not instant first-time writing.
+A5.93GiB model working-set sample with2.36GiB free system RAM is evidence from
+this shared laptop, not a promise about a cheap server.
+
+The full local gates passed60backend cases,47frontend unit cases and23browser
+cases, plus formatting/lint/types; the production-prefix case remained
+intentionally skipped. The new retry test first matched Next's route announcer
+as well as the actual error; scoping it to Tea corrected that test ambiguity.
+The first ad-hoc browser probe also selected an uninstalled bundled Chromium;
+using the repository's installed Edge channel fixed the harness, not the app.
+
+The remaining tension is writing quality, not a disconnected runtime.
+These few stories do not establish broad factual reliability or the owner's
+approval of the voice. The local model and API now stay available through
+repeatable startup helpers, preserving the existing archive. No paid provider,
+external inference, public deployment or reviewed PDF edition was added.
+
 ## 2026-12-08 - A badge should not move the headline
 
 The owner sent two reader screenshots: the no-stock card began higher than the

@@ -32,9 +32,19 @@ export function EditorialSession({ story, children }: { story: Story; children: 
     if (active.current) return;
     const controller = new AbortController();
     active.current = controller;
-    const timer = setTimeout(() => controller.abort(), generate ? 125_000 : 20_000);
+    let timer = setTimeout(() => controller.abort(), generate ? 125_000 : 20_000);
     publish(key, { state: snapshots.get(key)?.state, busy: true });
-    requestEditorial(story, generate, controller.signal).then(state => {
+    const load = async () => {
+      let state = await requestEditorial(story, generate, controller.signal);
+      if (!generate && state.status === "not-generated" && !controller.signal.aborted) {
+        publish(key, { state, busy: true });
+        clearTimeout(timer);
+        timer = setTimeout(() => controller.abort(), 125_000);
+        state = await requestEditorial(story, true, controller.signal);
+      }
+      return state;
+    };
+    load().then(state => {
       if (!controller.signal.aborted) publish(key, { state });
     }).catch((error: unknown) => {
       if (active.current === controller) publish(key, { state: snapshots.get(key)?.state,
@@ -46,7 +56,7 @@ export function EditorialSession({ story, children }: { story: Story; children: 
     });
   }, [key, story]);
   useEffect(() => {
-    if (!snapshots.get(key)?.state) request(false);
+    if (!snapshots.get(key)?.state?.editorial) request(false);
     return () => {
       const controller = active.current;
       active.current = null;

@@ -33,7 +33,7 @@ export function parseEditorial(value: unknown, story: Story): EditorialState {
   }
   const entry = value.editorial;
   if (!record(entry) || !text(entry.key, 64) || !/^[a-f0-9]{64}$/.test(entry.key)
-    || !text(entry.model, 200) || !text(entry.modelRevision, 200) || entry.promptVersion !== "grounded-tea-v1"
+    || !text(entry.model, 200) || !text(entry.modelRevision, 200) || !text(entry.promptVersion, 80)
     || !text(entry.generatedAt, 50) || !Number.isFinite(Date.parse(entry.generatedAt))
     || Date.parse(entry.generatedAt) > Date.now() + 60_000 || !record(entry.draft)) throw invalid();
   const source = `${story.title}\n${story.excerpt ?? ""}`;

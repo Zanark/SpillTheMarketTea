@@ -38,10 +38,14 @@ Set-Location C:\devdesk\homedesk\SpillTheMarketTea\.local\swipe-reader-candidate
 npm run dev:review
 ```
 
-In a separate terminal, from the same candidate root:
+With the licensed local runtime/model prepared as described in chapter8, run
+these in two separate terminals from that same root. Wait for model readiness
+before starting the API:
 
 ```powershell
-dotnet run --project backend\src\MarketTea.Api --no-launch-profile --urls http://127.0.0.1:5100
+.\tools\start-local-writer.ps1
+# Separate terminal:
+.\tools\start-local-api.ps1
 ```
 
 Open **http://127.0.0.1:3101/**. Do not start a second server if this URL already
@@ -86,8 +90,12 @@ stays visible. Latest-published, delayed, historical and real-time are different
 states; access to a public page is not a redistribution license.
 
 The owner's later storytelling correction permits an optional server-side AI
-writer. **No model is currently connected**: Tea explicitly stays unavailable
-instead of substituting the rejected hook-plus-excerpt. The implemented writer
+writer. **The local review now uses native Qwen3.5-9B inference**, without a paid
+API or Copilot in the application runtime. Opening the active story automatically
+brews missing Tea; lists do not generate every card. First-time CPU generation
+took about50-80seconds in the final live samples; cached results return quickly.
+Failures remain explicit instead of substituting the rejected hook-plus-excerpt.
+The implemented writer
 contract has four connected beats, bounded quote anchors and conditional badges
 for ten reviewed NSE identities. Badges lead each card; no match means no badge.
 Green/red are possible conditional effects, grey is unclear/not assessed.
