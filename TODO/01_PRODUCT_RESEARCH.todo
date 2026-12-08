@@ -1,7 +1,7 @@
 ID: MT-01
 Issue: https://github.com/Zanark/SpillTheMarketTea/issues/1
 Title: Product, design and source research
-Status: IN_PROGRESS
+Status: DONE
 Milestone: M00
 Dependencies: none
 Purpose: Translate the supplied handbook and later user corrections into an evidence-backed design.
@@ -14,6 +14,7 @@ Acceptance criteria:
 - Requirements distinguish original handbook guidance from later explicit user corrections.
 - Every research assertion has reviewed evidence or is explicitly unverified.
 - Real-time and public redistribution gaps are visible rather than assumed solved.
-Completion evidence: Initial research chapter and read-only StonksSniper consultation; source review continuing.
+Completion evidence: docs/chapters/01-product-and-research.md and 02-architecture-and-data.md; official static export, ARIA, GDELT API/terms reviewed; StonksSniper implementation/register inspected read-only. Real-time rights remain a separate explicit gate.
 Completion log:
 - 2026-12-08: Began research; user replaced synthetic prototype proposal with real-data-only requirement.
+- 2026-12-08: Initial design/source research baseline complete; no live-feed entitlement or human approval inferred.

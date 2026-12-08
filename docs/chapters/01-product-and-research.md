@@ -50,7 +50,9 @@ learning notes, explicit warnings, reproducible exports and no fictional fallbac
 Its README explicitly says "Completed daily history, not live prices."
 It is **not evidence that exchange-grade real-time data or public redistribution
 rights are available here**. Its old test/release results are not fresh Market
-Tea results. Source/provider implementation review is still in progress.
+Tea results. Its provider implementation and data-provider register were also
+read: daily history, replaceable adapters and source validation transfer as
+engineering lessons, not public-live-data permission.
 
 Transfer its distinction between real observations, educational examples,
 technical verification, human acceptance and publication. Do not inherit its

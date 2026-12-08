@@ -1,7 +1,7 @@
 ID: MT-09
 Issue: https://github.com/Zanark/SpillTheMarketTea/issues/9
 Title: Quality and accessibility qualification
-Status: NOT_STARTED
+Status: DONE
 Milestone: M01
 Dependencies: MT-03, MT-04, MT-05
 Purpose: Verify exact application boundaries, including provider failures, keyboard operation and production assets.
@@ -14,6 +14,7 @@ Acceptance criteria:
 - Actual executed commands/results and output identity are recorded.
 - Isolated test data is never bundled as application observations.
 - Actual live-provider checks are distinguished from deterministic mocks and human acceptance.
-Completion evidence: Not run.
+Completion evidence: Local lint/types/static-prefix export pass; 19 frontend unit, seven production-browser and 18 .NET tests pass; .NET formatting passes. Desktop/reader/390px mobile screenshots inspected. Actual API source failure exercised separately. No full WCAG/human acceptance claimed.
 Completion log:
 - 2026-12-08: Defined verification scope.
+- 2026-12-08: Executed baseline checks and fixed observed hydration/mobile/persistence/deadline regressions; see docs/architecture-reviews.md.

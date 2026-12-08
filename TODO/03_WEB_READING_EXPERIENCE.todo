@@ -1,7 +1,7 @@
 ID: MT-03
 Issue: https://github.com/Zanark/SpillTheMarketTea/issues/3
 Title: Responsive live-source reading experience
-Status: NOT_STARTED
+Status: IN_PROGRESS
 Milestone: M01
 Dependencies: MT-01
 Purpose: Deliver the handbook's readable six-destination editorial web experience.
@@ -14,6 +14,7 @@ Acceptance criteria:
 - Desktop and narrow-mobile navigation, reading, search and failure paths work.
 - Direct routes work in root and GitHub project-subpath static builds.
 - No manufactured stories, prices, charts, counters or live badges.
-Completion evidence: Not implemented.
+Completion evidence: Six routes, search/topics, story modes, saves/theme and explicit source states implemented; seven production-prefix browser cases pass after hydration/mobile-grid fixes. Root-build check remains before closure.
 Completion log:
 - 2026-12-08: Defined workstream.
+- 2026-12-08: Implemented and visually inspected desktop/390px mobile baseline; no human acceptance claimed.

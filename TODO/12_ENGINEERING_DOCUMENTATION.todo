@@ -14,6 +14,7 @@ Acceptance criteria:
 - Documentation describes actual source/failure behavior and clearly labels future design.
 - Baseline chapters, journal and review log are linked and current with the delivered slice.
 - Ongoing maintenance is not claimed complete for all future changes.
-Completion evidence: Initial product/research chapter and journal authored; remaining chapters pending.
+Completion evidence: Four source-backed chapters, causal journal and first whole-codebase review authored; active maintenance/delivery reconciliation continues.
 Completion log:
 - 2026-12-08: Started documentation baseline; cadence schedules active.
+- 2026-12-08: Detailed first executable-slice reconciliation and review fixes recorded in docs/architecture-reviews.md.

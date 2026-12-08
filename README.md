@@ -5,6 +5,23 @@
 An Indian business, economy and markets reading app, starting local with an
 educational GitHub Pages frontend. Product implementation is in progress.
 
+## Run locally
+
+```powershell
+Set-Location C:\devdesk\homedesk\SpillTheMarketTea
+npm ci
+npm run dev
+```
+
+Open `http://127.0.0.1:3100`. See the [operations chapter](docs/chapters/04-operations-and-delivery.md)
+for the optional .NET API, production export and verification commands.
+
+The first slice includes six destinations, three clearly disclosed related-concept
+modes, search/topic filters, local saved links and light/dark themes. Actual news
+metadata is requested from GDELT; this is **not a guaranteed real-time news wire**.
+The live provider has returned HTTP 429 in qualification, so the app may correctly
+show no news. Market prices intentionally remain unavailable without entitlement.
+
 **Real observations only.** No fictional news or market prices. A source outage
 stays visible. Latest-published, delayed, historical and real-time are different
 states; access to a public page is not a redistribution license.

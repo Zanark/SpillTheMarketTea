@@ -1,7 +1,7 @@
 ID: MT-02
 Issue: https://github.com/Zanark/SpillTheMarketTea/issues/2
 Title: GitHub tracking and contributor contract
-Status: IN_PROGRESS
+Status: DONE
 Milestone: M00
 Dependencies: none
 Purpose: Make work resumable, attributable and synchronized with issues and a dedicated Project.
@@ -14,6 +14,7 @@ Acceptance criteria:
 - All finite workstreams have verified issues, Project membership/status and backlinks.
 - Repeated synchronization reuses identities and rejects unexpected remote body edits.
 - Private continuity and credentials are excluded from public artifacts.
-Completion evidence: Dedicated linked Project 18 exists; issue mapping pending.
+Completion evidence: Twelve verified issues, Project 18 issue-items/statuses, local backlinks and body baselines in TODO/tracking.json; repeated preview reused identities; verified Zanark/trailers/remote foundation commit d58245c.
 Completion log:
 - 2026-12-08: Verified owner account; created and linked Project 18.
+- 2026-12-08: Applied and read back all twelve mappings; idempotent preview passed.

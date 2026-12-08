@@ -1,7 +1,7 @@
 ID: MT-05
 Issue: https://github.com/Zanark/SpillTheMarketTea/issues/5
 Title: .NET modular backend and live-source boundary
-Status: NOT_STARTED
+Status: IN_PROGRESS
 Milestone: M01
 Dependencies: MT-01
 Purpose: Establish a thin API, framework-independent application/domain and replaceable source adapter.
@@ -14,6 +14,7 @@ Acceptance criteria:
 - Solution builds and API contract/failure tests pass.
 - Domain has no ASP.NET, EF Core or provider SDK dependency.
 - No success-shaped fixture fallback or credential-bearing frontend setting exists.
-Completion evidence: Not implemented.
+Completion evidence: Five-project solution, actual-source list, health/OpenAPI/categories and entitlement failure implemented; 18 tests and formatting pass. Actual loopback routes exercised. Separate source-detail contract remains unimplemented.
 Completion log:
 - 2026-12-08: Installed .NET 10 SDK verified.
+- 2026-12-08: Built/tested modular API; linked deadline covers stalled response bodies and preserves caller cancellation.

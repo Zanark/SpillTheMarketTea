@@ -1,0 +1,15 @@
+{
+  "name": "the-market-tea",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["frontend/market-tea-web"],
+  "scripts": {
+    "dev": "npm run dev --workspace @market-tea/web",
+    "build": "npm run build --workspace @market-tea/web",
+    "lint": "npm run lint --workspace @market-tea/web",
+    "typecheck": "npm run typecheck --workspace @market-tea/web",
+    "test": "npm run test --workspace @market-tea/web",
+    "test:e2e": "npm run test:e2e --workspace @market-tea/web",
+    "preview": "node tools/serve-static.mjs"
+  }
+}

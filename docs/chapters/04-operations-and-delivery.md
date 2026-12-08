@@ -1,0 +1,110 @@
+# 4. Local operations, verification and delivery
+
+## Local frontend
+
+Requirements: supported Node.js (CI uses Node 24), npm, network access to the
+actual provider and an installed browser. From the repository root:
+
+```powershell
+Set-Location C:\devdesk\homedesk\SpillTheMarketTea
+npm ci
+npm run dev
+```
+
+Open `http://127.0.0.1:3100`. Default requests go directly to GDELT. There are no
+seed records, bundled news snapshots, credentials or automatically downloaded
+article bodies. The Learn section contains editorial concepts, not observations.
+
+To use the optional local API, set `$env:NEXT_PUBLIC_API_ORIGIN` to
+`http://127.0.0.1:5100` **before** starting/building the frontend. `NEXT_PUBLIC_*`
+is public browser configuration, never a secret store.
+
+## Optional API
+
+Requirements: .NET 10 SDK. Open a separate terminal:
+
+```powershell
+Set-Location C:\devdesk\homedesk\SpillTheMarketTea
+dotnet restore MarketTea.sln --locked-mode
+dotnet run --project backend\src\MarketTea.Api --no-launch-profile --urls http://127.0.0.1:5100
+```
+
+| Route | Meaning |
+| --- | --- |
+| `/health` | API process health only; not upstream readiness |
+| `/openapi/v1.json` | OpenAPI contract; no interactive Swagger UI |
+| `/api/v1/stories` | Fresh source request, `no-store`, validated metadata or 503 |
+| `/api/v1/categories` | Three editorial metadata labels |
+| `/api/v1/markets/quotes` | 503 until actual real-time display rights/provider exist |
+
+No database, Docker service or migration is needed for this slice. No separate
+detail endpoint or durable archive is implemented. Story URLs select records
+from the current response; missing records are explicitly unavailable.
+
+## Production-export verification
+
+```powershell
+npm run lint
+npm run typecheck
+npm test
+dotnet test MarketTea.sln --verbosity minimal
+dotnet format MarketTea.sln --verify-no-changes --no-restore
+$env:NEXT_PUBLIC_BASE_PATH='/SpillTheMarketTea'
+$env:NEXT_TELEMETRY_DISABLED='1'
+npm run build
+npm run test:e2e
+```
+
+The static output is
+`C:\devdesk\homedesk\SpillTheMarketTea\frontend\market-tea-web\out`.
+Playwright owns its isolated loopback preview on port 4173 and temporary browser
+profile. It refuses to reuse an existing server. Local tests use installed
+Microsoft Edge; CI installs Chromium. Do not drive the user's browsing session.
+
+The browser tests intercept transport with explicitly isolated test-only
+records. They verify failure/backpressure, no automatic retry after failure,
+keyboard mode switching, search/topic routing, source receipts, local save/remove
+and theme reload, full-library recovery, blocked storage, mobile containment,
+reduced motion and real exported deep routes. Those inputs are not application
+fallbacks, build-time data or screenshots of live news.
+
+On December 8 the local gates passed: 19 frontend unit cases, seven browser
+cases and 18 .NET cases; lint, TypeScript, static build and .NET formatting also
+passed. Browser screenshots were inspected at desktop and 390px mobile widths.
+This is not a full WCAG/assistive-technology audit or user design approval.
+
+## Actual source check, separately recorded
+
+The first direct GDELT probe returned HTTP 429. A later real local API probe
+returned health/OpenAPI/categories 200, market quotes 503
+`MARKET_ENTITLEMENT_REQUIRED`, and stories 503 `SOURCE_RATE_LIMITED` after about
+12 seconds. No successful live news retrieval is claimed from those checks.
+Do not loop, change identities or invent records to conceal throttling.
+
+## GitHub Pages
+
+The workflow builds for `/SpillTheMarketTea` and uploads only the frontend `out`
+directory after all gates. Pull requests verify without Pages deployment.
+The build has `contents: read`; only the dependent main-branch publish job gets
+`pages: write` and `id-token: write`. Actions are pinned to verified official
+commit revisions; checkout credentials are not persisted.
+
+Pages was enabled in workflow mode at
+`https://zanark.github.io/SpillTheMarketTea/`. Configuration alone is not a
+successful deployment: the exact run, commit, anonymous HTML/assets and deep
+links must be verified and recorded after pushing. The static host never runs
+the .NET API. Direct-source CORS, availability and public feed service limits
+continue to apply for each reader.
+
+## Failure and recovery boundaries
+
+Keep old/invented observations out of failed refreshes. Wait through the visible
+one-minute cooldown and manually retry after a source failure. If source/schema
+or licensing changes, disable that feed rather than weaken validation. Preserve
+source receipt, rejected-row evidence and actual error logs.
+
+This session's active 30-minute reviews and 45-minute documentation schedules
+must stop when the build pauses. Private context, narration membership and
+credentials remain outside public Git/Pages. Verona's last playback failed on a
+local Spotify-ducking device error; no successful narration is implied by an
+open face or queued utterance.

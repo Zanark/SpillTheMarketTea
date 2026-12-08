@@ -16,3 +16,20 @@ Evidence: AGENTS.md product invariants; MT-04/MT-06 gates.
 Action: Created and linked GitHub Project 18; established twelve finite workstreams.
 Effect: Stable IDs and dependencies available for issue synchronization.
 Evidence: https://github.com/users/Zanark/projects/18; TODO/00_INDEX.todo.
+
+2026-12-08 | Verified executable reading slice
+Action: Implemented original six-destination static frontend and optional modular .NET API; added isolated source-policy, storage, navigation and failure tests.
+Effect: 19 frontend unit, seven browser and 18 .NET cases pass with lint/types/build/format gates; no fabricated observations are shipped.
+Reason: Deliver a usable local educational slice without hiding real provider/rights limitations.
+Evidence: docs/chapters/02-architecture-and-data.md; docs/chapters/04-operations-and-delivery.md.
+
+2026-12-08 | First whole-codebase review
+Action: Corrected saved-page hydration, mobile min-content overflow, API receipt laundering, full-library persistence and streaming/deadline gaps.
+Effect: Regressions covered by exact unit/browser/stalled-body tests.
+Reason: A proxy response, passing header request or desktop screenshot cannot prove freshness, bounded execution or mobile usability.
+Evidence: docs/architecture-reviews.md; relevant frontend/backend test suites.
+
+2026-12-08 | Actual environmental gates
+Action: Exercised actual loopback API and enabled authorized workflow-mode Pages.
+Effect: Health/OpenAPI/categories returned 200; news SOURCE_RATE_LIMITED and prices MARKET_ENTITLEMENT_REQUIRED stayed explicit 503. First hosted deployment not yet verified.
+Evidence: docs/development-journal.md; TODO/10_STATIC_DELIVERY.todo.

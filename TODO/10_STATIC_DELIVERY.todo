@@ -1,7 +1,7 @@
 ID: MT-10
 Issue: https://github.com/Zanark/SpillTheMarketTea/issues/10
 Title: Educational GitHub Pages prototype
-Status: NOT_STARTED
+Status: IN_PROGRESS
 Milestone: M01
 Dependencies: MT-09
 Purpose: Make the educational frontend accessible without pretending static hosting runs the backend.
@@ -14,6 +14,7 @@ Acceptance criteria:
 - Anonymous public URL and project-subpath assets/routes are verified.
 - No secret proxy, fictional data, commercial SaaS claim or live-data guarantee.
 - Provider outages remain explicit on the public prototype.
-Completion evidence: Not implemented or published.
+Completion evidence: Production-prefix static export and deep routes pass locally. Official action SHAs pinned with read-only verification and separate Pages permissions; Pages enabled in workflow mode. First hosted run/public verification still pending.
 Completion log:
 - 2026-12-08: Public repository/admin access verified; publication not yet performed.
+- 2026-12-08: Enabled authorized Pages configuration; not yet claiming a successful deployment.
