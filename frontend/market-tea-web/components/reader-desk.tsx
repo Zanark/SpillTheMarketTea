@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, Bookmark, Check, CircleAlert, Coffee, ExternalLink, RefreshCw, Search, ShieldCheck, Sparkles } from "lucide-react";
 import { useState } from "react";
-import { concepts, filterStories, formatTime, isStale, SOURCE_URL, storyTime, Story, Topic } from "../lib/news";
+import { filterStories, formatTime, isStale, SOURCE_URL, storyTime, Story, Topic } from "../lib/news";
 import { useTea } from "./tea-provider";
+import { buildEditorial } from "../lib/editorial";
 
 type Section = "brief" | "markets" | "companies" | "economy" | "saved";
 const headings: Record<Section, { eyebrow: string; title: string; accent: string; description: string }> = {
@@ -42,11 +43,11 @@ export function SaveButton({ story, compact = false }: { story: Story; compact?:
 }
 
 export function StoryCard({ story, lead = false, number }: { story: Story; lead?: boolean; number?: number }) {
-  const concept = concepts.find(item => item.id === story.conceptId)!;
+  const editorial = buildEditorial(story);
   return <article className={lead ? "story-card lead-story" : "story-card"}>
     <div className="story-card-top"><span className={`topic-label topic-${story.topic.toLowerCase()}`}>{story.topic}</span>{number !== undefined && <span className="story-number">/{String(number).padStart(2, "0")}</span>}<SaveButton story={story} compact /></div>
     <Link href={`/stories/?id=${encodeURIComponent(story.id)}`} className="story-title"><h2>{story.title}</h2></Link>
-    <p className="story-context">{concept.label}. Read the original report, then unpack the concept.</p>
+    <p className="story-context">{editorial.hook}</p>
     <div className="story-card-bottom"><span className="source-meta">{story.publisher ?? story.domain}<small>{storyTime(story)}</small></span><Link href={`/stories/?id=${encodeURIComponent(story.id)}`} className="round-link" aria-label={`Read context for ${story.title}`}><ArrowUpRight size={20} /></Link></div>
   </article>;
 }

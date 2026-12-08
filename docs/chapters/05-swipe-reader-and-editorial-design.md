@@ -203,6 +203,11 @@ verified article-specific rewrites. The new presentation must say so. No
 fictional headline, fake price, publisher image or fabricated summary may fill
 an unavailable feed.
 
+**Later owner correction:** chapter7 supersedes the shared-concept presentation
+above. Spill the Tea now has event-specific, source-gated RSS framing; concepts
+are separate learning cards, and thin source material stays explicitly limited.
+The original article itself is still not fetched or independently verified.
+
 ## 5.4 Editorial material, not ornamental chrome
 
 Proposed visual direction:

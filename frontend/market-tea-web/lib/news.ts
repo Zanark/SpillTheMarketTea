@@ -1,4 +1,5 @@
 import { RSS_CATALOG_URL, RSS_SOURCES, rssSource } from "./rss-sources";
+import { classifyEvent } from "./editorial";
 
 export type Topic = "Economy" | "Companies" | "Markets";
 export type Story = {
@@ -33,7 +34,7 @@ export const QUERY = "(India OR NSE OR RBI) (economy OR stocks OR inflation OR e
 export const FEED_URL = "https://api.gdeltproject.org/api/v2/doc/doc?" + new URLSearchParams({
   query: QUERY, mode: "artlist", format: "json", maxrecords: "60", timespan: "24h", sort: "datedesc",
 });
-export const RULE_VERSION = "headline-context-v1";
+export const RULE_VERSION = "headline-context-v2";
 
 export const concepts = [
   { id: "inflation", name: "Inflation", label: "The cost-of-living bit", topic: "Economy" as Topic,
@@ -71,9 +72,47 @@ export const concepts = [
     investor: "Distinguish a reported observation, a forecast and an opinion. Revisions, seasonal adjustments and comparison periods can change the interpretation.",
     question: "Is this an observed result, a forecast or someone's opinion?",
     source: "https://www.mospi.gov.in/" },
+  { id: "fed-india", name: "Why US interest rates matter to India", label: "Different country, connected money", topic: "Economy" as Topic,
+    pattern: /\b(fed|fomc|federal reserve)\b/gi,
+    simple: "Think of investors comparing places to park money. US interest rates help set the return on dollar assets. If those returns rise, Indian assets may need to compete harder for attention. Exchange rates and risk matter too. This does not mean investors necessarily moved their money.",
+    tea: "Washington doesn't operate a remote control for Indian stocks. It can change one of the alternatives global investors compare.",
+    investor: "Read the actual FOMC statement, target range and guidance. Compare reported foreign flows, US yields, the rupee and Indian domestic flows separately. Higher discount rates can pressure valuations, but earnings, risk and domestic demand also matter; do not infer a realised outflow or a guaranteed index move.",
+    question: "Was there an actual rate decision, a change in guidance or only a forecast?",
+    source: "https://www.federalreserve.gov/monetarypolicy/fomc.htm" },
+  { id: "acquisitions", name: "How an acquisition works", label: "A deal is not a done deal", topic: "Companies" as Topic,
+    pattern: /\b(acquisition|takeover|merger|open offer)\b/gi,
+    simple: "Buying a company is like buying a shop: the buyer needs to know what is included and how to pay. Announcing the purchase is not the same as finishing it. An open offer lets eligible shareholders decide whether to sell on stated terms.",
+    tea: "The headline gets the wedding announcement. The agreement contains the conditions.",
+    investor: "Check the stake, consideration, financing, approvals, conditions and closing timetable. A deal announcement alone cannot establish value creation or an investment return.",
+    question: "What stage is the deal at, and which conditions remain?",
+    source: "https://www.sebi.gov.in/" },
+  { id: "employment", name: "Jobs and restructuring", label: "People behind the cost line", topic: "Companies" as Topic,
+    pattern: /\b(layoffs?|job cuts|restructuring)\b/gi,
+    simple: "Restructuring means a business is changing how it works. It may affect jobs, but the exact impact depends on the announcement. Employees are people affected by that decision, not just numbers on a budget.",
+    tea: "A cost line cannot tell the whole human story.",
+    investor: "Separate confirmed job changes from estimates. Check locations, timing, employee support, restructuring charges and management's explanation without assuming that job losses improve the business.",
+    question: "What is confirmed about affected employees and support?",
+    source: "https://www.ilo.org/" },
+  { id: "ipos", name: "What an IPO offers", label: "The offer behind the attention", topic: "Companies" as Topic,
+    pattern: /\b(ipo|initial public offering)\b/gi,
+    simple: "An IPO is a company's first offer of shares to the public. New shares can raise money for the business; existing owners may also sell their shares. The offer document explains who receives the money and the risks.",
+    tea: "A new invitation to own shares is not a promise of easy money.",
+    investor: "Read the offer document, price band, fresh-issue/OFS split, use of proceeds, dilution, financials and risks. Subscription or listing gains do not establish fundamental value.",
+    question: "Who receives the proceeds, and what are the business risks?",
+    source: "https://www.sebi.gov.in/filings/public-issues.html" },
+  { id: "regulation", name: "Allegation, notice or final order?", label: "Read the legal stage", topic: "Companies" as Topic,
+    pattern: /\b(regulator|sebi|allegation|penalty|investigation)\b/gi,
+    simple: "A regulator checks whether rules are followed. A question or investigation is not proof of wrongdoing. A final decision is another stage, and there may still be a right to appeal.",
+    tea: "An allegation isn't a verdict, however dramatic the headline.",
+    investor: "Read the original order, legal stage, scope, conditions, response and appeal rights. Preserve attributed allegations and distinguish an estimated exposure from an imposed penalty.",
+    question: "What has actually been decided, and what remains contested?",
+    source: "https://www.sebi.gov.in/" },
 ];
 
 export function classify(title: string) {
+  const fed = concepts.find(concept => concept.id === "fed-india")!;
+  const fedTerms = title.match(fed.pattern);
+  if (fedTerms && classifyEvent(title).kind === "fed") return { topic: fed.topic, conceptId: fed.id, matchedTerms: [...new Set(fedTerms.map(term => term.toLowerCase()))] };
   const scored = concepts.map((concept, order) => ({
     concept, order, terms: [...new Set((title.match(concept.pattern) ?? []).map(term => term.toLowerCase()))],
   })).sort((a, b) => b.terms.length - a.terms.length || a.order - b.order);

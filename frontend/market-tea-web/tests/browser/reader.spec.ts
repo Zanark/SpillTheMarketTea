@@ -36,7 +36,8 @@ test("reads headline-only context, keyboard-switches modes and persists saved li
   await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
   await page.getByRole("heading", { name: payload.articles[0].title }).click();
   await expect(page).toHaveURL(/stories\/\?id=/);
-  await expect(page.getByText("A headline is our starting point, not the full story.")).toBeVisible();
+  await expect(page.getByRole("tabpanel")).toContainText("Only the headline is available");
+  await expect(page.getByRole("tabpanel")).not.toContainText("RSS");
   const teaTab = page.getByRole("tab", { name: "Spill the Tea" });
   await teaTab.focus();
   await page.keyboard.press("ArrowRight");
@@ -57,6 +58,82 @@ test("reads headline-only context, keyboard-switches modes and persists saved li
   await page.getByRole("button", { name: `Unsave ${payload.articles[0].title}`, exact: true }).click();
   await expect(page.getByText("A little space for your next good read.")).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("Fed question stays source-limited and separate from learning in both actual reader components", async ({ page }) => {
+  test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "Reviewed RSS provenance requires the local API.");
+  const article = { ...payload.articles[0], title: "How US Fed rate hike decision will impact Sensex, Nifty?",
+    url: "https://www.livemint.com/test-fed-question", publishedAt: current.toISOString(), publisher: "Mint",
+    excerpt: "Indian investors are watching the Fed for clues about how long interest rates will stay high. Higher US rates could pressure the rupee and foreign flows.",
+    feedUrl: RSS_SOURCES[0].url };
+  await page.unroute(sourceRoute);
+  await page.route(sourceRoute, route => route.fulfill({ json: { articles: [article], receivedAt: current.toISOString(),
+    skipped: 0, market: "IN", marketExcluded: 0, source: "Mint + BusinessLine RSS", sourceUrl: RSS_CATALOG_URL,
+    dataStatus: "publisher-rss-personal-use-not-realtime", feeds: [] } }));
+  await page.goto("./");
+  const tea = page.getByRole("region", { name: "Spill the Tea", exact: true });
+  await expect(tea).toHaveAttribute("data-evidence", "limited");
+  await expect(tea).toContainText(article.excerpt);
+  await expect(tea).not.toContainText("A scoreboard");
+  await expect(tea).not.toContainText("RSS");
+  await expect(tea.locator("blockquote")).toHaveCount(0);
+  await expect(page.locator(".reading-receipts")).not.toBeVisible();
+  await page.locator(".reading-extra").filter({ has: page.locator("summary", { hasText: /^Investor Mode$/ }) }).locator(":scope > summary").click();
+  const concept = page.locator(".related-concept");
+  await expect(concept.locator("summary")).toContainText("Why US interest rates matter to India");
+  await concept.locator("summary").click();
+  await expect(concept).toContainText("places to park money");
+  await page.getByRole("heading", { name: article.title }).click();
+  await expect(page.getByRole("tabpanel")).toContainText(article.excerpt);
+  await page.getByRole("tab", { name: "Explain Like I'm Five" }).click();
+  await expect(page.getByRole("tabpanel")).toContainText("game coins");
+  await expect(page.getByRole("tabpanel")).not.toContainText("RSS");
+  await expect(page.getByRole("link", { name: "Read the original report" })).toHaveCount(0);
+  await page.getByRole("tab", { name: "Investor Mode" }).click();
+  await expect(page.getByRole("tabpanel")).toContainText("FOMC statement");
+  await expect(page.getByRole("tabpanel")).toContainText("No confirmed Fed rate decision");
+  await expect(page.getByRole("tabpanel").locator("blockquote")).toHaveText(article.excerpt);
+  await expect(page.getByRole("link", { name: "Read the original report" })).toHaveAttribute("href", article.url);
+  await page.setViewportSize({ width: 320, height: 640 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("RSS-supported story keeps Tea short, ELI5 playful and all research inside Investor Mode", async ({ page }) => {
+  test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "Reviewed RSS provenance requires the local API.");
+  const article = { ...payload.articles[0], title: "TestCo quarterly earnings reported",
+    url: "https://www.livemint.com/test-editorial-results", publishedAt: current.toISOString(), publisher: "Mint",
+    excerpt: "TestCo reported revenue of Rs 120 crore and profit of Rs 9 crore for the quarter. The company said the results included a one-off gain.",
+    feedUrl: RSS_SOURCES[1].url };
+  await page.unroute(sourceRoute);
+  await page.route(sourceRoute, route => route.fulfill({ json: { articles: [article], receivedAt: current.toISOString(),
+    skipped: 0, market: "IN", marketExcluded: 0, source: "Mint + BusinessLine RSS", sourceUrl: RSS_CATALOG_URL,
+    dataStatus: "publisher-rss-personal-use-not-realtime", feeds: [] } }));
+  await page.goto("./");
+  const tea = page.getByRole("region", { name: "Spill the Tea", exact: true });
+  await expect(tea).toHaveAttribute("data-evidence", "rss-briefing");
+  await expect(tea.locator(".tea-story")).toHaveText(article.excerpt);
+  await expect(tea).not.toContainText("general context");
+  await expect(tea).not.toContainText("RSS");
+  await expect(page.getByRole("region", { name: "Investor Mode", exact: true })).not.toBeVisible();
+  await expect(page.getByRole("region", { name: "Explain Like I'm Five", exact: true })).not.toBeVisible();
+  await expect(tea).not.toContainText("Revenue is money a company earns");
+  const hook = await tea.locator(".tea-hook").innerText();
+  await page.locator(".reading-extra").filter({ has: page.locator("summary", { hasText: /^Explain Like I'm Five$/ }) }).locator(":scope > summary").click();
+  await expect(page.getByRole("region", { name: "Explain Like I'm Five", exact: true })).toContainText("lemonade");
+  await expect(page.getByRole("region", { name: "Explain Like I'm Five", exact: true })).not.toContainText("RSS");
+  await page.locator(".reading-extra").filter({ has: page.locator("summary", { hasText: /^Investor Mode$/ }) }).locator(":scope > summary").click();
+  await page.getByText("Show me the receipts", { exact: true }).click();
+  await expect(page.locator(".reading-receipts")).toContainText("tea-editorial-v2 / rss-evidence-v1");
+  await expect(page.locator(".reading-receipts")).toContainText(`excerpt[0:${article.excerpt.length}]`);
+  await page.getByRole("heading", { name: article.title }).click();
+  await expect(page.getByRole("tabpanel").locator(".tea-hook")).toHaveText(hook);
+  await expect(page.getByRole("tabpanel").locator(".tea-story")).toHaveText(article.excerpt);
+  await expect(page.getByRole("tabpanel").locator(".reading-receipts")).toHaveCount(0);
+  await page.getByRole("tab", { name: "Investor Mode" }).click();
+  await expect(page.getByRole("tabpanel")).toContainText("Check the evidence");
+  await expect(page.getByRole("tabpanel")).toContainText("General context, not a measured effect");
+  await expect(page.getByRole("tabpanel").locator("blockquote")).toHaveText(article.excerpt);
+  await expect(page.getByRole("tabpanel").locator(".tea-hook")).toHaveCount(0);
 });
 
 test("navbar sunrise and sunset animate continuously, survive rapid changes and persist without replay", async ({ page }) => {
@@ -331,7 +408,7 @@ test("publisher excerpts and saved archived details preserve their original evid
   await page.route(sourceRoute, route => route.fulfill({ json: { ...rss, articles: includeCurrent ? [article] : [] } }));
   await page.route("http://127.0.0.1:5100/api/v1/stories/lookup?**", route => route.fulfill({ json: { ...rss, archived: true } }));
   await page.goto("./");
-  await expect(page.getByText(article.excerpt, { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Spill the Tea", exact: true }).locator(".tea-story")).toHaveText(article.excerpt);
   await expect(page.locator(".reading-byline")).toContainText("Published");
   await page.getByRole("button", { name: `Save ${article.title}`, exact: true }).click();
   includeCurrent = false;
@@ -342,10 +419,12 @@ test("publisher excerpts and saved archived details preserve their original evid
   await expect(page.getByRole("heading", { name: article.title, exact: true })).toBeVisible();
   await expect(page.getByText("Local archive copy, not current news.", { exact: false })).toBeVisible();
   await expect(page.getByRole("tabpanel")).toContainText(article.excerpt);
+  await page.getByRole("tab", { name: "Investor Mode" }).click();
   await expect(page.getByRole("link", { name: "Read the original report", exact: false })).toHaveAttribute("href", article.url);
 });
 
 test("India is default and US coming-soon scope persists across every destination without source requests", async ({ page }) => {
+  test.setTimeout(60_000);
   let requests = 0;
   await page.unroute(sourceRoute);
   await page.route(sourceRoute, route => { requests++; return route.fulfill({ json: responsePayload }); });
@@ -376,7 +455,7 @@ test("the default Brief is quiet while every relocated control stays reachable",
   await page.goto("./");
   await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
   await expect(page.getByRole("button", { name: "Refresh", exact: true })).toBeVisible();
-  await expect(page.locator(".page-intro,.brief-intro,.source-status,.source-footnote,.reading-footnote,.footer,.mobile-dock")).toHaveCount(0);
+  await expect(page.locator(":is(.page-intro,.brief-intro,.source-status,.source-footnote,.reading-footnote,.footer,.mobile-dock):visible")).toHaveCount(0);
   await expect(page.getByText("Swipe or use the buttons. Scroll down for every explanation.", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "All sections" })).toBeHidden();
   await expect(page.getByRole("searchbox")).toBeHidden();

@@ -61,14 +61,14 @@ Open `http://127.0.0.1:3100`. See the [operations chapter](docs/chapters/04-oper
 for the optional .NET API, production export and verification commands.
 
 The local slice includes actual Mint and BusinessLine RSS headlines and brief publisher excerpts,
-publication/observation receipts, swipe reading, three disclosed concept modes,
+publication/observation receipts, swipe reading, source-limited editorial briefings,
 search/topics, saved URLs, a bounded local story archive and light/dark themes.
 The Brief opens directly on the story with a simple **Refresh** button. Its
 filter icon opens search, topics and **RSS feed**: **All feeds** by default,
 or one of six Markets/Companies/Economy channels from the two publishers.
 The choice persists across reloads and applies to current-news sections.
 All destinations, market controls and source information remain in the icon
-menu; per-story evidence is under **Show me the receipts**. The light/dark
+menu; per-story evidence is in **Investor Mode → Show me the receipts**. The light/dark
 control is directly on the navbar, with a Career OS-inspired sunrise/sunset
 orbit and smooth palette fade. Reduced motion switches instantly.
 **India is the default target market.** The site-wide selector remembers the
@@ -85,8 +85,15 @@ Market prices remain unavailable without entitlement.
 stays visible. Latest-published, delayed, historical and real-time are different
 states; access to a public page is not a redistribution license.
 
-The product runtime uses no generative AI. Explanations must preserve evidence,
-disclose what is unknown and never invent a story's causes or investment outlook.
+The product runtime uses no generative AI. Spill the Tea now uses event-specific,
+versioned editorial openings and a short actual-source story body. The factual
+body retains the bounded publisher wording; it is not an independently authored
+full-article rewrite. **ELI5** uses toys, friends, lemonade, marbles and games.
+**Investor Mode** contains the deeper context, original report/excerpt, missing
+information, related references and RSS/version receipts. Home keeps ELI5 and
+Investor Mode collapsed until requested; detail has keyboard-operable tabs.
+A Fed preview is never upgraded to a confirmed decision.
+[Editorial engine and evidence gates](docs/chapters/07-editorial-engine.md).
 
 - [Engineering book and research](docs/README.md)
 - [Numbered workstreams](TODO/00_INDEX.todo)

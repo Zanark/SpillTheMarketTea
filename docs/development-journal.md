@@ -2,6 +2,50 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-08 - Editorial engine and the three-depth correction
+
+The revised editorial specification exposed a real model/presentation mismatch:
+both readers showed prewritten concept.tea rather than a source-specific read.
+A Fed headline could therefore receive index education. Built a shared bounded
+event classifier, strict policy-action gate, full excerpt evidence records,
+stable versioned patterns and a Fed/India association. Retained all qualifiers
+instead of extracting a conveniently affirmative fragment. Receipt time is not
+an editorial input; refreshing cannot jitter the selected voice.
+
+The first version still put source disclaimers, quotation chrome, general
+effects and research questions in Tea. The owner clarified: Tea is a quick
+story/gossip, ELI5 is toys/friends/games, Investor Mode is the detailed destination
+for effects, original reporting, RSS and receipts. Corrected the hierarchy,
+not just the labels. Tea now contains an event opening and the short actual
+publisher text; ELI5 has its own explicit illustrative play scenarios; Investor
+owns attributed excerpts, original links, context, research, references and
+diagnostics. Home collapses the latter two; detail retains keyboard tabs.
+Source access moved into Investor Mode, superseding the earlier every-mode link.
+
+No article body or independent verification source exists in this slice.
+Tea therefore preserves supplied excerpt wording rather than pretending to
+produce a novel verified full-article rewrite. Play examples are explanations,
+not fictional news observations. No generative API, full-article scraper,
+backend migration or static deployment was added. Chapter7 details this limit.
+
+Final lint/types and43 unit cases passed. The full20-case browser attempt
+passed16 and skipped one production-only case. Three failures were diagnostic:
+an excerpt locator also matched hidden Investor content; quiet-view counting
+included hidden receipts; six route loads plus return navigation exceeded a
+30-second whole-test limit while US remained correctly selected. Scoped the
+excerpt, tested visible clutter and allowed60seconds for the multi-route case.
+The three exact cases then passed. This is coverage across the final attempt
+and targeted correction, not a fictional all-green single rerun. Earlier root
+--grep argument forwarding found no tests; direct workspace invocation fixed it.
+
+Unintercepted isolated Edge read an actual BusinessLine open offer in all three
+modes, with exact source-field preservation, toy-shop ELI5, original report,
+v2 receipts, no page errors and320px containment. Actual desktop/dark Tea and
+ELI5 plus mobile/light Tea captures were inspected privately. Verona0015/0016
+completed fresh implementation/correction updates; this is playback evidence,
+not proof the owner heard or approved the tone. Human editorial acceptance,
+fuller licensed sources and physical-device qualification remain open.
+
 ## 2026-12-08, 15:15 IST - Six actual feeds, quiet Brief and sunrise/sunset navbar
 
 The owner rejected the Brief's permanent market/navigation labels, slogans,

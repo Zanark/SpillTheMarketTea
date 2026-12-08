@@ -19,6 +19,7 @@ MT-12 12_ENGINEERING_DOCUMENTATION.todo DONE         M00  Source-backed baseline
 MT-13 13_SWIPE_READER_AND_EDITORIAL_DESIGN.todo IN_PROGRESS M01 Feature-preserving single-story reader and editorial design
 MT-14 14_MARKET_SELECTION.todo           DONE         M01  Default Indian market and site-wide US coming soon
 MT-15 15_REVIEWED_RSS_SELECTION.todo      DONE         M01  Six reviewed RSS channels and persistent selection
+MT-16 16_EDITORIAL_READING_MODES.todo      DONE         M01  Source-grounded Tea, playful ELI5 and detailed Investor Mode
 
 Current product correction: no fictional market/news data in the application.
 Source observations are not automatically real-time. No feed means unavailable.

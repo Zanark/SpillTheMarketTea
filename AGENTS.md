@@ -23,6 +23,19 @@ causal journals and source-backed architecture decisions.
 - Brief's normal view is story-first: simple Refresh, icon menu and collapsed
   filters. Keep receipts/limitations reachable without restoring diagnostic banners.
 - No personalized investment advice. Investor Mode is educational context.
+- Spill the Tea is not a generic concept slot. Share the source-gated editorial
+  engine across swipe/detail readers; preserve exact attributed RSS evidence,
+  qualifications and numeric units. Keep related concepts, ELI5 and Investor
+  context separate. Never promote a preview, question or survey into a policy
+  decision, or label RSS-based framing as a verified full-article narrative.
+  Record classifier/template/rule versions and selected patterns; receipt time
+  must not randomly change editorial patterns for unchanged source inputs.
+- Reading modes have different depth, not just different headings. Tea is a
+  short conversational news tidbit, without research advice or RSS scaffolding.
+  ELI5 uses plain toy/friend/game analogies and explains unavoidable names.
+  Investor Mode owns detailed context, original-report links, publisher excerpts,
+  source limitations, references and receipts. Keep its extra detail out of
+  Tea/ELI5. Analogies are illustrative, never fictional news observations.
 - India is the default site-wide target market. US selection shows Coming soon
   throughout the app, preserves the Indian reader's choices and never relabels
   Indian content or fetches a pretend US feed. Current RSS coverage requires an

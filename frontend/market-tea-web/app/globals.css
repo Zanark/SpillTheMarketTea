@@ -29,6 +29,27 @@ html{scroll-padding-top:110px}.editorial-shell{display:block;max-width:none}.mas
 @media(forced-colors:active){button,a,input{forced-color-adjust:auto}.nav-link.active,.chip.selected{border:2px solid Highlight}.little-line,.status-dot{background:CanvasText}.serif-accent{color:CanvasText}}
 .feed-picker{display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--muted)}.feed-picker select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--text);font:inherit}.reader-options[open] .reader-search{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);overflow-y:auto;overscroll-behavior:contain}.is-brief .reading-actions{bottom:calc(12px + env(safe-area-inset-bottom))}
 
+.tea-narrative .tea-hook{font-size:clamp(23px,3vw,30px);line-height:1.45;letter-spacing:-.025em;font-weight:550;max-width:40ch}
+.publisher-excerpt{margin:24px 0;padding:0 0 0 20px;border-left:2px solid var(--blue)}
+.publisher-excerpt figcaption,.editorial-context-label{color:var(--muted);font-size:11px;letter-spacing:.025em;margin-bottom:12px}
+.publisher-excerpt blockquote{margin:0;font-size:18px;line-height:1.85}
+.story-explanation .editorial-context-label{font-size:11px;margin-bottom:8px}
+.tea-narrative .tea-story{font-size:19px;line-height:1.9}
+.reading-extra{border-top:1px solid var(--line);margin-top:20px}
+.reading-extra>summary{min-height:48px;padding:16px 0;cursor:pointer;font-size:14px;color:var(--text);font-weight:550}
+.reading-extra>summary:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+.reading-extra[open]>summary{color:var(--blue)}
+.simple-explanation .simple-play{font-size:20px;line-height:1.85}
+.investor-context h4{font-size:17px;margin:32px 0 12px;letter-spacing:-.02em}
+.related-concept{border-block:1px solid var(--line);margin:18px 0;padding:8px 0;color:var(--muted);font-size:14px;line-height:1.85}
+.related-concept summary{padding:12px 0;cursor:pointer;color:var(--text);font-size:13px;min-height:44px}
+.related-concept>p{max-width:65ch}.related-concept>a{display:inline-flex;align-items:center;gap:8px;color:var(--blue);min-height:44px}
+.investor-context dl{font-size:15px;line-height:1.85}.investor-context dt{font-size:12px;font-weight:650;color:var(--blue);margin-top:20px}.investor-context dd{margin:8px 0 0}
+.explanation-panel .story-explanation{padding-top:0}.article-main .explanation-panel{min-height:0}
+.editorial-fingerprint{overflow-wrap:anywhere}.editorial-evidence{display:contents}
+.editorial-shell .reader-main.article-main{max-width:900px}.article-provenance-details>summary{display:flex;align-items:center;gap:8px}.tea-narrative>p,.publisher-excerpt{max-width:68ch}
+@media(max-width:480px){.publisher-excerpt{padding-left:14px}.publisher-excerpt blockquote{font-size:17px}.tea-narrative .tea-hook{font-size:24px}}
+
 /* Career OS-inspired orbit; palette fades never animate layout or swipe transforms. */
 :root[data-theme-motion] body,:root[data-theme-motion] body *,:root[data-theme-motion] body *::before,:root[data-theme-motion] body *::after{
   transition-property:background-color,color,border-color,fill,stroke,box-shadow;

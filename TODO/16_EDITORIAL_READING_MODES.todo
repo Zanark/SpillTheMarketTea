@@ -1,0 +1,25 @@
+ID: MT-16
+Issue:
+Issue: https://github.com/Zanark/SpillTheMarketTea/issues/16
+Title: Source-grounded editorial engine and distinct reading depths
+Status: DONE
+Milestone: M01
+Dependencies: MT-04, MT-15
+Purpose: Replace generic concept filler with a bounded source-grounded Tea read, plain illustrative ELI5 and detailed Investor Mode, preserving factual limits and existing interactions.
+Tasks:
+- Classify nine supported event categories without letting supporting index/profit vocabulary displace the headline subject.
+- Preserve source qualifications, exact evidence offsets, versions and deterministic choices; never manufacture decisions or independent verification.
+- Make Tea brief and conversational, ELI5 toy/friend/game based, and Investor Mode the home of original reports, analysis, RSS and receipts.
+- Share content between swipe/detail; keep all navigation, sources, archive, theme and save/swipe actions.
+- Exercise fixtures and actual local RSS renders; reconcile affected chapters, journal and contributor contracts.
+Acceptance criteria:
+- No generic index explanation replaces the owner's Fed example; forecasts, denials, concerns and surveys remain unconfirmed.
+- Tea/ELI5 contain no source diagnostics or research checklist; Investor Mode retains source links, exact excerpts, missing evidence and receipts.
+- All development browser behaviors and unit/lint/type gates pass, with production-only omissions explicit.
+- No invented observations, full-article rewrite claim, generative API, backend migration or new static deployment.
+Completion evidence: Frontend lint/types and43 unit cases pass. Final full browser attempt passed16, skipped one production-only case and exposed three assertion/timing failures; corrected scope/visibility assertions and a bounded multi-route budget, then all three targeted cases passed. Unintercepted actual BusinessLine story rendered all modes with exact source-field preservation, accessible source/receipts, no page errors and320px containment. Desktop/dark and mobile/light captures inspected privately. Chapter7 documents the finite rule library and fact that Tea still uses supplied excerpt wording, not a newly authored verified full-article narrative. Human tone acceptance and richer article sourcing remain open under broader MT-13.
+Completion log:
+- 2026-12-08: Inspected the revised editorial specification and found concept.tea in both default readers.
+- 2026-12-08: Added bounded event/evidence engine, independent pattern selection, source receipts and separate learning.
+- 2026-12-08: Owner clarified three depths; removed RSS/research scaffolding from Tea/ELI5, introduced play analogies and moved detail into Investor Mode.
+- 2026-12-08: Original root --grep forwarding produced no tests; direct workspace invocation corrected it. Final browser failures were recorded and their exact cases passed after targeted corrections.

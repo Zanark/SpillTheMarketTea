@@ -1,5 +1,39 @@
 # Architecture review record
 
+## 2026-12-08 - Evidence gates and distinct reading depths
+
+Reviewed the affected news model/classifier, source/archive contract, both
+reader components, modes, CSS and their tests. This is a bounded editorial-flow
+review, not another claim of a whole-codebase or security audit.
+
+Root defect: a concept score was treated as story content. Keep event identity,
+publisher evidence, illustrative teaching and investor research as different
+contracts. Headline subject wins over incidental excerpt vocabulary; observed
+market titles remain distinct from policy previews. Preserve the complete
+bounded excerpt and its qualifications; versions plus stable source inputs
+identify deterministic pattern choices, not truth.
+
+The owner's second correction exposed presentation coupling: a shared content
+module alone does not ensure distinct reading depth. Move general consequences,
+research checks, exact quotation/source links and all technical receipts into
+Investor Mode. Tea stays short; ELI5 uses an independent toy/game library.
+Shared components now enforce that split in home disclosures and detail tabs.
+Actual provider errors still surface through compact Refresh outside disclosure.
+Original-report access is retained inside Investor Mode.
+
+Rejected invented full-article narratives, aggressive sentence clipping and
+clock-dependent voice rotation. No backend data service or generative model was
+quietly added to make the source look richer. Tea's body remains publisher
+excerpt wording; richer original article storytelling needs further content
+work. Primary reference landing pages are not presented as retrieved filings.
+
+Evidence:43 unit/lint/type gates passed. Final browser attempt16pass/1skip with
+three specific selector/timing failures; exact corrected cases3pass. Actual
+unintercepted all-mode Edge render, exact source equality, original link,
+version receipts, no page errors and320px containment passed; three Tea/ELI5
+desktop/mobile captures inspected. Chapter7 records the failures and limits.
+No new production export, public deployment or human tone approval is inferred.
+
 ## 2026-12-08, 15:15 IST - Quiet multi-source reader and orbital theme
 
 Continued the requested candidate-wide review across provider/storage lifecycle,

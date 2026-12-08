@@ -60,18 +60,28 @@ RSS and first-indexed time for the legacy index. Neither becomes real-time proof
 
 ### Related concepts
 
-Each of five concept entries has an explicit bounded word pattern, three
+Each of ten concept entries has an explicit bounded word pattern, three
 editorial variants, a research question and primary-reference link. For each
 headline, count distinct matched terms. Highest count wins; authored order
 breaks ties deterministically. No match uses neutral reading-economic-news
 context, with a visible no-match disclosure.
 
 With k fixed concepts and h headline length, association is approximately
-O(kh), with k=5 and h<=600. Sorting five scores is a tiny fixed overhead.
-The output includes matched terms and `headline-context-v1`. This is a label
+O(kh), with k=10 and h<=600. Sorting ten scores is a tiny fixed overhead.
+The output includes matched terms and `headline-context-v2`. A headline
+whose subject is the Fed explicitly selects Fed/India context rather than
+losing to multiple index words; an observed market move remains a market story.
+This is a label
 association, **not article understanding**. For example, a question or denial
 containing "rates" does not establish a policy decision. The concept text never
 claims that it does.
+
+Article presentation no longer uses this concept selection as a substitute
+for story evidence. Chapter7's separate event classifier gates RSS briefings,
+retains the complete bounded source quotation and selects independent versioned
+hook/context/question patterns and an explicit ELI5 analogy. A small deterministic noncryptographic
+fingerprint makes selection repeatable; observation time cannot jitter the
+voice on refresh. Neither the fingerprint nor keyword matches verify truth.
 
 Search is a case-insensitive substring filter over the current response's
 headline, source domain and matched terms. Topic filtering applies the selected

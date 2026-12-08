@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, Search, SlidersHorizontal, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
-import { concepts, filterStories, formatTime, RULE_VERSION, SOURCE_URL, storyTime, type Story, type Topic } from "../lib/news";
+import { filterStories, storyTime, type Story, type Topic } from "../lib/news";
 import { swipeAction, swipeIntent, type SwipeIntent } from "../lib/swipe";
-import { RSS_SOURCES, rssSource } from "../lib/rss-sources";
+import { RSS_SOURCES } from "../lib/rss-sources";
 import { SourceStatus } from "./reader-desk";
 import { useTea } from "./tea-provider";
+import { InvestorContext, SimpleExplanation, TeaNarrative } from "./story-content";
 
 type Gesture = { id: number; x: number; y: number; intent: SwipeIntent };
 
@@ -23,7 +24,6 @@ function StoryDeck({ stories }: { stories: Story[] }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const surface = useRef<HTMLElement>(null);
   const story = stories.find(item => item.id === order[position]);
-  const concept = concepts.find(item => item.id === story?.conceptId);
 
   useEffect(() => {
     locked.current = false;
@@ -90,19 +90,16 @@ function StoryDeck({ stories }: { stories: Story[] }) {
   return <section className="reading-deck" aria-label="One-story reader">
     <div className="sr-only"><span>{story ? `${position + 1} / ${order.length} in this response` : "End of this response"}</span><span>Left to save · right for next</span></div>
     <div className="swipe-stage">
-      {story && concept ? <article ref={surface} key={story.id} className="swipe-story" data-story-id={story.id}
+      {story ? <article ref={surface} key={story.id} className="swipe-story" data-story-id={story.id}
         onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
         onPointerCancel={event => cancel(event.currentTarget)} onLostPointerCapture={event => cancel(event.currentTarget)}>
         <header className="story-opening"><p className="topic-label">{story.topic}</p>
           <h2 ref={heading} tabIndex={-1}><Link href={`/stories/?id=${encodeURIComponent(story.id)}`}>{story.title}</Link></h2>
           <p className="reading-byline">{story.publisher ?? story.domain}<span>{storyTime(story)}</span></p>
         </header>
-        <section className="story-explanation"><h3>Spill the Tea</h3>{story.excerpt && <><p>{story.excerpt}</p><p className="reading-disclosure">Publisher-provided RSS excerpt from {story.publisher}; not an AI-generated summary. Read the original for the complete report.</p></>}<p className="concept-deck">{concept.label}.</p><p>{concept.tea}</p></section>
-        <p className="reading-disclosure"><strong>A headline is our starting point, not the full story.</strong> These are prewritten explanations of a related concept, not verified summaries of this article.</p>
-        <a className="original-report" href={story.url} target="_blank" rel="noreferrer">Read the original report <ArrowUpRight size={17} /></a>
-        <section className="story-explanation"><h3>Explain Like I&apos;m Five</h3><p>{concept.simple}</p></section>
-        <section className="story-explanation"><h3>Investor Mode</h3><p>{concept.investor}</p><p className="reading-disclosure">Questions to research, not a signal to buy or sell. {concept.question}</p></section>
-        <details className="reading-receipts"><summary>Show me the receipts</summary><dl><dt>Source</dt><dd>{story.publisher ? <a href={story.feedUrl} target="_blank" rel="noreferrer">{story.publisher} publisher RSS feed</a> : "Original headline metadata via GDELT"}</dd><dt>Response</dt><dd>{feed ? `Received ${formatTime(feed.receivedAt)}; ${feed.skipped} invalid/old and ${feed.marketExcluded ?? 0} out-of-scope feed records excluded.` : "Receipt unavailable."} Indian-market keyword rules are conservative, not complete coverage. Not a guaranteed real-time wire.</dd><dt>RSS use</dt><dd>Personal, noncommercial newsreader use; not public redistribution permission. <a href={rssSource(story.feedUrl)?.terms ?? feed?.sourceUrl ?? SOURCE_URL} target="_blank" rel="noreferrer">Provider terms</a></dd><dt>Related concept</dt><dd>{concept.name}; {story.matchedTerms.length ? `headline terms: ${story.matchedTerms.join(", ")}` : "neutral reading context"}</dd><dt>Rule version</dt><dd>{RULE_VERSION}</dd><dt>Not established</dt><dd>Full article content, independent verification and reported causes. {story.publishedAt ? "Publication time is publisher-supplied." : "Exact publication time is not supplied."}</dd></dl><a href={concept.source} target="_blank" rel="noreferrer">Primary concept reference <ArrowUpRight size={14} /></a><Link href="/about/">Sources &amp; limitations</Link></details>
+        <TeaNarrative story={story} />
+        <details className="reading-extra"><summary>Explain Like I&apos;m Five</summary><SimpleExplanation story={story} /></details>
+        <details className="reading-extra"><summary>Investor Mode</summary><InvestorContext story={story} feed={feed} /></details>
       </article> : <div className="deck-empty"><h2 ref={heading} tabIndex={-1}>That&apos;s this response.</h2><p>No looping old headlines as new. Refresh when available, revisit a saved link, or explore another section.</p><Link href="/saved/">Open Saved <ArrowUpRight size={16} /></Link></div>}
     </div>
     <div className="reading-actions">

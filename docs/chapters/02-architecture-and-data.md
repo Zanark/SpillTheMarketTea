@@ -136,11 +136,15 @@ empty result. Production provider budgeting remains a future gate.
 
 ## Honest explanation modes and persistence
 
-Spill the Tea, Explain Like I'm Five and Investor Mode select **original
-prewritten related-concept notes**. Headline keywords are disclosed alongside
-the rule version. The UI says the full article is unknown. A matching word is
-not proof that a story reports an event, its cause or investment significance.
-No generative AI, advice engine, sentiment model or forecast runs.
+The original implementation selected related-concept notes in every mode;
+the owner's revised editorial specification supersedes that presentation.
+Spill the Tea now uses shared deterministic event framing and short approved
+source text. Exact attributed quotation, separately labelled general context,
+research and RSS receipts live in Investor Mode. ELI5 has its own toy/game
+analogy library. Thin sources remain limited, not invented narratives.
+Related concepts stay within the deeper reading, not the default story.
+Chapter7 specifies the gates, reproducibility receipt and remaining full-article
+source boundary. No generative AI, advice engine, sentiment model or forecast runs.
 
 Browser persistence holds versioned market/feed/theme choices and up to 200 source URLs.
 The API persists fetched metadata to an ignored, single-process local JSON archive
