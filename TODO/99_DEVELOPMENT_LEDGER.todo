@@ -46,3 +46,17 @@ Effect: Added MT-13 with complete navigation/feature inventory and proposed gest
 Reason: A simpler home is not authorization to delete routes, controls or roadmap capabilities; native scrolling must not trigger accidental saves.
 Limits: New swipe UI is not implemented or published yet. Save-and-advance is a documented assumption; real-device and human acceptance remain pending.
 Evidence: docs/chapters/05-swipe-reader-and-editorial-design.md; AGENTS.md product invariants.
+
+2026-12-08 | Implemented live editorial candidate
+Action: Implemented one-story swipe reading, stacked explanations, save-before-next, Undo and compact feature-preserving navigation in the isolated design/swipe-reader worktree; pushed a97b5b8.
+Effect: The owner can review automatic updates at http://127.0.0.1:3101/ without replacing the original port-3100 desk or Pages.
+Reason: Preserve active use, native vertical reading, all existing destinations and the real-observations-only data contract.
+Limits: Initial development-browser evidence covered nine cases; production export, physical touch/Safari, screen readers and human acceptance were not established.
+Evidence: docs/chapters/05-swipe-reader-and-editorial-design.md; docs/development-journal.md; commit a97b5b87267f7a8f152a929c05937a88f9ecaaaa.
+
+2026-12-08 | Reproduced review fixes and reconciled operating lanes
+Action: Fixed held gestures surviving keyboard Next/Undo and added the candidate's exact loopback origins to the optional API; pushed 1bc430a and read back the remote SHA.
+Effect: All 24 backend cases and formatting, 22 frontend unit cases, lint/types and 10 development-browser cases passed; production-only hosting remained explicitly skipped. All 13 issue backlinks and Project memberships/statuses were verified.
+Reason: Semantic operations must own gesture cancellation, and a documented preview port must match the API policy and startup source path.
+Limits: A fresh 13:41 actual-provider browser check still showed unavailable news with zero cards. Passing test transport does not establish a working external feed.
+Evidence: docs/architecture-reviews.md; docs/chapters/04-operations-and-delivery.md; commit 1bc430aa86a97464f8cb03cd1845024126b51f83.

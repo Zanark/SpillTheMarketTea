@@ -27,7 +27,7 @@ repository access, search/topics, refresh/cooldown and sun/moon theme controls
 remain reachable. Solid reading surfaces are separated from translucent
 masthead/action chrome, with reduced-transparency/forced-color fallbacks.
 
-December 8 checks: lint and TypeScript passed; 22 unit cases passed. All nine
+Initial December 8 checks: lint and TypeScript passed; 22 unit cases passed. All nine
 development-browser behavioral cases passed across the complete run and the
 subsequent focused saved-route correction; the production-export case was
 explicitly skipped. Actual-provider desktop/mobile captures showed unavailable
@@ -40,8 +40,15 @@ before changing stories. Otherwise removing a captured DOM card did not clear
 the component's pointer ref: releasing the mouse over its replacement could
 skip again or save the wrong story. A real mouse-held plus keyboard-Next/Undo
 browser regression failed before the fix and passed afterward. The subsequent
-single development-browser run passed all10 behavior cases, with the separate
+single development-browser run passed all 10 behavior cases, with the separate
 production-only case skipped.
+
+The implementation was pushed as `a97b5b87267f7a8f152a929c05937a88f9ecaaaa`;
+the operation-cancellation and local API-origin corrections were pushed as
+`1bc430aa86a97464f8cb03cd1845024126b51f83`. Both belong to
+`design/swipe-reader`, not the published main-branch application. Managed issue
+bodies and Project status were reconciled and read back for all 13 workstreams;
+MT-05 and MT-13 remain in progress because their remaining gates are not closed.
 
 ## 5.1 The owner's direction
 
@@ -63,7 +70,7 @@ direction; there is no claimed authorship detector or objective prettiness score
 
 ## 5.2 Information architecture without feature loss
 
-Proposed navigation: a compact masthead, prominent Brief and Saved destinations,
+Navigation contract: a compact masthead, prominent Brief and Saved destinations,
 and a clearly named Sections menu containing every other section and source
 information. A desktop navigation row may expose all destinations when it fits.
 Mobile navigation must wrap or use the menu rather than a horizontally scrolling
@@ -86,8 +93,10 @@ strip. The existing rail is not a permanent requirement.
 | Behind the brew / repository | Menu or footer link, never silently deleted |
 | Editions, newsletter consent, accounts, durable ingestion and future quotes | Retain roadmap and documented status; do not imply unimplemented features work |
 
-This table is an acceptance inventory, not evidence that the new navigation
-exists. Existing six destinations are defined in `components/shell.tsx`; source
+This table is an acceptance inventory, not independent evidence that every
+roadmap capability is implemented. Current navigation evidence is recorded
+above; unimplemented product scope retains explicit status. The six destinations
+are defined in `components/shell.tsx`; source
 details also live at `/about/`. Search/filter/status controls currently live in
 `components/reader-desk.tsx`. Local storage is owned by TeaProvider.
 

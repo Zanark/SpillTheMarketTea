@@ -51,22 +51,46 @@ Transport interception exists only inside isolated test browser contexts.
 The owner's real preview continues requesting actual source data.
 
 The optional API's read-only CORS policy explicitly permits both loopback host
-spellings on ports3100 and3101. Other origins/ports are not enabled. The
-recurring review reproduced the missing3101 access header before correcting
+spellings on ports 3100 and 3101. Other origins/ports are not enabled. The
+recurring review reproduced the missing 3101 access header before correcting
 the allowlist; six origin integration cases now cover allowed and rejected
-origins. All24 .NET cases and formatting passed. The current development-browser
-suite passed10 behavioral cases in one run, with its production-only case
-explicitly skipped;22 unit cases and frontend lint/types also passed.
+origins. All 24 .NET cases and formatting passed. The current development-browser
+suite passed 10 behavioral cases in one run, with its production-only case
+explicitly skipped; 22 unit cases and frontend lint/types also passed.
+
+### Reading and saving
+
+When actual source records are available, Brief presents one story. Read down
+through Spill the Tea, ELI5 and Investor Mode; these are disclosed related-concept
+notes, not verified article-specific summaries. Swipe right or use Next to
+advance. Swipe left or use Save & next to persist the source URL before advancing.
+If storage fails or is full, the story stays in place and the warning remains
+visible. Saving an already saved URL does not remove it.
+
+Undo returns one story without deleting a bookmark or restoring an exact scroll
+offset. The end of the current response is explicit: the reader does not loop old
+headlines as new. Search, topic changes and source refresh reset the response-local
+queue. Saved links remain available at Saved, including links not in the latest
+response. Desktop navigation and the mobile Sections menu expose all six
+destinations; Brief and Saved also have mobile bottom shortcuts. Keyboard buttons
+remain alternatives to dragging. These instructions describe implemented controls,
+not proof that the external source currently returns news.
 
 ## Optional API
 
-Requirements: .NET 10 SDK. Open a separate terminal:
+Requirements: .NET 10 SDK. To use the current candidate's four-origin policy,
+run its API source, not the older main checkout. Open a separate terminal:
 
 ```powershell
-Set-Location C:\devdesk\homedesk\SpillTheMarketTea
+Set-Location C:\devdesk\homedesk\SpillTheMarketTea\.local\swipe-reader-candidate
 dotnet restore MarketTea.sln --locked-mode
 dotnet run --project backend\src\MarketTea.Api --no-launch-profile --urls http://127.0.0.1:5100
 ```
+
+The API is optional and is not started by `dev:review`. Enabling it in the
+frontend requires the public origin setting before startup, so coordinate any
+restart of the active review instance rather than silently interrupting it.
+The candidate API changes have not been promoted to main.
 
 | Route | Meaning |
 | --- | --- |
@@ -82,7 +106,16 @@ from the current response; missing records are explicitly unavailable.
 
 ## Production-export verification
 
+Use a separate source/output lane, never the active port-3101 worktree. The
+following creates a new detached snapshot of the pushed candidate; if that
+destination already exists, inspect its source and ownership before proceeding.
+Do not force-remove it or assume it matches the running review.
+
 ```powershell
+git -C C:\devdesk\homedesk\SpillTheMarketTea worktree add --detach C:\devdesk\homedesk\SpillTheMarketTea\.local\swipe-reader-export-validation design/swipe-reader
+Set-Location C:\devdesk\homedesk\SpillTheMarketTea\.local\swipe-reader-export-validation
+$env:MARKET_TEA_TEST_ORIGIN=$null
+$env:NEXT_PUBLIC_API_ORIGIN=$null
 npm run lint
 npm run typecheck
 npm test
@@ -94,8 +127,13 @@ npm run build
 npm run test:e2e
 ```
 
-The static output is
-`C:\devdesk\homedesk\SpillTheMarketTea\frontend\market-tea-web\out`.
+Clearing the development-origin override is essential: otherwise the browser
+runner would still use port 3101 and skip its production-only case. This is a
+reproducible qualification procedure, not a receipt that the new candidate has
+passed export/base-path verification.
+
+The static output for this isolated procedure is
+`C:\devdesk\homedesk\SpillTheMarketTea\.local\swipe-reader-export-validation\frontend\market-tea-web\out`.
 Playwright owns its isolated loopback preview on port 4173 and temporary browser
 profile. It refuses to reuse an existing server. Local tests use installed
 Microsoft Edge; CI installs Chromium. Do not drive the user's browsing session.
@@ -119,6 +157,13 @@ returned health/OpenAPI/categories 200, market quotes 503
 `MARKET_ENTITLEMENT_REQUIRED`, and stories 503 `SOURCE_RATE_LIMITED` after about
 12 seconds. No successful live news retrieval is claimed from those checks.
 Do not loop, change identities or invent records to conceal throttling.
+
+A fresh isolated Edge context opened the actual port-3101 reader at 13:41 IST
+on December 8. The page returned 200, displayed zero story cards and reached
+its terminal "News feed unavailable" / "Failed to fetch" state without page
+errors. No transport interception was installed for this check. This confirms
+the honest failure path, not successful live-data retrieval or an identified
+HTTP/CORS cause.
 
 ## GitHub Pages
 
@@ -164,6 +209,6 @@ source receipt, rejected-row evidence and actual error logs.
 
 This session's active 30-minute reviews and 45-minute documentation schedules
 must stop when the build pauses. Private context, narration membership and
-credentials remain outside public Git/Pages. Verona's last playback failed on a
-local Spotify-ducking device error; no successful narration is implied by an
-open face or queued utterance.
+credentials remain outside public Git/Pages. Local Verona narration must be
+checked by its terminal playback result; an open face or queued utterance is
+not completion, and completion is not proof that the user heard or approved it.

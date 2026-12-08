@@ -2,6 +2,30 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-08, 13:45 IST - Reconciled delivery lanes and operating instructions
+
+The review fixes were committed and pushed as
+`1bc430aa86a97464f8cb03cd1845024126b51f83` on `design/swipe-reader`;
+an independent GitHub ref readback matched. All 13 issue backlinks, managed
+bodies and Project memberships/statuses were reconciled. The finite API and
+swipe workstreams remain in progress; the public application was not promoted.
+
+Documentation reconciliation found an important operational mismatch: the
+candidate's new CORS policy was described, but the API command still selected
+the older main checkout. Corrected the command to the candidate source and
+made the optional API's startup/restart boundary explicit. Production-export
+instructions now select a separate snapshot/output lane and clear the live-dev
+test override, rather than risk building over the active review's `.next` or
+mistaking another development run for export qualification.
+
+Added concrete reader/save/Undo/queue instructions, current commit receipts
+and ledger evidence. Removed an obsolete latest-narration failure claim from
+the operating guide; playback must be judged by each terminal result, not a
+permanently cached status. A fresh actual-source browser check at 13:41 returned
+the local page successfully but no stories: its explicit fetch failure remains
+separate from the passing isolated transport regressions. None of these
+documentation changes establishes production, device or human qualification.
+
 ## 2026-12-08, 13:29 IST - Reproduced cross-boundary review fixes
 
 The recurring codebase/architecture review compared the tracked inventory and
