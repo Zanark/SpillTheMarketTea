@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --hostname 127.0.0.1 --port 3100",
+    "dev:review": "next dev --webpack --hostname 127.0.0.1 --port 3101",
     "build": "next build",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

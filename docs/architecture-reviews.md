@@ -1,5 +1,35 @@
 # Architecture review record
 
+## 2026-12-08 - First swipe candidate, live-review boundary
+
+Reviewed the candidate frontend delta against the unchanged backend/source
+contract and the chapter-5 feature inventory: provider storage outcomes, source
+invalidation, route/navigation access, gesture direction/cancellation, queue
+exhaustion, detail-route preservation and editorial material. The original
+48-file baseline review remains historical; this is not a new whole-product
+implementation, full accessibility audit or static-hosting qualification.
+
+The swipe operation must not call toggle-save: an already saved story would be
+removed. A dedicated idempotent operation writes the URL before navigation;
+capacity/failed-write regressions verify that a failed save keeps the card.
+Undo restores the prior story without undoing storage. The existing provider
+clears the feed on refresh, unmounting its response-local deck, rather than
+misrepresenting the old story as refreshed.
+
+The browser exposed a headline hit-area defect: an inline link inside a
+multiline block heading left unlinked whitespace at the click centre. A block
+headline link corrected this without taking over interactive targets in the
+gesture handler. Native vertical selection remains allowed; tests clear that
+selection only when starting a separate deliberate drag.
+
+The live app now has its own source/output lane at port3101. Browser checks use
+disposable contexts, never the owner's tabs. The existing port3100 source is
+untouched. Production builds must not clear the live lane's mutable output;
+development-origin tests explicitly skip the production-only route gate.
+Nine behavior cases and22 pure cases passed, with lint/types. Physical touch,
+Safari, assistive technology, reduced-transparency/forced-color visual review,
+new production/base-path export and human acceptance remain open.
+
 ## 2026-12-08, 12:00 IST - First executable slice
 
 Scope: all current first-party frontend routes/components/data rules, .NET

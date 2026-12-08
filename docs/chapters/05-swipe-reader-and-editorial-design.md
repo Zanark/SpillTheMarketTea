@@ -1,8 +1,39 @@
 # 5. One story, every feature
 
-> State: researched design and implementation contract, not an implemented
-> redesign. The published c67d84d interface remains the original reading desk.
+> State: initial candidate implemented and locally hosted on port 3101;
+> production export and device qualification remain open. The public Pages
+> interface remains the original reading desk.
 > Written December 8, 2026. No human usability or visual acceptance is claimed.
+
+## Candidate implementation receipt
+
+The `design/swipe-reader` worktree now implements a single active story,
+vertically stacked Tea/ELI5/Investor context, visible Save & next/Next/Undo,
+idempotent save-before-advance and explicit response exhaustion. Undo returns
+to the previous story without deleting its bookmark; it does not restore an
+exact within-story scroll offset. Search/topic changes reset the reading queue.
+Provider refresh still unmounts the response rather than retaining stale cards.
+
+Native pointer handling uses primary-pointer identity, intent/commit thresholds,
+vertical-pan/pinch-zoom permission, browser-edge and interactive-target guards,
+selection protection, capture and cancellation on pointer cancel/lost capture
+and window blur. The initial thresholds are candidate values, not qualified
+touch ergonomics. Mouse interaction and simulated cancellation are not physical
+touch, Safari, browser-edge navigation or assistive-technology acceptance.
+
+All six existing destinations remain in desktop navigation and the mobile
+Sections menu; Brief/Saved also have bottom shortcuts. Source information,
+repository access, search/topics, refresh/cooldown and sun/moon theme controls
+remain reachable. Solid reading surfaces are separated from translucent
+masthead/action chrome, with reduced-transparency/forced-color fallbacks.
+
+December 8 checks: lint and TypeScript passed; 22 unit cases passed. All nine
+development-browser behavioral cases passed across the complete run and the
+subsequent focused saved-route correction; the production-export case was
+explicitly skipped. Actual-provider desktop/mobile captures showed unavailable
+news, not test stories. Actual desktop route completion was checked for all six
+sections, and the 390px menu/containment checks passed. No source success,
+licensed quote access, Pages redesign publication or human acceptance is claimed.
 
 ## 5.1 The owner's direction
 

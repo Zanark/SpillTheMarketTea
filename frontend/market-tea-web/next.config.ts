@@ -6,6 +6,7 @@ const config: NextConfig = {
   basePath: process.env.NEXT_PUBLIC_BASE_PATH || "",
   images: { unoptimized: true },
   poweredByHeader: false,
+  devIndicators: false,
 };
 
 export default config;

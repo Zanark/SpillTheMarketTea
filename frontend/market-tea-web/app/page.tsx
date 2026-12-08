@@ -1,2 +1,2 @@
-import { ReaderDesk } from "../components/reader-desk";
-export default function BriefPage() { return <ReaderDesk />; }
+import { SwipeReader } from "../components/swipe-reader";
+export default function BriefPage() { return <SwipeReader />; }

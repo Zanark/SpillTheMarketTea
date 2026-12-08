@@ -5,6 +5,7 @@
   "workspaces": ["frontend/market-tea-web"],
   "scripts": {
     "dev": "npm run dev --workspace @market-tea/web",
+    "dev:review": "npm run dev:review --workspace @market-tea/web",
     "build": "npm run build --workspace @market-tea/web",
     "lint": "npm run lint --workspace @market-tea/web",
     "typecheck": "npm run typecheck --workspace @market-tea/web",

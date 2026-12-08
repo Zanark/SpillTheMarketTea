@@ -2,6 +2,46 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-08 - Live local editorial candidate
+
+Created an isolated `design/swipe-reader` worktree rather than changing the
+source loaded by the owner's existing port-3100 app. Implemented the first
+single-story reader, compact feature-preserving navigation, stacked concept
+explanations and restrained paper/glass treatment. Source failures still render
+as unavailable; no stories, prices or article summaries were invented.
+
+The owner then explicitly requested a local app kept current as changes land.
+Started the candidate on http://127.0.0.1:3101/ in persistent development mode,
+with automatic updates. Its source and mutable Next output are separate from
+the original lane; ancestor dependencies are shared read-only. Actual HTTP200,
+the new home, six completed desktop routes and the 390px Sections menu/viewport
+were checked in a disposable Edge context. Real source retrieval still failed.
+
+Save-and-next persists a URL before advancing and does not toggle an existing
+save off. A full library or failed storage write leaves the current story in
+place with an explicit warning. Undo changes navigation, not bookmarks. Refresh
+continues clearing the old response, so a detached swipe queue cannot masquerade
+as fresh data. Pointer intent preserves vertical reading/zoom and cancels on
+pointer cancel/lost capture/blur.
+
+Initial development-browser execution found a real headline hit-area problem:
+clicking between inline link lines could hit only the heading. Making the
+headline link block-level corrected the actionable region. Other corrections
+were to test assumptions: await the actual Saved URL before reload, allow
+development Strict Mode's aborted setup request while still requiring exactly
+one timed refresh, and clear the preceding vertical drag's text selection before
+testing a new deliberate swipe. Native selection remains protected in the app.
+An initial root npm argument-forwarding invocation found no tests; reran the
+focused check through the workspace script with correct forwarding.
+
+Lint/types and 22 unit cases passed. The full development-browser rerun passed
+eight behavioral cases; the corrected saved-route case then passed separately,
+covering all nine. The production-export case was explicitly skipped rather
+than treating a development server as static-hosting qualification. No physical
+touch/Safari/screen-reader qualification or human acceptance is implied.
+Fresh Verona jobs0006 and0007 completed;0005 remains a separate recorded failure.
+The redesign is locally reviewable, not yet a new Pages deployment.
+
 ## 2026-12-08, 12:14 IST - Editorial swipe direction without feature removal
 
 The owner replaced the home dashboard direction with one vertically readable

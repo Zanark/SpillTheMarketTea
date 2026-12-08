@@ -19,7 +19,7 @@ test("reads headline-only context, keyboard-switches modes and persists saved li
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("./");
-  await expect(page.getByRole("heading", { name: "What's brewing" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "One story. A little perspective." })).toBeVisible();
   await page.getByRole("heading", { name: payload.articles[0].title }).click();
   await expect(page).toHaveURL(/stories\/\?id=/);
   await expect(page.getByText("A headline is our starting point, not the full story.")).toBeVisible();
@@ -33,6 +33,7 @@ test("reads headline-only context, keyboard-switches modes and persists saved li
   await expect(page.getByRole("tabpanel")).toContainText("not a signal to buy or sell");
   await page.getByRole("button", { name: `Save ${payload.articles[0].title}`, exact: true }).click();
   await page.getByRole("link", { name: /^Saved/ }).click();
+  await expect(page).toHaveURL(new RegExp(`${base}/saved/$`));
   await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
   await page.getByRole("button", { name: "Switch to light theme" }).click();
   await page.reload();
@@ -62,8 +63,9 @@ test("provider rate-limit shows an honest empty state", async ({ page }) => {
   await page.route("https://api.gdeltproject.org/**", route => route.fulfill({ status: 429, body: "rate limited" }));
   await page.goto("./");
   await expect(page.getByRole("alert").filter({ hasText: "rate-limiting" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "The source is taking a breather." })).toBeVisible();
-  await expect(page.locator(".story-card")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "No news available right now." })).toBeVisible();
+  await expect(page.locator(".swipe-story,.story-card")).toHaveCount(0);
+  await page.getByRole("link", { name: "Market data status", exact: true }).click();
   await expect(page.getByText("Unavailable", { exact: true })).toHaveCount(3);
   await expect(page.getByRole("button", { name: "Refresh in <1m", exact: true })).toBeDisabled();
 });
@@ -72,17 +74,20 @@ test("refreshes successful visible sessions but stops automatic requests after b
   await page.clock.install();
   await page.unroute("https://api.gdeltproject.org/**");
   let requests = 0;
+  let backpressure = false;
   await page.route("https://api.gdeltproject.org/**", route => {
     requests++;
-    return route.fulfill(requests === 1 ? { json: payload } : { status: 429, body: "rate limited" });
+    return route.fulfill(backpressure ? { status: 429, body: "rate limited" } : { json: payload });
   });
   await page.goto("./");
   await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
+  const initialRequests = requests;
+  backpressure = true;
   await page.clock.fastForward(300_001);
   await expect(page.getByRole("alert").filter({ hasText: "rate-limiting" })).toBeVisible();
-  await expect(page.locator(".story-card")).toHaveCount(0);
+  await expect(page.locator(".swipe-story,.story-card")).toHaveCount(0);
   await page.clock.fastForward(600_000);
-  expect(requests).toBe(2);
+  expect(requests).toBe(initialRequests + 1);
 });
 
 test("a full saved-link library does not disable later persistence", async ({ page }) => {
@@ -92,6 +97,7 @@ test("a full saved-link library does not disable later persistence", async ({ pa
   await page.goto("./");
   await page.getByRole("button", { name: `Save ${payload.articles[0].title}`, exact: true }).click();
   await expect(page.getByRole("alert").filter({ hasText: "library is full" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
   await page.getByRole("link", { name: /^Saved/ }).click();
   await page.getByRole("button", { name: "Remove saved link", exact: true }).first().click();
   await page.getByRole("link", { name: "The Brief", exact: true }).click();
@@ -106,6 +112,7 @@ test("blocked storage is visible and narrow mobile destinations remain usable", 
   await page.goto("./");
   await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
   await expect(page.getByRole("alert").filter({ hasText: "storage is unavailable" })).toBeVisible();
+  await page.locator(".section-menu summary").click();
   await page.getByRole("link", { name: "Learn", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Interest rates", exact: true })).toBeVisible();
   await page.getByText("Give me a little more context").nth(1).click();
@@ -114,6 +121,7 @@ test("blocked storage is visible and narrow mobile destinations remain usable", 
 });
 
 test("production project-prefix deep routes load without a rewrite server", async ({ page, request }) => {
+  test.skip(!!process.env.MARKET_TEA_TEST_ORIGIN, "A running development preview does not qualify the production export.");
   for (const route of ["markets", "companies", "economy", "learn", "saved", "about", "stories"]) {
     const response = await request.get(`http://127.0.0.1:4173${base}/${route}/`);
     expect(response.status()).toBe(200);
@@ -125,4 +133,60 @@ test("production project-prefix deep routes load without a rewrite server", asyn
   await page.screenshot({ path: "test-results/brief-desktop.png", fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: "test-results/brief-mobile.png", fullPage: true });
+});
+
+test("saves idempotently, advances one story, and undoes navigation without deleting bookmarks", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: `Save ${payload.articles[0].title}`, exact: true }).click();
+  await expect(page.getByRole("heading", { name: payload.articles[1].title })).toBeVisible();
+  await expect(page.getByRole("heading", { name: payload.articles[0].title })).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeFocused();
+  await page.getByRole("button", { name: `Keep saved and next ${payload.articles[0].title}`, exact: true }).click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("market-tea.reader.v1")!).saved)).toEqual([payload.articles[0].url]);
+  await page.getByRole("button", { name: "Next story", exact: true }).click();
+  await expect(page.getByRole("heading", { name: payload.articles[2].title })).toBeVisible();
+  await page.getByRole("button", { name: "Next story", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "That's this response." })).toBeVisible();
+  await expect(page.locator(".swipe-story")).toHaveCount(0);
+});
+
+test("horizontal mouse drags follow swipe directions; vertical, cancelled and blurred gestures do not act", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+  const card = page.locator(".swipe-story");
+  await expect(card).toBeVisible();
+  const drag = async (x: number, y: number, cancel?: "pointercancel" | "blur") => {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const box = (await card.boundingBox())!;
+    const start = x < 0 ? box.x + box.width - 18 : box.x + 18;
+    await page.mouse.move(start, box.y + 18);
+    await page.mouse.down();
+    await page.mouse.move(start + x, box.y + 18 + y, { steps: 6 });
+    if (cancel === "pointercancel") await card.dispatchEvent("pointercancel", { pointerId: 1, isPrimary: true });
+    if (cancel === "blur") await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    await page.mouse.up();
+  };
+  await drag(220, 0);
+  await expect(page.getByRole("heading", { name: payload.articles[1].title })).toBeVisible();
+  await drag(-220, 0, "pointercancel");
+  await expect(page.getByRole("heading", { name: payload.articles[1].title })).toBeVisible();
+  await drag(220, 0, "blur");
+  await expect(page.getByRole("heading", { name: payload.articles[1].title })).toBeVisible();
+  await drag(30, 180);
+  await expect(page.getByRole("heading", { name: payload.articles[1].title })).toBeVisible();
+  await page.evaluate(() => window.getSelection()?.removeAllRanges());
+  await drag(-220, 0);
+  await expect(page.getByRole("heading", { name: payload.articles[2].title })).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("market-tea.reader.v1")!).saved)).toEqual([payload.articles[1].url]);
+});
+
+test("a failed storage write does not advance or claim a saved story", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException("Test quota failure", "QuotaExceededError"); }; });
+  await page.getByRole("button", { name: `Save ${payload.articles[0].title}`, exact: true }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "could not save this story" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Could not save" })).toBeVisible();
 });

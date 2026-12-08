@@ -6,7 +6,7 @@ import { fetchFeed, isStale, NewsFeed, safeSourceUrl } from "../lib/news";
 
 type TeaState = {
   feed: NewsFeed | null; loading: boolean; error: string | null; refresh: () => void;
-  saved: string[]; toggleSave: (id: string) => void; storageError: string | null;
+  saved: string[]; toggleSave: (id: string) => void; saveForLater: (id: string) => boolean; storageError: string | null;
   theme: "dark" | "light"; toggleTheme: () => void; now: number; ready: boolean;
   saveWarning: string | null; canRefresh: boolean;
 };
@@ -104,7 +104,27 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
     else if (saved.length >= 200) setSaveWarning("The 200-link local library is full. Remove a saved link before adding another.");
     else setSaved([...saved, id]);
   };
-  return <TeaContext value={{ feed, loading, error, refresh, saved, toggleSave, storageError, saveWarning,
+  const saveForLater = (id: string): boolean => {
+    setSaveWarning(null);
+    if (!ready || storageError) {
+      setSaveWarning("This story was not saved. Browser storage must be available before save-and-next can continue.");
+      return false;
+    }
+    if (saved.includes(id)) return true;
+    if (saved.length >= 200) {
+      setSaveWarning("The 200-link local library is full. Remove a saved link before adding another.");
+      return false;
+    }
+    const next = [...saved, id];
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved: next, theme })); }
+    catch {
+      setStorageError("Browser storage could not save this story. Your reading position has not changed.");
+      return false;
+    }
+    setSaved(next);
+    return true;
+  };
+  return <TeaContext value={{ feed, loading, error, refresh, saved, toggleSave, saveForLater, storageError, saveWarning,
     canRefresh: !loading && now >= nextRefreshAt, theme,
     toggleTheme: () => setTheme(previous => previous === "dark" ? "light" : "dark"), now, ready }}>{children}</TeaContext>;
 }

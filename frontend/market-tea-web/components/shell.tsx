@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Bookmark, BookOpen, Building2, ChartNoAxesCombined, Coffee, Globe2, Moon, Newspaper, Sun } from "lucide-react";
+import { ArrowUpRight, Bookmark, BookOpen, Building2, ChartNoAxesCombined, Coffee, Globe2, Menu, Moon, Newspaper, Sun } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { useTea } from "./tea-provider";
 
 export const navigation = [
@@ -18,27 +19,37 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { theme, toggleTheme, saved, storageError, saveWarning } = useTea();
   const normalizedPath = path === "/" ? path : path.replace(/\/$/, "") + "/";
-  return <div className="app-shell">
+  const menu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => { if (menu.current) menu.current.open = false; }, [path]);
+  const links = navigation.map(({ label, href, icon: Icon }) => <Link key={href} href={href}
+    aria-current={normalizedPath === href ? "page" : undefined} className="edition-link">
+    <Icon size={17} /><span>{label}</span>{label === "Saved" && saved.length > 0 && <span className="nav-count">{saved.length}</span>}
+  </Link>);
+  return <div className="app-shell editorial-shell">
     <a className="skip-link" href="#main-content">Skip to content</a>
-    <aside className="sidebar">
-      <Link href="/" className="brand" aria-label="The Market Tea home"><span className="brand-icon"><Coffee size={25} strokeWidth={2} /></span><span>the market<span className="brand-tea">tea<span className="lime">.</span></span></span></Link>
-      <div className="edition-tag">THE WORLD, DECODED.</div>
-      <nav className="main-nav" aria-label="Main navigation">
-        {navigation.map(({ label, href, icon: Icon }) => <Link key={href} href={href} aria-current={normalizedPath === href ? "page" : undefined} className={normalizedPath === href ? "nav-link active" : "nav-link"}>
-          <Icon size={19} /><span>{label}</span>{label === "Saved" && saved.length > 0 && <span className="nav-count">{saved.length}</span>}
-        </Link>)}
-      </nav>
-      <div className="sidebar-bottom">
-        <div className="sidebar-note"><span className="small-caps">LESS NOISE.<br />MORE &ldquo;OH, I GET IT.&rdquo;</span><p>Your reading desk for the money side of the world.</p><Coffee size={28} /></div>
-        <button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}><Sun size={17} /><span>{theme === "dark" ? "Dark" : "Light"} roast</span><Moon size={17} /></button>
+    <header className="masthead">
+      <Link href="/" className="masthead-brand" aria-label="The Market Tea home"><Coffee size={22} />the market <span>tea.</span></Link>
+      <nav className="edition-nav" aria-label="Main navigation">{links}</nav>
+      <div className="masthead-tools">
+        <button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}><Sun size={17} /><Moon size={17} /></button>
+        <details ref={menu} className="section-menu" onKeyDown={event => {
+          if (event.key === "Escape" && menu.current?.open) {
+            menu.current.open = false; menu.current.querySelector("summary")?.focus();
+          }
+        }} onBlur={event => {
+          if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+        }}>
+          <summary><Menu size={19} /><span>Sections</span></summary>
+          <nav aria-label="All sections">{links}<Link className="edition-link" href="/about/">Sources &amp; how it works</Link><a className="edition-link" href="https://github.com/Zanark/SpillTheMarketTea" target="_blank" rel="noreferrer">Behind the brew <ArrowUpRight size={14} /></a></nav>
+        </details>
       </div>
-    </aside>
+    </header>
     <div className="main-shell">
-      <header className="topbar"><span className="topbar-label">A LITTLE CONTEXT GOES A LONG WAY.</span><a href="https://github.com/Zanark/SpillTheMarketTea" target="_blank" rel="noreferrer">Behind the brew <ArrowUpRight size={14} /></a></header>
       {storageError && <p className="storage-warning" role="alert">{storageError}</p>}
       {saveWarning && <p className="storage-warning" role="alert">{saveWarning}</p>}
       {children}
       <footer className="footer"><span><Coffee size={16} /> Brewed for curious minds.</span><p>Educational context, not investment advice. No generated news, fake prices or hidden tracking.</p><Link href="/about/">Sources &amp; how it works <ArrowUpRight size={13} /></Link></footer>
     </div>
+    <nav className="mobile-dock" aria-label="Reading shortcuts">{navigation.filter(item => item.href === "/" || item.href === "/saved/").map(({ label, href, icon: Icon }) => <Link key={href} href={href} aria-current={normalizedPath === href ? "page" : undefined}><Icon size={18} />{label}{label === "Saved" && saved.length > 0 && <span>{saved.length}</span>}</Link>)}</nav>
   </div>;
 }

@@ -19,6 +19,37 @@ To use the optional local API, set `$env:NEXT_PUBLIC_API_ORIGIN` to
 `http://127.0.0.1:5100` **before** starting/building the frontend. `NEXT_PUBLIC_*`
 is public browser configuration, never a secret store.
 
+## Live redesign review lane
+
+The owner requested a continuously current local review app. The active URL is
+**http://127.0.0.1:3101/**, served by the `design/swipe-reader` worktree at
+`C:\devdesk\homedesk\SpillTheMarketTea\.local\swipe-reader-candidate`.
+From that root, `npm run dev:review` starts Next development mode with Webpack,
+loopback binding and automatic source updates. Verify the existing URL before
+launching another process. Development indicators are hidden; runtime errors
+are not suppressed. Configuration changes can trigger a development restart.
+
+The original main checkout and its port-3100 runtime were not overwritten.
+Source, `.next` output and browser origins differ; installed ancestor packages
+are read-only shared dependencies. No installation or dependency mutation was
+performed. Use a disposable browser profile for automated checks, not the
+operator's tabs or local storage. Do not run a production build against the
+live lane's mutable output while the user is reviewing it.
+
+To run the browser regressions against this existing preview without starting
+another server:
+
+```powershell
+Set-Location C:\devdesk\homedesk\SpillTheMarketTea\.local\swipe-reader-candidate
+$env:MARKET_TEA_TEST_ORIGIN='http://127.0.0.1:3101'
+npm run test:e2e
+```
+
+The production-export deep-route case explicitly skips in this mode. This is
+development-browser evidence, not static-export/base-path qualification.
+Transport interception exists only inside isolated test browser contexts.
+The owner's real preview continues requesting actual source data.
+
 ## Optional API
 
 Requirements: .NET 10 SDK. Open a separate terminal:

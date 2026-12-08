@@ -7,10 +7,11 @@ educational GitHub Pages frontend. Product implementation is in progress.
 
 **Public prototype:** https://zanark.github.io/SpillTheMarketTea/
 
-**Next interface:** a single-story swipe reader with newspaper-like typography
-and restrained frosted glass. Every existing feature and destination stays
-accessible. [Design and feature-preservation contract](docs/chapters/05-swipe-reader-and-editorial-design.md).
-The images below show the first published desk, not the pending redesign.
+**Live local redesign:** http://127.0.0.1:3101/ — the active development preview,
+with automatic updates as source changes. The single-story reader and compact
+feature-preserving navigation are implemented in the `design/swipe-reader`
+candidate, not yet published to Pages. [Design and qualification contract](docs/chapters/05-swipe-reader-and-editorial-design.md).
+The images below show the first published desk, not the local redesign.
 
 ![Published desktop prototype showing an actual source failure, not substitute news](docs/images/prototype-desktop.png)
 
@@ -28,6 +29,20 @@ reading panels. This is not a screenshot of successful live-data retrieval.*
 </details>
 
 ## Run locally
+
+The running review lane uses separate source and Next development output:
+
+```powershell
+Set-Location C:\devdesk\homedesk\SpillTheMarketTea\.local\swipe-reader-candidate
+npm run dev:review
+```
+
+Open **http://127.0.0.1:3101/**. Do not start a second server if this URL already
+responds. This is the URL kept current while development continues; the original
+desk remains separately available on port 3100. Each origin has its own local
+bookmarks/theme. The preview requests the actual provider, never test records.
+
+For the original main-checkout lane:
 
 ```powershell
 Set-Location C:\devdesk\homedesk\SpillTheMarketTea
