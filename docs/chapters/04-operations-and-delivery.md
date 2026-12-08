@@ -90,9 +90,29 @@ The build has `contents: read`; only the dependent main-branch publish job gets
 commit revisions; checkout credentials are not persisted.
 
 Pages was enabled in workflow mode at
-`https://zanark.github.io/SpillTheMarketTea/`. Configuration alone is not a
-successful deployment: the exact run, commit, anonymous HTML/assets and deep
-links must be verified and recorded after pushing. The static host never runs
+`https://zanark.github.io/SpillTheMarketTea/`. The first actual verification and
+deployment [run 48003197911](https://github.com/Zanark/SpillTheMarketTea/actions/runs/48003197911)
+succeeded for source commit `c67d84dcf3ac15c495049e0d580441dd3c00431d`.
+Deployment 8370831769 read back `success` and the correct public URL.
+All eight anonymous routes and every root-referenced JS/CSS asset returned 200.
+An isolated public Edge browser loaded the site and Learn navigation without
+page errors; its 390px layout had no horizontal page overflow. The actual browser
+source request failed with `net::ERR_FAILED`, so the UI showed unavailable.
+That observation does not identify whether the underlying cause was network,
+cross-origin policy or provider throttling; no HTTP status was exposed to that
+browser. Earlier server-side 429 evidence remains separate.
+
+The [desktop](../images/prototype-desktop.png) and
+[mobile](../images/prototype-mobile.png) images show that actual first-publication
+failure state, not the isolated test records or a successful source retrieval.
+The first capture was taken during loading; it was replaced only after waiting
+for the terminal visible state. Root-path build and the same seven browser
+checks also passed separately from the project-prefix build.
+
+The hosted run emitted an action Node20 deprecation warning: affected actions
+were forced onto Node24 and completed. A future pinned-action refresh should
+remove that compatibility warning; it was not hidden as a failed check.
+The static host never runs
 the .NET API. Direct-source CORS, availability and public feed service limits
 continue to apply for each reader.
 

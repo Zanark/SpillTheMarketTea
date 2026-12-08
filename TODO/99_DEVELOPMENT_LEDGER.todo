@@ -33,3 +33,16 @@ Evidence: docs/architecture-reviews.md; relevant frontend/backend test suites.
 Action: Exercised actual loopback API and enabled authorized workflow-mode Pages.
 Effect: Health/OpenAPI/categories returned 200; news SOURCE_RATE_LIMITED and prices MARKET_ENTITLEMENT_REQUIRED stayed explicit 503. First hosted deployment not yet verified.
 Evidence: docs/development-journal.md; TODO/10_STATIC_DELIVERY.todo.
+
+2026-12-08 | Verified public publication
+Action: Pushed executable c67d84d; verified exact hosted run 48003197911, successful deployment 8370831769, eight anonymous routes and root JS/CSS assets.
+Effect: Educational prototype is publicly accessible at https://zanark.github.io/SpillTheMarketTea/; root local build/browser suite also passes.
+Limits: Public browser source request failed with net::ERR_FAILED and no accessible HTTP status; real-time source/market rights remain unqualified. Actual failure-state screenshots are captioned, never replaced with test records.
+Evidence: docs/chapters/04-operations-and-delivery.md; docs/images; docs/development-journal.md.
+
+2026-12-08 | New editorial interaction contract
+Action: Researched single-story swipe reading, glass materials and pointer accessibility; captured owner's explicit feature-preservation correction.
+Effect: Added MT-13 with complete navigation/feature inventory and proposed gesture/queue architecture. Registered recurring 30-minute rendered UI review.
+Reason: A simpler home is not authorization to delete routes, controls or roadmap capabilities; native scrolling must not trigger accidental saves.
+Limits: New swipe UI is not implemented or published yet. Save-and-advance is a documented assumption; real-device and human acceptance remain pending.
+Evidence: docs/chapters/05-swipe-reader-and-editorial-design.md; AGENTS.md product invariants.

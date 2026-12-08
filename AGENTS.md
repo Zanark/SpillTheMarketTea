@@ -17,6 +17,14 @@ causal journals and source-backed architecture decisions.
   never silently substitute prices, instruments, stories or invented explanations.
 - Protect source rights; disabled-by-default sources require a reviewed rights record.
 - No personalized investment advice. Investor Mode is educational context.
+- The minimalist swipe-reader redesign must preserve feature access, not remove
+  functionality. Keep all existing destinations, search, topic filters, all
+  explanation modes, source/provenance information, saves and theme controls
+  reachable through visible navigation or an accessible menu. Retain the full
+  agreed roadmap; clearly distinguish unavailable and not-yet-built features.
+- Home interaction: one story at a time; right swipe advances, left swipe saves;
+  vertical scrolling reveals explanations with Spill the Tea first. Provide
+  equivalent visible buttons and preserve native vertical reading and zoom.
 
 ## Engineering
 

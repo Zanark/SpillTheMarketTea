@@ -32,8 +32,8 @@
       "number": 3,
       "url": "https://github.com/Zanark/SpillTheMarketTea/issues/3",
       "itemId": "PVTI_lAHOAe2wCs4BvCm3zhPZ-GE",
-      "bodyHash": "16e056ea37cf6a4ef6fb42d28e262edcab6613983d2cf0f04910ac98c6fd4663",
-      "status": "IN_PROGRESS"
+      "bodyHash": "d21bac078d35c8f5a669591ba8dd9d95d69571f04d575a04467d275f665bab12",
+      "status": "DONE"
     },
     "MT-04": {
       "number": 4,
@@ -81,8 +81,8 @@
       "number": 10,
       "url": "https://github.com/Zanark/SpillTheMarketTea/issues/10",
       "itemId": "PVTI_lAHOAe2wCs4BvCm3zhPZ-mQ",
-      "bodyHash": "bed937baa46ffb4f0e44905ccfdfb99ce3bf4e6335a51f1427352980e46e544f",
-      "status": "IN_PROGRESS"
+      "bodyHash": "34cdf67a2a675f9cae9d69312a3ae4ec1df6c76c461083a7eeaa0361ab0e1be2",
+      "status": "DONE"
     },
     "MT-11": {
       "number": 11,
@@ -95,7 +95,14 @@
       "number": 12,
       "url": "https://github.com/Zanark/SpillTheMarketTea/issues/12",
       "itemId": "PVTI_lAHOAe2wCs4BvCm3zhPZ-uA",
-      "bodyHash": "58bbf07a1302154b7709fd6a57b6a9230e3e2bf29cf76a4b5a576b6fec1ecedb",
+      "bodyHash": "facb7211b065a0b8400725a35db82a034b514aa4a7e07adf351d6795481390fd",
+      "status": "DONE"
+    },
+    "MT-13": {
+      "number": 13,
+      "url": "https://github.com/Zanark/SpillTheMarketTea/issues/13",
+      "itemId": "PVTI_lAHOAe2wCs4BvCm3zhPahRs",
+      "bodyHash": "359399ecdf38656645a547b6c3934e462f0fd5cb65a93f48d1adbc9a51f0e35c",
       "status": "IN_PROGRESS"
     }
   }

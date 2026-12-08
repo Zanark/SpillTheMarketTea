@@ -1,0 +1,24 @@
+ID: MT-13
+Issue: https://github.com/Zanark/SpillTheMarketTea/issues/13
+Title: Feature-preserving single-story editorial swipe reader
+Status: IN_PROGRESS
+Milestone: M01
+Dependencies: MT-03
+Purpose: Replace the competing home dashboard with one vertically readable story while preserving every existing capability and the complete agreed roadmap.
+Tasks:
+- Retain the source-backed interaction, data lifecycle and editorial material design.
+- Present one story; right swipe next, left swipe idempotent save, vertical explanations with Spill the Tea first.
+- Keep all six destinations, search, topic filters, all modes, source details, refresh and sun/moon theme controls accessible.
+- Implement labelled non-swipe alternatives, gesture cancellation, selection/input guards, reduced motion and safe bookmark outcomes.
+- Qualify queue exhaustion, refresh invalidation, storage/capacity errors, route parity and no horizontal page overflow.
+- Review actual desktop/mobile renderings with restrained typography and subtle frosted-glass chrome plus solid/contrast fallbacks.
+Acceptance criteria:
+- No existing feature or direct route is removed; every feature-inventory entry is reachable.
+- Vertical reading/zoom never saves or skips accidentally; right and left follow the owner's directions.
+- No invented observations, false live claims or article-specific explanation claims.
+- Isolated exact interaction tests and visual inspection precede any published redesign; device and human acceptance are recorded separately.
+Completion evidence: Research/feature inventory and architecture recorded in docs/chapters/05-swipe-reader-and-editorial-design.md. Current published UI is still c67d84d; implementation and new interaction qualification remain pending.
+Completion log:
+- 2026-12-08: Owner specified one-story swipe reading, newspaper-like material and frosted-glass direction.
+- 2026-12-08: Owner explicitly required preservation and access to every discussed feature.
+- 2026-12-08: Consulted complete active glass reference and primary gesture/accessibility/material documentation; registered 30-minute design review.

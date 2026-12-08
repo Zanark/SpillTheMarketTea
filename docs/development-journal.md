@@ -2,6 +2,71 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-08, 12:14 IST - Editorial swipe direction without feature removal
+
+The owner replaced the home dashboard direction with one vertically readable
+news story: right goes next, left saves, Spill the Tea comes first and the other
+explanations follow below. They then requested newspaper-like editorial polish
+with restrained serif use and frosted-glass elements. Finally they made feature
+preservation explicit: simplify access, never remove the discussed capabilities.
+The existing published reading desk is therefore a historical baseline, not
+the accepted final design.
+
+Recorded the complete feature-access inventory, proposed navigation, native
+Pointer Events architecture, source-generation boundary, idempotent-save and
+undo semantics, typography/material direction and exact qualification gates in
+chapter 5. Added MT-13 rather than rewriting the completed original-slice history.
+Left-save-and-advance is an explicitly documented implementation assumption,
+not an invented owner confirmation. Source-refresh behavior is deliberately
+unchanged in this design: retaining an old active card would need a separate,
+honestly labelled lifecycle change.
+
+Read primary MDN, WCAG and Motion guidance and consulted the complete active
+glass reference. Important constraints: preserve native vertical pan/zoom,
+commit on release, offer visible Save/Next alternatives and blur only the owned
+backdrop. Frosted panels are not native desktop Acrylic or optical Liquid Glass.
+A 30-minute design/frontend schedule was added alongside the existing review
+and documentation cadence. This entry records design/research, not shipped UI.
+
+The twelve existing issue backlinks and Project states were read back
+successfully after the publication-status reconciliation. Verona's earlier
+audio-device failure was followed by two fresh, separate requests: the public
+prototype update and the new swipe-research update both reached completed
+playback. This is not evidence that the user heard or approved either update.
+
+## 2026-12-08 - First public deployment and actual browser receipt
+
+The executable milestone was committed/pushed as
+`c67d84dcf3ac15c495049e0d580441dd3c00431d`, with verified Zanark author/committer
+and required trailers. Exact hosted run
+https://github.com/Zanark/SpillTheMarketTea/actions/runs/48003197911 passed its
+Ubuntu verification and Pages publication jobs. Deployment 8370831769 read back
+success for that source commit at https://zanark.github.io/SpillTheMarketTea/.
+All eight anonymous HTML routes and all root-referenced JS/CSS assets returned
+200. Separate root-path production export and seven-browser-case execution also
+passed, closing the second local deployment shape.
+
+The real public Edge smoke check did not retrieve news: its source request
+failed with net::ERR_FAILED and no accessible HTTP response. This is not proof
+that the browser saw the server-side 429 or that CORS alone caused the failure.
+The UI correctly transitioned to unavailable with no story/price substitution.
+The 390px page remained contained, Learn navigation worked and no page-level
+JavaScript errors were observed. Actual desktop/mobile screenshots were reviewed
+and added to the README with explicit failure-state captions.
+
+The first screenshot attempt incorrectly waited for an exact text locator that
+did not include its nested status detail; it captured loading too early. The
+receipt was not accepted as a completed source check. A subsequent meaningful
+check waited for the status element's terminal text before capturing evidence.
+Neither early loading nor a passing HTML fetch was called successful live data.
+
+The hosted run emitted a Node20 action deprecation warning while successfully
+running affected actions on Node24. This remains a maintenance observation, not
+a concealed failure. A separate local reader was started on
+http://127.0.0.1:3100 and returned HTTP200. The short-lived API/preview/browser
+verification helpers were stopped; the requested local reader and Verona
+manager/watch remain separate explicitly owned runtimes.
+
 ## 2026-12-08, 12:01 IST - Verified local reading slice and first review
 
 The initial research/tracking milestone was committed and pushed as

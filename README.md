@@ -5,6 +5,28 @@
 An Indian business, economy and markets reading app, starting local with an
 educational GitHub Pages frontend. Product implementation is in progress.
 
+**Public prototype:** https://zanark.github.io/SpillTheMarketTea/
+
+**Next interface:** a single-story swipe reader with newspaper-like typography
+and restrained frosted glass. Every existing feature and destination stays
+accessible. [Design and feature-preservation contract](docs/chapters/05-swipe-reader-and-editorial-design.md).
+The images below show the first published desk, not the pending redesign.
+
+![Published desktop prototype showing an actual source failure, not substitute news](docs/images/prototype-desktop.png)
+
+*First published desktop view, December 8, 2026. The actual browser source request
+failed; the news desk stays empty and unentitled prices remain unavailable.*
+
+<details>
+<summary>Mobile view</summary>
+
+![Published 390px mobile prototype with explicit source and entitlement gaps](docs/images/prototype-mobile.png)
+
+*The same actual-source failure at 390px, with contained navigation and stacked
+reading panels. This is not a screenshot of successful live-data retrieval.*
+
+</details>
+
 ## Run locally
 
 ```powershell

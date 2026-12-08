@@ -60,6 +60,18 @@ or guaranteed-real-time feed has been qualified. PostgreSQL, article-body rights
 story-specific authoring, detail API, ingestion workers, accounts, newsletter,
 full WCAG audit and public deployment remain separate gates.
 
+**Publication addendum:** exact run 48003197911 passed for source c67d84d.
+Deployment 8370831769 read back success; all eight anonymous HTML routes and
+root JS/CSS assets returned 200. Actual public-browser source retrieval failed
+with net::ERR_FAILED, not an exposed HTTP status; unavailable handling and 390px
+containment worked without page errors. Root-path build and browser suite also
+passed separately. This supersedes the earlier pending-publication gate only.
+
 Verona membership is open and idle, but the last utterance failed on Spotify
 ducking with Windows device error 31. No shared audio change, replay or fabricated
 successful spoken update was made.
+
+**Later narration addendum:** two new scoped utterances subsequently reached
+completed playback: publication status and swipe-reader research direction.
+The failed utterance was not replayed and shared audio settings were unchanged.
+Playback completion is not proof of listening or user acceptance.

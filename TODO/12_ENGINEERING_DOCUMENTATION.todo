@@ -1,7 +1,7 @@
 ID: MT-12
 Issue: https://github.com/Zanark/SpillTheMarketTea/issues/12
 Title: Engineering book, journal and architecture review baseline
-Status: IN_PROGRESS
+Status: DONE
 Milestone: M00
 Dependencies: MT-01
 Purpose: Explain actual mechanisms, design principles, research, operation and remaining gates.
@@ -14,7 +14,8 @@ Acceptance criteria:
 - Documentation describes actual source/failure behavior and clearly labels future design.
 - Baseline chapters, journal and review log are linked and current with the delivered slice.
 - Ongoing maintenance is not claimed complete for all future changes.
-Completion evidence: Four source-backed chapters, causal journal and first whole-codebase review authored; active maintenance/delivery reconciliation continues.
+Completion evidence: Four source-backed chapters, causal journal, review/fix record, actual publication receipt and captioned actual-source-failure screenshots are current for the delivered first slice. Baseline complete, not all future maintenance.
 Completion log:
 - 2026-12-08: Started documentation baseline; cadence schedules active.
 - 2026-12-08: Detailed first executable-slice reconciliation and review fixes recorded in docs/architecture-reviews.md.
+- 2026-12-08: Reconciled exact hosted publication and public-browser result; future engineering maintenance remains ongoing work.
