@@ -1,0 +1,14 @@
+.agent-context/
+.env
+.env.*
+!.env.example
+node_modules/
+.next/
+out/
+bin/
+obj/
+TestResults/
+playwright-report/
+test-results/
+.local/
+*.tsbuildinfo

@@ -1,0 +1,18 @@
+DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
+
+2026-12-08 | Establishing scope
+Action: Read supplied handbook, manual, repository and StonksSniper references.
+Effect: Separated product vision, actual source constraints and delivery milestones.
+Reason: A public static prototype cannot inherit personal desktop data rights or host a secret API.
+Evidence: docs/chapters/01-product-and-research.md; docs/development-journal.md.
+
+2026-12-08 | User correction
+Action: Rejected planned fictional observations before coding.
+Effect: Real-source requests plus explicit unavailable states become the first slice.
+Reason: Owner explicitly requires actual real-time data; no fake fallback.
+Evidence: AGENTS.md product invariants; MT-04/MT-06 gates.
+
+2026-12-08 | Tracking
+Action: Created and linked GitHub Project 18; established twelve finite workstreams.
+Effect: Stable IDs and dependencies available for issue synchronization.
+Evidence: https://github.com/users/Zanark/projects/18; TODO/00_INDEX.todo.

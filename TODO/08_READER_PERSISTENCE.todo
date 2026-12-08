@@ -1,0 +1,19 @@
+ID: MT-08
+Issue: https://github.com/Zanark/SpillTheMarketTea/issues/8
+Title: Reader preferences and persistence
+Status: NOT_STARTED
+Milestone: M04
+Dependencies: MT-03
+Purpose: Preserve reader choices without inventing account sync or treating saved metadata as live.
+Tasks:
+- Implement local bookmarks and theme with validated versioned storage.
+- Show saved observations as saved metadata, not current/live facts.
+- Surface unavailable/corrupt storage and provide explicit remove/reset actions.
+- Later qualify account/consent/offline requirements before backend identity or PWA caching.
+Acceptance criteria:
+- Local save/remove and theme survive reload; blocked storage remains visibly limited.
+- No telemetry or account dependency is introduced.
+- Browser-local MVP evidence does not mark future auth/PWA complete.
+Completion evidence: Not implemented.
+Completion log:
+- 2026-12-08: Defined local-first slice and separate future persistence gates.

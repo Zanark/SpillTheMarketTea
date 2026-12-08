@@ -1,0 +1,20 @@
+ID: MT-04
+Issue: https://github.com/Zanark/SpillTheMarketTea/issues/4
+Title: Actual news metadata and safe explanation modes
+Status: NOT_STARTED
+Milestone: M01
+Dependencies: MT-01
+Purpose: Show actual current provider observations with source evidence and bounded educational context.
+Tasks:
+- Evaluate permitted public metadata search with source/receipt timestamp separation.
+- Implement bounded fetch, validation, exact-URL deduplication and deterministic topic matching.
+- Preserve original headlines and source links; do not copy article bodies or images.
+- Implement three modes as transparent context, never invented article summaries.
+Acceptance criteria:
+- Live requests and explicit provider failures are exercised; fabricated inputs are test-only.
+- First-seen time is not mislabeled as publication time.
+- Modes preserve source facts and disclose headline-only evidence.
+- Source terms and limitations are documented.
+Completion evidence: GDELT official API/CORS and dataset reuse terms reviewed; first actual query was rate-limited (HTTP 429).
+Completion log:
+- 2026-12-08: Candidate selected for investigation, not exchange-grade real-time qualification.

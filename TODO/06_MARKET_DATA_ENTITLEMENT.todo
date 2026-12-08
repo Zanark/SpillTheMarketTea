@@ -1,0 +1,18 @@
+ID: MT-06
+Issue: https://github.com/Zanark/SpillTheMarketTea/issues/6
+Title: Authorized real-time market prices
+Status: BLOCKED
+Milestone: M03
+Dependencies: MT-05
+Purpose: Deliver real market observations only under actual public-display rights and verified freshness.
+Tasks:
+- Obtain and record authorized NSE/BSE redistribution, delay, attribution and retention rights.
+- Implement entitled provider adapter, decimal quotes/candles and source/receipt timestamps.
+- Qualify market status, stale transitions, gaps, outage independence and SSE lifecycle.
+Acceptance criteria:
+- Written rights and actual provider entitlement are established before public prices.
+- A fresh fetch does not relabel delayed/history data as real-time.
+- No broker personal-use redistribution, synthetic fallback or gap filling.
+Completion evidence: BLOCKER: no entitled public real-time provider established; StonksSniper's unofficial personal-research daily Yahoo adapter is unsuitable.
+Completion log:
+- 2026-12-08: Preserved contractual gate; no price observations invented.

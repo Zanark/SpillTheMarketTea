@@ -1,0 +1,19 @@
+ID: MT-09
+Issue: https://github.com/Zanark/SpillTheMarketTea/issues/9
+Title: Quality and accessibility qualification
+Status: NOT_STARTED
+Milestone: M01
+Dependencies: MT-03, MT-04, MT-05
+Purpose: Verify exact application boundaries, including provider failures, keyboard operation and production assets.
+Tasks:
+- Add focused validation/classification/freshness unit tests.
+- Exercise browser navigation, all modes, search, saves, theme and blocked storage.
+- Verify mobile containment, reduced motion and keyboard controls.
+- Run production build, lint/type checks and API tests.
+Acceptance criteria:
+- Actual executed commands/results and output identity are recorded.
+- Isolated test data is never bundled as application observations.
+- Actual live-provider checks are distinguished from deterministic mocks and human acceptance.
+Completion evidence: Not run.
+Completion log:
+- 2026-12-08: Defined verification scope.

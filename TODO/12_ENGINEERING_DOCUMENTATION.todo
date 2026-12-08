@@ -1,0 +1,19 @@
+ID: MT-12
+Issue: https://github.com/Zanark/SpillTheMarketTea/issues/12
+Title: Engineering book, journal and architecture review baseline
+Status: IN_PROGRESS
+Milestone: M00
+Dependencies: MT-01
+Purpose: Explain actual mechanisms, design principles, research, operation and remaining gates.
+Tasks:
+- Author chaptered diagram-first product, architecture, algorithm and operations guides.
+- Keep detailed causal public journal and private owned context separate.
+- Record meaningful whole-codebase reviews at the requested 30-minute cadence.
+- Reconcile detailed docs/journal every 45 minutes while active.
+Acceptance criteria:
+- Documentation describes actual source/failure behavior and clearly labels future design.
+- Baseline chapters, journal and review log are linked and current with the delivered slice.
+- Ongoing maintenance is not claimed complete for all future changes.
+Completion evidence: Initial product/research chapter and journal authored; remaining chapters pending.
+Completion log:
+- 2026-12-08: Started documentation baseline; cadence schedules active.

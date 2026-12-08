@@ -1,0 +1,22 @@
+THE MARKET TEA - WORKSTREAM INDEX
+
+Source of truth: numbered finite .todo files. Project: https://github.com/users/Zanark/projects/18
+Statuses: NOT_STARTED, IN_PROGRESS, BLOCKED, DONE.
+Dependencies are prerequisites, not list order. Index and perpetual ledger are excluded from feature issues.
+
+MT-01 01_PRODUCT_RESEARCH.todo           IN_PROGRESS  M00  Product, design and source research
+MT-02 02_TRACKING_AND_GOVERNANCE.todo    IN_PROGRESS  M00  GitHub tracking and contributor contract
+MT-03 03_WEB_READING_EXPERIENCE.todo     NOT_STARTED  M01  Responsive live-source reading experience
+MT-04 04_LIVE_NEWS_AND_EXPLANATIONS.todo NOT_STARTED  M01  Actual news metadata and safe explanation modes
+MT-05 05_LOCAL_API_FOUNDATION.todo       NOT_STARTED  M01  .NET modular backend and live-source boundary
+MT-06 06_MARKET_DATA_ENTITLEMENT.todo    BLOCKED      M03  Authorized real-time prices
+MT-07 07_POSTGRES_AND_INGESTION.todo     NOT_STARTED  M02  Durable ingestion, rights, policy and audit
+MT-08 08_READER_PERSISTENCE.todo         NOT_STARTED  M04  Local saved items, preferences and future identity
+MT-09 09_QUALITY_AND_ACCESSIBILITY.todo  NOT_STARTED  M01  Unit, browser, accessibility and build gates
+MT-10 10_STATIC_DELIVERY.todo            NOT_STARTED  M01  Educational GitHub Pages prototype
+MT-11 11_EDITIONS_AND_NEWSLETTERS.todo   NOT_STARTED  M05  Reproducible editions and consent
+MT-12 12_ENGINEERING_DOCUMENTATION.todo IN_PROGRESS  M00  Source-backed chapters, journal and reviews
+
+Current product correction: no fictional market/news data in the application.
+Source observations are not automatically real-time. No feed means unavailable.
+An initial executable slice is not completion of the full multi-milestone roadmap.

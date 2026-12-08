@@ -1,0 +1,19 @@
+ID: MT-03
+Issue: https://github.com/Zanark/SpillTheMarketTea/issues/3
+Title: Responsive live-source reading experience
+Status: NOT_STARTED
+Milestone: M01
+Dependencies: MT-01
+Purpose: Deliver the handbook's readable six-destination editorial web experience.
+Tasks:
+- Implement Next.js App Router, semantic navigation and shared design tokens.
+- Build The Brief, Markets, Companies, Economy, Learn and Saved destinations.
+- Add search, source attribution, mode controls, local saves and theme controls.
+- Handle loading, empty, unavailable and stale states without fake observations.
+Acceptance criteria:
+- Desktop and narrow-mobile navigation, reading, search and failure paths work.
+- Direct routes work in root and GitHub project-subpath static builds.
+- No manufactured stories, prices, charts, counters or live badges.
+Completion evidence: Not implemented.
+Completion log:
+- 2026-12-08: Defined workstream.

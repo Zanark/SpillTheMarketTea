@@ -1,0 +1,18 @@
+ID: MT-11
+Issue: https://github.com/Zanark/SpillTheMarketTea/issues/11
+Title: Reproducible editions and consented newsletters
+Status: NOT_STARTED
+Milestone: M05
+Dependencies: MT-07, MT-08
+Purpose: Produce attributable editions without silently subscribing readers or inventing content.
+Tasks:
+- Define reproducible edition cutoffs and versioned inclusion policy.
+- Implement consent, unsubscribe, removal and delivery audit.
+- Qualify email provider, rights, retention and operational recovery separately.
+Acceptance criteria:
+- Every edition is reproducible from approved source versions.
+- No email is sent or subscription activated without explicit consent.
+- Real-time UI requirements do not relabel archived editions as current.
+Completion evidence: Not implemented.
+Completion log:
+- 2026-12-08: Defined future gated milestone.

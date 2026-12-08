@@ -1,0 +1,19 @@
+ID: MT-07
+Issue: https://github.com/Zanark/SpillTheMarketTea/issues/7
+Title: PostgreSQL ingestion, publication policy and audit
+Status: NOT_STARTED
+Milestone: M02
+Dependencies: MT-04, MT-05
+Purpose: Persist sources/articles/clusters and enforce rights, publication and correction policy.
+Tasks:
+- Design PostgreSQL schema, EF migrations, idempotency and separate source/story records.
+- Implement disabled-by-default source registry, rights review and kill switches.
+- Add deterministic normalization, similarity candidates, quarantine/reject reasons and audit history.
+- Qualify NewsWorker scheduling, bounded retries and database recovery with real permitted sources.
+Acceptance criteria:
+- Migration and restart/idempotency checks run against an actual PostgreSQL target.
+- Uncertain clusters never silently merge; policy cannot invent story facts.
+- Corrections/withdrawals preserve audit; rights and freshness remain enforced.
+Completion evidence: Not implemented. Docker not discoverable initially; target execution remains a gate.
+Completion log:
+- 2026-12-08: Defined durable ingestion as separate from live metadata discovery.
