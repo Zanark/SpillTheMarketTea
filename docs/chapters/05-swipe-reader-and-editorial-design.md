@@ -7,6 +7,23 @@
 
 ## Candidate implementation receipt
 
+**Badge alignment correction:** the owner's paired screenshots showed a stock
+badge pushing the category and headline down. Two exact-layout regressions
+reproduced52px of movement at1280px and320px. Brief now reserves one52px grid
+track above its category, whether or not a badge exists. No matched stock still
+renders no badge element or message. Multiple badges scroll inside the track
+rather than wrapping into extra header height; keyboard focus reveals each one.
+Expanded conditions occupy a later row below the byline, not the headline's
+reserved space. Badge-rail drags do not trigger story navigation.
+
+The five focused browser cases and lint/types pass. They cover no/single/
+multiple badges, a delayed writer-status badge, keyboard disclosure, Undo and
+gesture isolation. An unmocked actual Atomberg story without a badge and an
+HDFC-mentioned story have identical category/headline offsets within the header.
+Three private desktop/mobile captures were inspected;320px containment and no
+page errors were checked. Different headline lengths still naturally change
+the prose height. No physical-touch or human visual acceptance is implied.
+
 **Current local correction:** the default Brief is now story-first, with one
 simple Refresh button, an icon-only menu and collapsed filter controls. Removed
 the requested slogans, diagnostic/source banners, swipe instructions and bottom

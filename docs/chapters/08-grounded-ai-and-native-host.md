@@ -64,6 +64,11 @@ grey means unclear/not assessed, never unaffected. Empty coverage renders no
 badge wrapper. Badges precede category labels on swipe, list and detail cards;
 their conditions and accessible labels remain reachable.
 
+Brief reserves a fixed badge track even when that component returns no DOM.
+This keeps category/headline positions stable when badges arrive or stories
+change. Extra badges scroll within that track; expanded conditions remain
+readable below the byline. See chapter5's badge-alignment receipt.
+
 ## 8.3 Identity, concurrency and failure
 
 The SHA-256 cache key includes original title/excerpt/URL, publisher, publication

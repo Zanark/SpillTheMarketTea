@@ -2,6 +2,32 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-08 - A badge should not move the headline
+
+The owner sent two reader screenshots: the no-stock card began higher than the
+card with an HDFC Bank badge. The badge was correctly above the category, but
+its conditional presence added a whole row to the reading layout. Advancing
+between stories changed where the eye had to find the headline.
+
+The new layout checks reproduced52px of movement on desktop and narrow mobile.
+Instead of inserting a dummy badge, Brief now reserves one CSS grid track.
+The badge component still returns nothing when there is no recognized stock;
+the category and headline simply keep their positions. Several badges remain
+in that same track with native scrolling and keyboard access. Expanding their
+conditions puts readable detail below the byline rather than above the title.
+The badge rail is excluded from story-swipe handling so exploring it cannot
+accidentally advance the news.
+
+Both new layout cases pass, alongside the existing leading-badge and swipe
+safeguards: five targeted browser cases in total, plus lint and types. The
+checks include delayed badge arrival, three named stocks, keyboard access,
+disclosure, Undo and dragging the rail. Actual unmocked Atomberg and HDFC-
+mentioned stories have equal category/headline anchors; private desktop
+no-badge/badge and320px captures were inspected without page errors or page
+overflow. Different headline lengths still take their natural space.
+The live review receives this correction; no new model, Pages deployment,
+physical-touch qualification or human acceptance is claimed.
+
 ## 2026-12-08 - The gossip was still a summary, and then the writer was missing
 
 The owner tried the India-US relations story and rejected the result. A lively

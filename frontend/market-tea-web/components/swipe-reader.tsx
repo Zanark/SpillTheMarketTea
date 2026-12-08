@@ -63,7 +63,7 @@ function StoryDeck({ stories }: { stories: Story[] }) {
   const pointerDown = (event: PointerEvent<HTMLElement>) => {
     if (!event.isPrimary) { cancel(event.currentTarget); return; }
     if (locked.current || event.button !== 0 || window.getSelection()?.toString()
-      || (event.target instanceof Element && event.target.closest("a,button,input,summary,details,[contenteditable]"))
+      || (event.target instanceof Element && event.target.closest("a,button,input,summary,details,.stock-impacts,[contenteditable]"))
       || event.clientX < 24 || event.clientX > window.innerWidth - 24) return;
     gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, intent: "pending" };
   };

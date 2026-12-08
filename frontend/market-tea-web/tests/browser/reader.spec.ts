@@ -198,6 +198,85 @@ test("stock badges lead every card, empty coverage stays empty and generation is
   expect(generations).toBe(1);
 });
 
+for (const width of [1280, 320]) {
+  test(`stock badges keep the Brief header aligned at ${width}px`, async ({ page }) => {
+    test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "Local stock metadata requires the backend origin.");
+    await page.setViewportSize({ width, height: 900 });
+    const stocks = [
+      { symbol: "TCS", name: "Tata Consultancy Services" },
+      { symbol: "TECHM", name: "Tech Mahindra" },
+      { symbol: "HDFCBANK", name: "HDFC Bank" },
+    ];
+    const articles = [[], [], stocks].map((stockMentions, index) => ({
+      ...payload.articles[0], title: "Indian companies quarterly update",
+      url: `https://www.livemint.com/test-badge-alignment-${index}`,
+      publishedAt: current.toISOString(), publisher: "Mint", excerpt: "Indian companies reported quarterly results.",
+      feedUrl: RSS_SOURCES[1].url, stockMentions,
+    }));
+    await page.route(sourceRoute, route => route.fulfill({ json: { articles, receivedAt: current.toISOString(),
+      skipped: 0, market: "IN", marketExcluded: 0, source: "Mint + BusinessLine RSS", sourceUrl: RSS_CATALOG_URL,
+      dataStatus: "publisher-rss-personal-use-not-realtime", feeds: [] } }));
+    let revealBadge!: () => void;
+    const badgeReady = new Promise<void>(resolve => { revealBadge = resolve; });
+    await page.route("**/api/v1/editorial?**", async route => {
+      const index = articles.findIndex(item => item.url === new URL(route.request().url()).searchParams.get("url"));
+      if (index === 1) await badgeReady;
+      return route.fulfill({ json: { status: "not-configured", configured: false,
+        stocks: index === 1 ? stocks.slice(0, 1) : articles[index].stockMentions, editorial: null } });
+    });
+    await page.goto("./");
+    const opening = page.locator(".story-opening");
+    await expect(opening.locator("h2")).toHaveText(articles[0].title);
+    const geometry = () => opening.evaluate(element => {
+      const top = element.getBoundingClientRect().top;
+      return {
+        category: element.querySelector(".topic-label")!.getBoundingClientRect().top - top,
+        headline: element.querySelector("h2")!.getBoundingClientRect().top - top,
+        height: element.getBoundingClientRect().height,
+      };
+    });
+    const original = await geometry();
+    await expect(opening.locator(".stock-impacts")).toHaveCount(0);
+    for (const count of [1, 3]) {
+      const previous = await page.locator(".swipe-story").getAttribute("data-story-id");
+      await page.getByRole("button", { name: "Next story", exact: true }).click();
+      await expect(page.locator(".swipe-story")).not.toHaveAttribute("data-story-id", previous!);
+      if (count === 1) {
+        await expect(opening.locator(".stock-impacts")).toHaveCount(0);
+        expect(await geometry()).toEqual(original);
+        revealBadge();
+      }
+      await expect(opening.locator(".stock-badge")).toHaveCount(count);
+      expect(await geometry()).toEqual(original);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+    const rail = opening.locator(".stock-badges");
+    await opening.getByRole("button", { name: /HDFC Bank:/ }).focus();
+    if (width === 320) {
+      expect(await rail.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+      const last = await opening.locator(".stock-badge").last().boundingBox();
+      const bounds = await rail.boundingBox();
+      expect(last!.x + last!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width);
+    }
+    await page.keyboard.press("Enter");
+    await expect(opening.locator(".impact-explanation")).toBeVisible();
+    expect((await geometry()).headline).toBe(original.headline);
+    await page.keyboard.press("Enter");
+    expect(await geometry()).toEqual(original);
+    await rail.scrollIntoViewIfNeeded();
+    const bounds = await rail.boundingBox();
+    const activeStory = await page.locator(".swipe-story").getAttribute("data-story-id");
+    await page.mouse.move(bounds!.x + 20, bounds!.y + bounds!.height - 2);
+    await page.mouse.down();
+    await page.mouse.move(bounds!.x + 150, bounds!.y + bounds!.height - 2, { steps: 6 });
+    await page.mouse.up();
+    await expect(page.locator(".swipe-story")).toHaveAttribute("data-story-id", activeStory!);
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(opening.locator(".stock-badge")).toHaveCount(1);
+    expect(await geometry()).toEqual(original);
+  });
+}
+
 test("navbar sunrise and sunset animate continuously, survive rapid changes and persist without replay", async ({ page }) => {
   await page.goto("./");
   const toggle = page.locator(".masthead .day-cycle-toggle");

@@ -1,5 +1,12 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-08 | Stable optional-badge header geometry
+Action: Reserve one fixed CSS grid track in Brief with or without badge DOM; keep multiple badges within a scrollable rail, expanded details below the byline and rail gestures outside story navigation.
+Effect: Reproduced52px header movement at1280px/320px, then passed both exact-layout regressions and three related badge/swipe cases plus lint/types. Actual no-badge/HDFC-mentioned news shares category/headline anchors; three private desktop/mobile captures inspected, no page errors/overflow.
+Reason: Owner's paired screenshots showed category/headline misalignment between consecutive stories.
+Limits: Natural headline wrapping still changes content height; no physical-touch/human approval, model activation or public deployment. Existing model/PDF qualification blockers remain.
+Evidence: MT-13; chapter5 badge-alignment receipt; browser/reader.spec.ts; globals.css; swipe-reader.tsx.
+
 2026-12-08 | Grounded writer boundary and native package, not live inference
 Action: Added server-side four-beat writer contract, explicit generation, bounded single-slot/cache and reviewed conditional named-stock badges leading every card. Repaired older-running-API404 and built an isolated same-origin .NET UI/API package; no Node production server or model is bundled.
 Effect:59 backend cases/format and46 frontend unit/lint/types pass. Native actual-data qualification covers eight routes,160stories/14named-stock stories, exact evidence,320px and private dark/light visual review. Full browser run19pass/1skip/1navigation assertion failure; exact failed case then passes unchanged.

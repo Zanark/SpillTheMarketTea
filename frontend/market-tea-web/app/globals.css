@@ -37,6 +37,14 @@ html{scroll-padding-top:110px}.editorial-shell{display:block;max-width:none}.mas
 .tea-narrative .tea-story{font-size:19px;line-height:1.9}
 .stock-impacts{margin:0 0 18px;max-width:100%}
 .stock-badges{display:flex;flex-wrap:wrap;gap:8px}
+.story-opening{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:52px auto auto auto}
+.story-opening>.stock-impacts{display:contents}
+.story-opening .stock-badges{grid-row:1;min-width:0;height:52px;margin-inline:-5px;padding:5px;flex-wrap:nowrap;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom}
+.story-opening .stock-badge{flex:0 0 auto;max-width:none;white-space:nowrap}
+.story-opening>.topic-label{grid-row:2;margin-top:0}
+.story-opening>h2{grid-row:3}
+.story-opening>.reading-byline{grid-row:4}
+.story-opening .impact-explanation{grid-row:5}
 .stock-badge{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;max-width:100%;padding:7px 11px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--muted);font:500 12px/1.5 var(--body);text-align:left}
 button.stock-badge{cursor:pointer}
 .stock-badge small{font-size:10px;font-weight:400}
