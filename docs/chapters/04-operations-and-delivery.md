@@ -52,19 +52,21 @@ development-browser evidence, not static-export/base-path qualification.
 Transport interception exists only inside isolated test browser contexts.
 The owner's real preview continues requesting actual source data.
 
-The API's read-only CORS policy explicitly permits both loopback host
-spellings on ports 3100 and 3101. Other origins/ports are not enabled. The
-recurring review reproduced the missing 3101 access header before correcting
-the allowlist; six origin integration cases now cover allowed and rejected
-origins. Current local-slice qualification passed 39 .NET cases and formatting,
-24 frontend unit cases, lint/types and 17 development-browser cases. The
-production-only case explicitly skipped; no new static deployment was performed.
+The API's CORS policy explicitly permits both loopback host
+spellings on ports 3100, 3101 and 5100. GET is inspection; editorial POST
+additionally requires the dedicated request header and allowed origin.
+Other origins/ports are not enabled. An earlier review corrected missing
+3101 access; the later packaged reader adds same-origin5100 access. Current
+writer-boundary qualification passed59 .NET cases and formatting,46frontend
+unit cases and lint/types. Chapter8 and MT-17 distinguish the browser runs,
+actual-source checks and still-unconfigured model. No static deployment occurred.
 
 ### Reading and saving
 
 When actual source records are available, Brief presents one story. Read down
-through Spill the Tea, ELI5 and Investor Mode; these are disclosed related-concept
-notes, not verified article-specific summaries. Swipe right or use Next to
+through Tea, ELI5 and Investor Mode. The optional writer stays explicitly
+unavailable until configured; original source evidence remains in Investor.
+Swipe right or use Next to
 advance. Swipe left or use Save & next to persist the source URL before advancing.
 If storage fails or is full, the story stays in place and the warning remains
 visible. Saving an already saved URL does not remove it.
@@ -95,7 +97,7 @@ news as US coverage. Switching back retains Indian bookmarks and theme.
 
 ## Local news API
 
-Requirements: .NET 10 SDK. To use the current candidate's four-origin policy,
+Requirements: .NET 10 SDK. To use the current candidate's local-reader policy,
 run its API source, not the older main checkout. Open a separate terminal:
 
 ```powershell
@@ -118,6 +120,8 @@ redistribution rights. The candidate has not been promoted to main.
 | `/api/v1/stories/lookup?url=...` | Stored detail only; archive marker/original receipt, 404 if missing/out of scope |
 | `/api/v1/categories` | Three editorial metadata labels |
 | `/api/v1/markets/quotes` | 503 until actual real-time display rights/provider exist |
+| `/api/v1/editorial?url=...` GET | Inspect configured/cached narrative; never starts generation |
+| `/api/v1/editorial?url=...` POST | Explicit bounded generation for an archived source; local origin/header required |
 
 No database, Docker service or migration is needed for this slice. Fetched
 metadata persists to the ignored file
@@ -129,6 +133,16 @@ Archived details preserve old evidence and never masquerade as current news.
 Corruption/permissions failures return explicit errors; preserve the file for
 inspection rather than resetting it. Tests replace API storage with in-memory
 storage or use exact disposable temporary directories, never this real archive.
+
+The optional writer configuration, separate cache, source/stock limitations
+and native model prerequisite are explained in chapter8. The active API
+currently returns `not-configured`, not generated prose.
+`tools\build-native.ps1` produces a separately built UI/API package under
+`.local`; .NET10 serves its prebuilt HTML/assets without a Node production
+server. Next page collection/export is bounded to two build workers on this
+shared machine. The script starts no process and copies no existing archive,
+model weights or environment files. Do not bind the app publicly or expose the
+model endpoint: personal RSS rights and loopback restrictions still apply.
 
 ## Production-export verification
 

@@ -50,6 +50,8 @@ public sealed class ApiTests
     [InlineData("http://localhost:3100")]
     [InlineData("http://127.0.0.1:3101")]
     [InlineData("http://localhost:3101")]
+    [InlineData("http://127.0.0.1:5100")]
+    [InlineData("http://localhost:5100")]
     public async Task Documented_local_readers_can_access_the_api(string origin)
     {
         await using var app = CreateApp(false);
@@ -72,6 +74,44 @@ public sealed class ApiTests
         request.Headers.Add("Origin", origin);
         using var response = await client.SendAsync(request);
         Assert.False(response.Headers.Contains("Access-Control-Allow-Origin"));
+    }
+
+    [Fact]
+    public async Task Editorial_generation_rejects_simple_and_foreign_origin_requests()
+    {
+        await using var app = CreateApp(false);
+        using var client = app.CreateClient();
+        using var simple = await client.PostAsync("/api/v1/editorial?url=https%3A%2F%2Fexample.com%2Fa", null);
+        Assert.Equal(HttpStatusCode.Forbidden, simple.StatusCode);
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/editorial?url=https%3A%2F%2Fexample.com%2Fa");
+        request.Headers.Add("Origin", "https://example.org");
+        request.Headers.Add("X-Market-Tea-Editorial", "1");
+        using var foreign = await client.SendAsync(request);
+        Assert.Equal(HttpStatusCode.Forbidden, foreign.StatusCode);
+    }
+
+    [Fact]
+    public async Task Editorial_lookup_never_fetches_an_unknown_source()
+    {
+        await using var app = CreateApp(false);
+        using var client = app.CreateClient();
+        using var response = await client.GetAsync("/api/v1/editorial?url=https%3A%2F%2Fexample.com%2Funknown");
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("http://127.0.0.1:5100")]
+    [InlineData("http://localhost:5100")]
+    public async Task Packaged_reader_passes_the_generation_origin_gate(string origin)
+    {
+        await using var app = CreateApp(false);
+        using var client = app.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/editorial?url=https%3A%2F%2Fexample.com%2Funknown");
+        request.Headers.Add("Origin", origin);
+        request.Headers.Add("X-Market-Tea-Editorial", "1");
+        using var response = await client.SendAsync(request);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Contains("Story not in the Indian-market archive", await response.Content.ReadAsStringAsync());
     }
 
     private static WebApplicationFactory<Program> CreateApp(bool fail) =>

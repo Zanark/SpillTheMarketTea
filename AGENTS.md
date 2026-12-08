@@ -11,8 +11,11 @@ causal journals and source-backed architecture decisions.
   GitHub Pages. Synthetic inputs are allowed only in isolated automated tests.
 - Never label delayed, historical, stale or merely recently fetched data real-time.
 - No unlicensed redistribution, broker-order integration or credentials in clients.
-- No generative AI in the product runtime. Original educational reference text
-  is distinct from a factual claim about a current story.
+- The owner's December 8 storytelling correction permits a grounded AI writer.
+  Keep inference server-side, opt-in through configuration and replaceable.
+  Never invent reporting, imply model output is independently verified, or
+  turn a directional hypothesis into a guaranteed price move. Original
+  educational reference text remains distinct from current-news evidence.
 - Missing/failed provider data stays unavailable with explicit provenance/errors;
   never silently substitute prices, instruments, stories or invented explanations.
 - Protect source rights; disabled-by-default sources require a reviewed rights record.

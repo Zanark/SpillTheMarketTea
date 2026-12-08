@@ -1,0 +1,151 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using MarketTea.Domain;
+
+namespace MarketTea.Application;
+
+public sealed record NarrativeBeat(string Text, string Basis, string[] EvidenceQuotes);
+public sealed record StockImpact(string Symbol, string Direction, string Rationale, string Condition,
+    string EvidenceQuote, string Horizon, string Confidence);
+public sealed record NarrativeDraft(NarrativeBeat Happened, NarrativeBeat Why, NarrativeBeat Shareholder,
+    NarrativeBeat WatchNext, StockImpact[] Impacts);
+public sealed record EditorialEntry(string Key, string Model, string ModelRevision, string PromptVersion,
+    DateTimeOffset GeneratedAt, NarrativeDraft Draft);
+public sealed record EditorialState(string Status, bool Configured, IReadOnlyList<ListedStock> Stocks,
+    EditorialEntry? Editorial);
+
+public interface IEditorialWriter
+{
+    bool IsConfigured { get; }
+    string Model { get; }
+    string Revision { get; }
+    string ProviderIdentity { get; }
+    Task<NarrativeDraft> WriteAsync(SourceArticle article, IReadOnlyList<ListedStock> stocks, CancellationToken token);
+}
+
+public interface IEditorialCache
+{
+    Task<EditorialEntry?> FindAsync(string key, CancellationToken token);
+    Task SaveAsync(EditorialEntry entry, CancellationToken token);
+}
+
+public sealed class EditorialException(string code, string message, int statusCode = 503, Exception? inner = null)
+    : Exception(message, inner)
+{
+    public string Code { get; } = code;
+    public int StatusCode { get; } = statusCode;
+}
+
+public sealed class StoryEditorial(IStoryArchive archive, IEditorialWriter writer, IEditorialCache cache,
+    TimeProvider clock) : IDisposable
+{
+    public const string PromptVersion = "grounded-tea-v1";
+    private readonly SemaphoreSlim generation = new(1, 1);
+
+    public async Task<EditorialState?> ReadAsync(string url, bool generate, CancellationToken token)
+    {
+        var stored = await archive.FindAsync(url, token);
+        if (stored is null) return null;
+        var article = stored.Article;
+        if (!IndianMarketScope.Matches(article.Title, article.Excerpt)) return null;
+        var stocks = ListedStocks.Match(article);
+        if (!writer.IsConfigured)
+        {
+            if (generate) throw new EditorialException("EDITORIAL_NOT_CONFIGURED",
+                "The AI writer is not connected. No generated story or price prediction was substituted.");
+            return new("not-configured", false, stocks, null);
+        }
+        var key = Fingerprint(article, writer.ProviderIdentity, writer.Model, writer.Revision);
+        var cached = await cache.FindAsync(key, token);
+        if (cached is not null)
+        {
+            EditorialValidation.Validate(cached.Draft, article, stocks);
+            return new("ready", true, stocks, cached);
+        }
+        if (!generate) return new("not-generated", true, stocks, null);
+        if (string.IsNullOrWhiteSpace(article.Excerpt) || article.Publisher is null || article.FeedUrl is null)
+            throw new EditorialException("EDITORIAL_INSUFFICIENT_SOURCE",
+                "This story has no publisher excerpt suitable for the writer. Read the original report.");
+        if (!await generation.WaitAsync(0, token))
+            throw new EditorialException("EDITORIAL_BUSY", "The writer is working on another story. Try again shortly.", 429);
+        try
+        {
+            // Recheck after acquiring the slot: overlapping requests must not pay twice.
+            cached = await cache.FindAsync(key, token);
+            if (cached is not null) return new("ready", true, stocks, cached);
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+            deadline.CancelAfter(TimeSpan.FromSeconds(120));
+            NarrativeDraft draft;
+            try { draft = await writer.WriteAsync(article, stocks, deadline.Token); }
+            catch (OperationCanceledException error) when (!token.IsCancellationRequested)
+            {
+                throw new EditorialException("EDITORIAL_TIMEOUT", "The writer exceeded its time limit. No partial story was published.", inner: error);
+            }
+            EditorialValidation.Validate(draft, article, stocks);
+            var entry = new EditorialEntry(key, writer.Model, writer.Revision, PromptVersion, clock.GetUtcNow(), draft);
+            await cache.SaveAsync(entry, token);
+            return new("ready", true, stocks, entry);
+        }
+        finally { generation.Release(); }
+    }
+
+    public static string Fingerprint(SourceArticle article, string provider, string model, string revision) =>
+        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new
+        {
+            article.Title,
+            article.Excerpt,
+            article.Url,
+            article.Publisher,
+            article.PublishedAt,
+            article.FeedUrl,
+            provider,
+            model,
+            revision,
+            PromptVersion,
+            ListedStocks.Version
+        }))));
+
+    public void Dispose() => generation.Dispose();
+}
+
+public static class EditorialValidation
+{
+    public static void Validate(NarrativeDraft? draft, SourceArticle article, IReadOnlyList<ListedStock> stocks)
+    {
+        if (draft is null || draft.Impacts is null || draft.Impacts.Length != stocks.Count)
+            throw Invalid();
+        var source = article.Title + "\n" + article.Excerpt;
+        var beats = new[] { draft.Happened, draft.Why, draft.Shareholder, draft.WatchNext };
+        foreach (var beat in beats)
+        {
+            if (beat is null || !Text(beat.Text, 900) || beat.Basis is not ("reported" or "inference" or "unknown")
+                || beat.EvidenceQuotes is null || beat.EvidenceQuotes.Length > 3
+                || (beat.Basis != "unknown" && beat.EvidenceQuotes.Length == 0)
+                || (beat.Basis == "unknown" && beat.EvidenceQuotes.Length != 0)
+                || beat.EvidenceQuotes.Any(quote => !Quote(quote, source)))
+                throw Invalid();
+        }
+        if (draft.Happened.Basis != "reported" || draft.Why.Basis == "inference"
+            || beats.Sum(beat => beat.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length) > 280)
+            throw Invalid();
+        var symbols = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var impact in draft.Impacts)
+        {
+            if (impact is null || !stocks.Any(stock => stock.Symbol == impact.Symbol) || !symbols.Add(impact.Symbol)
+                || impact.Direction is not ("potential-upside" or "potential-downside" or "unclear")
+                || !Text(impact.Rationale, 600) || !Text(impact.Condition, 400)
+                || !Quote(impact.EvidenceQuote, source)
+                || impact.Horizon is not ("near-term" or "longer-term" or "unspecified")
+                || impact.Confidence is not ("low" or "moderate"))
+                throw Invalid();
+        }
+    }
+
+    private static bool Text(string? text, int limit) => !string.IsNullOrWhiteSpace(text) && text.Length <= limit
+        && !text.Contains("http", StringComparison.OrdinalIgnoreCase) && !text.Contains('<') && !text.Contains('>');
+    private static bool Quote(string? quote, string source) => quote is { Length: >= 8 and <= 1200 }
+        && source.Contains(quote, StringComparison.Ordinal);
+    private static EditorialException Invalid() => new("EDITORIAL_INVALID_OUTPUT",
+        "The writer returned an invalid evidence contract. No generated story or impact badges were published.");
+}

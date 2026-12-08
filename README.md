@@ -85,15 +85,25 @@ Market prices remain unavailable without entitlement.
 stays visible. Latest-published, delayed, historical and real-time are different
 states; access to a public page is not a redistribution license.
 
-The product runtime uses no generative AI. Spill the Tea now uses event-specific,
-versioned editorial openings and a short actual-source story body. The factual
-body retains the bounded publisher wording; it is not an independently authored
-full-article rewrite. **ELI5** uses toys, friends, lemonade, marbles and games.
+The owner's later storytelling correction permits an optional server-side AI
+writer. **No model is currently connected**: Tea explicitly stays unavailable
+instead of substituting the rejected hook-plus-excerpt. The implemented writer
+contract has four connected beats, bounded quote anchors and conditional badges
+for ten reviewed NSE identities. Badges lead each card; no match means no badge.
+Green/red are possible conditional effects, grey is unclear/not assessed.
+**ELI5** uses toys, friends, lemonade, marbles and games.
 **Investor Mode** contains the deeper context, original report/excerpt, missing
 information, related references and RSS/version receipts. Home keeps ELI5 and
 Investor Mode collapsed until requested; detail has keyboard-operable tabs.
 A Fed preview is never upgraded to a confirmed decision.
 [Editorial engine and evidence gates](docs/chapters/07-editorial-engine.md).
+[AI boundary, local model configuration and standalone .NET packaging](docs/chapters/08-grounded-ai-and-native-host.md).
+
+For a local standalone package, `tools\build-native.ps1` builds an isolated
+source snapshot and places the prebuilt UI in the published API's `wwwroot`.
+The resulting app runs with .NET 10 without a Node development server.
+It does not include or download a model, start services or grant public RSS
+redistribution rights. Keep the existing review app running separately.
 
 - [Engineering book and research](docs/README.md)
 - [Numbered workstreams](TODO/00_INDEX.todo)

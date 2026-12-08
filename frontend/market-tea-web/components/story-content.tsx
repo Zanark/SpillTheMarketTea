@@ -4,14 +4,10 @@ import { buildEditorial, type EditorialBriefing } from "../lib/editorial";
 import { concepts, formatTime, RULE_VERSION, SOURCE_URL, type NewsFeed, type Story } from "../lib/news";
 import { rssSource } from "../lib/rss-sources";
 import { SourceStatus } from "./reader-desk";
+import { AiReceipt, TeaWriter } from "./editorial-session";
 
 export function TeaNarrative({ story }: { story: Story }) {
-  const tea = buildEditorial(story);
-  return <section className="story-explanation tea-narrative" aria-label="Spill the Tea" data-evidence={tea.kind}>
-    <h3>Spill the Tea</h3>
-    <p className="tea-hook">{tea.hook}</p>
-    <p className="tea-story">{tea.sourceText ?? "Only the headline is available for now. The rest of the story hasn't arrived yet."}</p>
-  </section>;
+  return <TeaWriter story={story} />;
 }
 
 export function RelatedConcept({ story }: { story: Story }) {
@@ -39,9 +35,10 @@ export function InvestorContext({ story, feed }: { story: Story; feed?: NewsFeed
   return <section className="story-explanation investor-context" aria-label="Investor Mode"><h3>Investor Mode</h3>
     <p className="reading-disclosure">Research context, not a signal to buy or sell.</p>
     <h4>What the source actually says</h4>
-    <p className="reading-disclosure">{tea.kind === "limited" ? "Limited source material" : "Source-limited briefing"} · {story.publisher ? `${story.publisher} RSS` : "Headline metadata only"}. Not the full article or independently verified reporting. Tea retains the supplied wording; its opening is editorial framing.</p>
+    <p className="reading-disclosure">{tea.kind === "limited" ? "Limited source material" : "Source-limited briefing"} · {story.publisher ? `${story.publisher} RSS` : "Headline metadata only"}. Not the full article or independently verified reporting.</p>
     {story.excerpt ? <figure className="publisher-excerpt"><figcaption>{story.publisher ?? "Publisher"} · original bounded excerpt</figcaption><blockquote cite={story.url}>{story.excerpt}</blockquote></figure> : <p>No excerpt was supplied. The headline alone does not establish a detailed account.</p>}
     <a className="original-report" href={story.url} target="_blank" rel="noreferrer">Read the original report <ArrowUpRight size={17} /></a>
+    <AiReceipt story={story} />
     <h4>Possible significance</h4>
     <p className="reading-disclosure">General context, not a measured effect of this news item.</p>
     <p>{tea.context}</p>
@@ -66,7 +63,7 @@ export function InvestorContext({ story, feed }: { story: Story; feed?: NewsFeed
 }
 
 export function EditorialReceipt({ tea }: { tea: EditorialBriefing }) {
-  return <><dt>Editorial basis</dt><dd>{tea.kind === "rss-briefing" ? "Publisher RSS evidence passed the bounded event rules." : "Insufficient event evidence; no confirmed event inferred."} Classification: {tea.classification.label}; {tea.classification.matchedTerms.join(", ") || "no event match"}. The short Tea body preserves the supplied excerpt when its provenance is approved; it is not a newly verified article rewrite. ELI5 uses illustrative analogies, not additional news observations.</dd>
+  return <><dt>Editorial basis</dt><dd>{tea.kind === "rss-briefing" ? "Publisher RSS evidence passed the bounded event rules." : "Insufficient event evidence; no confirmed event inferred."} Classification: {tea.classification.label}; {tea.classification.matchedTerms.join(", ") || "no event match"}. These deterministic rules support context and ELI5, not a substitute AI story. ELI5 uses illustrative analogies, not additional news observations.</dd>
     <dt>Editorial versions</dt><dd>{tea.provenance.templateVersion} / {tea.provenance.ruleVersion}</dd>
     <dt>Reproduction receipt</dt><dd className="editorial-fingerprint">Input {tea.provenance.inputFingerprint}; patterns {tea.provenance.patternIds.join(", ")}. Fingerprint is a deterministic identifier, not a cryptographic verification.</dd>
     {tea.facts.map(fact => <div className="editorial-evidence" key={fact.id}><dt>Supporting source field</dt><dd>{fact.field}[{fact.start}:{fact.end}], <a href={fact.sourceUrl} target="_blank" rel="noreferrer">original source</a>. Exact bounded excerpt retained, including qualifications.</dd></div>)}</>;

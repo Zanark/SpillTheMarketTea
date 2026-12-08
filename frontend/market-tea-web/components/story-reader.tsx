@@ -8,6 +8,7 @@ import { apiOrigin, fetchArchivedStory, formatTime, storyTime, type Story } from
 import { useTea } from "./tea-provider";
 import { SaveButton, SourceStatus } from "./reader-desk";
 import { InvestorContext, SimpleExplanation, TeaNarrative } from "./story-content";
+import { EditorialSession, StockBadges } from "./editorial-session";
 
 const modes = [
   { id: "tea", label: "Spill the Tea" },
@@ -43,7 +44,7 @@ export function StoryReader() {
   return <main id="main-content" className="reader-main article-main">
     <Link href="/" className="back-link"><ArrowLeft size={16} /> Back to The Brief</Link>
     <SourceStatus compact />
-    <article><header className="article-header"><span className={`topic-label topic-${story.topic.toLowerCase()}`}>{story.topic}</span><h1>{story.title}</h1><div className="article-meta"><span>{story.publisher ?? story.domain}<small>{storyTime(story)}</small></span><SaveButton story={story} /></div></header>
+    <EditorialSession key={story.id} story={story}><article><header className="article-header"><StockBadges story={story} /><span className={`topic-label topic-${story.topic.toLowerCase()}`}>{story.topic}</span><h1>{story.title}</h1><div className="article-meta"><span>{story.publisher ?? story.domain}<small>{storyTime(story)}</small></span><SaveButton story={story} /></div></header>
       {story.archived && <p className="evidence-notice">Local archive copy, not current news. Source last observed {formatTime(story.firstSeenAt)}. Reopening does not refresh its source receipt.</p>}
       <div className="reading-modes" role="tablist" aria-label="Explanation mode">
         {modes.map((item, index) => <button key={item.id} id={`mode-${item.id}`} role="tab" ref={element => { tabs.current[index] = element; }} aria-selected={mode === index} aria-controls={`panel-${item.id}`} tabIndex={mode === index ? 0 : -1} onClick={() => setMode(index)} onKeyDown={event => {
@@ -59,6 +60,6 @@ export function StoryReader() {
       <section className="explanation-panel" key={selected.id} id={`panel-${selected.id}`} role="tabpanel" aria-labelledby={`mode-${selected.id}`} tabIndex={0}>
         {mode === 0 ? <TeaNarrative story={story} /> : mode === 1 ? <SimpleExplanation story={story} /> : <InvestorContext story={story} feed={feed} />}
       </section>
-    </article>
+    </article></EditorialSession>
   </main>;
 }

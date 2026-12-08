@@ -138,13 +138,16 @@ empty result. Production provider budgeting remains a future gate.
 
 The original implementation selected related-concept notes in every mode;
 the owner's revised editorial specification supersedes that presentation.
-Spill the Tea now uses shared deterministic event framing and short approved
-source text. Exact attributed quotation, separately labelled general context,
+The first correction used deterministic Tea framing and short approved source
+text, subsequently rejected by the owner as too summary-like. The later
+AI writer boundary supersedes that Tea presentation; chapter8 describes its
+opt-in configuration and explicit unavailable state. Exact attributed quotation, separately labelled general context,
 research and RSS receipts live in Investor Mode. ELI5 has its own toy/game
 analogy library. Thin sources remain limited, not invented narratives.
 Related concepts stay within the deeper reading, not the default story.
-Chapter7 specifies the gates, reproducibility receipt and remaining full-article
-source boundary. No generative AI, advice engine, sentiment model or forecast runs.
+Chapter7 specifies the retained deterministic educational gates; chapter8
+specifies the optional server-side narrative. No model is currently configured,
+and no actual generation, advice engine or price forecast is claimed.
 
 Browser persistence holds versioned market/feed/theme choices and up to 200 source URLs.
 The API persists fetched metadata to an ignored, single-process local JSON archive

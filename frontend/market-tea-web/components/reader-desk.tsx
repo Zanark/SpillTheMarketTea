@@ -6,6 +6,7 @@ import { useState } from "react";
 import { filterStories, formatTime, isStale, SOURCE_URL, storyTime, Story, Topic } from "../lib/news";
 import { useTea } from "./tea-provider";
 import { buildEditorial } from "../lib/editorial";
+import { StockBadges } from "./editorial-session";
 
 type Section = "brief" | "markets" | "companies" | "economy" | "saved";
 const headings: Record<Section, { eyebrow: string; title: string; accent: string; description: string }> = {
@@ -45,6 +46,7 @@ export function SaveButton({ story, compact = false }: { story: Story; compact?:
 export function StoryCard({ story, lead = false, number }: { story: Story; lead?: boolean; number?: number }) {
   const editorial = buildEditorial(story);
   return <article className={lead ? "story-card lead-story" : "story-card"}>
+    <StockBadges story={story} />
     <div className="story-card-top"><span className={`topic-label topic-${story.topic.toLowerCase()}`}>{story.topic}</span>{number !== undefined && <span className="story-number">/{String(number).padStart(2, "0")}</span>}<SaveButton story={story} compact /></div>
     <Link href={`/stories/?id=${encodeURIComponent(story.id)}`} className="story-title"><h2>{story.title}</h2></Link>
     <p className="story-context">{editorial.hook}</p>

@@ -125,6 +125,13 @@
       "itemId": "PVTI_lAHOAe2wCs4BvCm3zhPfewY",
       "bodyHash": "1944420d7a758172eab8664a92e6ccb7c27614e6a31a64c0794ebae2e54576ab",
       "status": "DONE"
+    },
+    "MT-17": {
+      "number": 17,
+      "url": "https://github.com/Zanark/SpillTheMarketTea/issues/17",
+      "itemId": "PVTI_lAHOAe2wCs4BvCm3zhPgqiE",
+      "bodyHash": "f9fb51778aae6ebb0e797f349b7f54934fa86c17525f04c46c95d3e9ea8b7366",
+      "status": "BLOCKED"
     }
   }
 }

@@ -2,6 +2,18 @@ import { RSS_CATALOG_URL, RSS_SOURCES, rssSource } from "./rss-sources";
 import { classifyEvent } from "./editorial";
 
 export type Topic = "Economy" | "Companies" | "Markets";
+export type StockMention = { symbol: string; name: string };
+export function stockMentions(value: unknown): StockMention[] {
+  if (!Array.isArray(value) || value.length > 10) throw new Error("Invalid reviewed stock identities.");
+  const seen = new Set<string>();
+  return value.map(item => {
+    if (!isRecord(item) || typeof item.symbol !== "string" || !/^[A-Z0-9&-]{1,30}$/.test(item.symbol)
+      || typeof item.name !== "string" || !item.name.trim() || item.name.length > 100 || seen.has(item.symbol))
+      throw new Error("Invalid reviewed stock identities.");
+    seen.add(item.symbol);
+    return { symbol: item.symbol, name: item.name };
+  });
+}
 export type Story = {
   id: string;
   title: string;
@@ -14,6 +26,7 @@ export type Story = {
   feedUrl?: string;
   feedUrls?: string[];
   archived?: boolean;
+  stockMentions?: StockMention[];
   topic: Topic;
   conceptId: string;
   matchedTerms: string[];
@@ -225,6 +238,7 @@ export function parseFeed(payload: unknown, now = Date.now(), fromApi = false): 
       if (article.excerpt) story.excerpt = article.excerpt;
     }
     story.archived = fromApi && payload.archived === true;
+    if (fromApi && article.stockMentions !== undefined) story.stockMentions = stockMentions(article.stockMentions);
     seen.add(url);
     stories.push(story);
   }

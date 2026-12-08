@@ -27,6 +27,9 @@ async function navigate(page: Page, name: string | RegExp) {
 
 test.beforeEach(async ({ page }) => {
   await page.route(sourceRoute, route => route.fulfill({ json: responsePayload }));
+  await page.route("**/api/v1/editorial?**", route => route.fulfill({
+    json: { status: "not-configured", configured: false, stocks: [], editorial: null },
+  }));
 });
 
 test("reads headline-only context, keyboard-switches modes and persists saved links and theme", async ({ page }) => {
@@ -36,7 +39,7 @@ test("reads headline-only context, keyboard-switches modes and persists saved li
   await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
   await page.getByRole("heading", { name: payload.articles[0].title }).click();
   await expect(page).toHaveURL(/stories\/\?id=/);
-  await expect(page.getByRole("tabpanel")).toContainText("Only the headline is available");
+  await expect(page.getByRole("tabpanel")).toContainText("The story writer isn't connected yet");
   await expect(page.getByRole("tabpanel")).not.toContainText("RSS");
   const teaTab = page.getByRole("tab", { name: "Spill the Tea" });
   await teaTab.focus();
@@ -72,8 +75,8 @@ test("Fed question stays source-limited and separate from learning in both actua
     dataStatus: "publisher-rss-personal-use-not-realtime", feeds: [] } }));
   await page.goto("./");
   const tea = page.getByRole("region", { name: "Spill the Tea", exact: true });
-  await expect(tea).toHaveAttribute("data-evidence", "limited");
-  await expect(tea).toContainText(article.excerpt);
+  await expect(tea).toContainText("The story writer isn't connected yet");
+  await expect(tea).not.toContainText(article.excerpt);
   await expect(tea).not.toContainText("A scoreboard");
   await expect(tea).not.toContainText("RSS");
   await expect(tea.locator("blockquote")).toHaveCount(0);
@@ -84,7 +87,7 @@ test("Fed question stays source-limited and separate from learning in both actua
   await concept.locator("summary").click();
   await expect(concept).toContainText("places to park money");
   await page.getByRole("heading", { name: article.title }).click();
-  await expect(page.getByRole("tabpanel")).toContainText(article.excerpt);
+  await expect(page.getByRole("tabpanel")).toContainText("The story writer isn't connected yet");
   await page.getByRole("tab", { name: "Explain Like I'm Five" }).click();
   await expect(page.getByRole("tabpanel")).toContainText("game coins");
   await expect(page.getByRole("tabpanel")).not.toContainText("RSS");
@@ -108,10 +111,19 @@ test("RSS-supported story keeps Tea short, ELI5 playful and all research inside 
   await page.route(sourceRoute, route => route.fulfill({ json: { articles: [article], receivedAt: current.toISOString(),
     skipped: 0, market: "IN", marketExcluded: 0, source: "Mint + BusinessLine RSS", sourceUrl: RSS_CATALOG_URL,
     dataStatus: "publisher-rss-personal-use-not-realtime", feeds: [] } }));
+  const paragraphs = [
+    { text: "TestCo has put its quarterly numbers on the table, but the one-off gain is the bit that deserves a second look.", basis: "reported", evidenceQuotes: [article.excerpt] },
+    { text: "What drove the underlying performance? This short report does not say.", basis: "unknown", evidenceQuotes: [] },
+    { text: "For shareholders, that means the headline profit alone is not enough to judge the business.", basis: "inference", evidenceQuotes: [article.excerpt] },
+    { text: "Next, check the full results to separate the one-off gain from the repeatable business.", basis: "inference", evidenceQuotes: [article.excerpt] },
+  ];
+  await page.route("**/api/v1/editorial?**", route => route.fulfill({ json: { status: "ready", configured: true, stocks: [],
+    editorial: { key: "a".repeat(64), model: "isolated-test-model", modelRevision: "test-revision", promptVersion: "grounded-tea-v1",
+      generatedAt: new Date().toISOString(), draft: { happened: paragraphs[0], why: paragraphs[1], shareholder: paragraphs[2], watchNext: paragraphs[3], impacts: [] } } } }));
   await page.goto("./");
   const tea = page.getByRole("region", { name: "Spill the Tea", exact: true });
-  await expect(tea).toHaveAttribute("data-evidence", "rss-briefing");
-  await expect(tea.locator(".tea-story")).toHaveText(article.excerpt);
+  await expect(tea.locator(".tea-hook")).toHaveText(paragraphs[0].text);
+  await expect(tea.locator(".tea-story")).toHaveText(paragraphs.slice(1).map(beat => beat.text));
   await expect(tea).not.toContainText("general context");
   await expect(tea).not.toContainText("RSS");
   await expect(page.getByRole("region", { name: "Investor Mode", exact: true })).not.toBeVisible();
@@ -127,13 +139,63 @@ test("RSS-supported story keeps Tea short, ELI5 playful and all research inside 
   await expect(page.locator(".reading-receipts")).toContainText(`excerpt[0:${article.excerpt.length}]`);
   await page.getByRole("heading", { name: article.title }).click();
   await expect(page.getByRole("tabpanel").locator(".tea-hook")).toHaveText(hook);
-  await expect(page.getByRole("tabpanel").locator(".tea-story")).toHaveText(article.excerpt);
+  await expect(page.getByRole("tabpanel").locator(".tea-story")).toHaveText(paragraphs.slice(1).map(beat => beat.text));
   await expect(page.getByRole("tabpanel").locator(".reading-receipts")).toHaveCount(0);
   await page.getByRole("tab", { name: "Investor Mode" }).click();
   await expect(page.getByRole("tabpanel")).toContainText("Check the evidence");
   await expect(page.getByRole("tabpanel")).toContainText("General context, not a measured effect");
-  await expect(page.getByRole("tabpanel").locator("blockquote")).toHaveText(article.excerpt);
+  await expect(page.getByRole("tabpanel").locator(".publisher-excerpt blockquote")).toHaveText(article.excerpt);
   await expect(page.getByRole("tabpanel").locator(".tea-hook")).toHaveCount(0);
+});
+
+test("stock badges lead every card, empty coverage stays empty and generation is explicit", async ({ page }) => {
+  test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "Local editorial contract requires the backend origin.");
+  const article = { ...payload.articles[0], title: "TCS quarterly earnings reported in India",
+    url: "https://www.livemint.com/test-ai-tcs", publishedAt: current.toISOString(), publisher: "Mint",
+    excerpt: "TCS reported quarterly revenue growth in India.", feedUrl: RSS_SOURCES[1].url,
+    stockMentions: [{ symbol: "TCS", name: "Tata Consultancy Services" }] };
+  await page.route(sourceRoute, route => route.fulfill({ json: { articles: [article, { ...article,
+    title: "Indian economy update", url: "https://www.livemint.com/test-ai-economy", stockMentions: [] }],
+    receivedAt: current.toISOString(), skipped: 0, market: "IN", marketExcluded: 0,
+    source: "Mint + BusinessLine RSS", sourceUrl: RSS_CATALOG_URL, dataStatus: "publisher-rss-personal-use-not-realtime", feeds: [] } }));
+  let generations = 0;
+  await page.route("**/api/v1/editorial?**", route => {
+    const empty = new URL(route.request().url()).searchParams.get("url")?.endsWith("economy");
+    if (route.request().method() === "POST") {
+      expect(route.request().headers()["x-market-tea-editorial"]).toBe("1");
+      generations++;
+    }
+    const known = { text: "TCS has reported quarterly revenue growth in India.", basis: "reported", evidenceQuotes: [article.excerpt] };
+    const unknown = { text: "The short report does not establish what happens next.", basis: "unknown", evidenceQuotes: [] };
+    return route.fulfill({ json: { status: empty ? "not-configured" : generations ? "ready" : "not-generated",
+      configured: !empty, stocks: empty ? [] : article.stockMentions,
+      editorial: !empty && generations ? { key: "b".repeat(64), model: "isolated-test-model", modelRevision: "test-revision",
+        promptVersion: "grounded-tea-v1", generatedAt: new Date().toISOString(),
+        draft: { happened: known, why: unknown, shareholder: unknown, watchNext: unknown,
+          impacts: [{ symbol: "TCS", direction: "potential-upside", rationale: "Growth could help if it is profitable.",
+            condition: "Margins must hold.", evidenceQuote: article.excerpt, horizon: "unspecified", confidence: "low" }] } } : null } });
+  });
+  await page.goto("./");
+  const opening = page.locator(".story-opening");
+  const badges = opening.locator(".stock-impacts");
+  await expect(badges).toContainText("Tata Consultancy Services");
+  expect(await opening.evaluate(element => element.firstElementChild?.classList.contains("stock-impacts"))).toBe(true);
+  await expect(page.getByRole("button", { name: "Brew this story" })).toBeVisible();
+  expect(generations).toBe(0);
+  await page.getByRole("button", { name: "Brew this story" }).click();
+  await expect(opening.locator(".impact-potential-upside")).toBeVisible();
+  expect(generations).toBe(1);
+  await page.getByRole("heading", { name: article.title }).click();
+  expect(await page.locator(".article-header").evaluate(element => element.firstElementChild?.classList.contains("stock-impacts"))).toBe(true);
+  await navigate(page, /^Companies/);
+  const listCard = page.locator(".story-card").filter({ has: page.getByRole("heading", { name: article.title }) });
+  expect(await listCard.evaluate(element => element.firstElementChild?.classList.contains("stock-impacts"))).toBe(true);
+  await navigate(page, /^The Brief/);
+  await page.getByRole("button", { name: "Next story", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Indian economy update" })).toBeVisible();
+  await expect(page.locator(".story-opening .stock-impacts")).toHaveCount(0);
+  await expect(page.getByText("No stock-specific assessment", { exact: true })).toHaveCount(0);
+  expect(generations).toBe(1);
 });
 
 test("navbar sunrise and sunset animate continuously, survive rapid changes and persist without replay", async ({ page }) => {
@@ -408,7 +470,7 @@ test("publisher excerpts and saved archived details preserve their original evid
   await page.route(sourceRoute, route => route.fulfill({ json: { ...rss, articles: includeCurrent ? [article] : [] } }));
   await page.route("http://127.0.0.1:5100/api/v1/stories/lookup?**", route => route.fulfill({ json: { ...rss, archived: true } }));
   await page.goto("./");
-  await expect(page.getByRole("region", { name: "Spill the Tea", exact: true }).locator(".tea-story")).toHaveText(article.excerpt);
+  await expect(page.getByRole("region", { name: "Spill the Tea", exact: true })).toContainText("The story writer isn't connected yet");
   await expect(page.locator(".reading-byline")).toContainText("Published");
   await page.getByRole("button", { name: `Save ${article.title}`, exact: true }).click();
   includeCurrent = false;
@@ -418,8 +480,9 @@ test("publisher excerpts and saved archived details preserve their original evid
   await page.getByRole("link", { name: /Reopen saved story/ }).click();
   await expect(page.getByRole("heading", { name: article.title, exact: true })).toBeVisible();
   await expect(page.getByText("Local archive copy, not current news.", { exact: false })).toBeVisible();
-  await expect(page.getByRole("tabpanel")).toContainText(article.excerpt);
+  await expect(page.getByRole("tabpanel")).toContainText("The story writer isn't connected yet");
   await page.getByRole("tab", { name: "Investor Mode" }).click();
+  await expect(page.getByRole("tabpanel").locator(".publisher-excerpt blockquote")).toHaveText(article.excerpt);
   await expect(page.getByRole("link", { name: "Read the original report", exact: false })).toHaveAttribute("href", article.url);
 });
 

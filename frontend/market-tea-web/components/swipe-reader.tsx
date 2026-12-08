@@ -9,6 +9,7 @@ import { RSS_SOURCES } from "../lib/rss-sources";
 import { SourceStatus } from "./reader-desk";
 import { useTea } from "./tea-provider";
 import { InvestorContext, SimpleExplanation, TeaNarrative } from "./story-content";
+import { EditorialSession, StockBadges } from "./editorial-session";
 
 type Gesture = { id: number; x: number; y: number; intent: SwipeIntent };
 
@@ -90,17 +91,17 @@ function StoryDeck({ stories }: { stories: Story[] }) {
   return <section className="reading-deck" aria-label="One-story reader">
     <div className="sr-only"><span>{story ? `${position + 1} / ${order.length} in this response` : "End of this response"}</span><span>Left to save · right for next</span></div>
     <div className="swipe-stage">
-      {story ? <article ref={surface} key={story.id} className="swipe-story" data-story-id={story.id}
+      {story ? <EditorialSession key={story.id} story={story}><article ref={surface} className="swipe-story" data-story-id={story.id}
         onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
         onPointerCancel={event => cancel(event.currentTarget)} onLostPointerCapture={event => cancel(event.currentTarget)}>
-        <header className="story-opening"><p className="topic-label">{story.topic}</p>
+        <header className="story-opening"><StockBadges story={story} /><p className="topic-label">{story.topic}</p>
           <h2 ref={heading} tabIndex={-1}><Link href={`/stories/?id=${encodeURIComponent(story.id)}`}>{story.title}</Link></h2>
           <p className="reading-byline">{story.publisher ?? story.domain}<span>{storyTime(story)}</span></p>
         </header>
         <TeaNarrative story={story} />
         <details className="reading-extra"><summary>Explain Like I&apos;m Five</summary><SimpleExplanation story={story} /></details>
         <details className="reading-extra"><summary>Investor Mode</summary><InvestorContext story={story} feed={feed} /></details>
-      </article> : <div className="deck-empty"><h2 ref={heading} tabIndex={-1}>That&apos;s this response.</h2><p>No looping old headlines as new. Refresh when available, revisit a saved link, or explore another section.</p><Link href="/saved/">Open Saved <ArrowUpRight size={16} /></Link></div>}
+      </article></EditorialSession> : <div className="deck-empty"><h2 ref={heading} tabIndex={-1}>That&apos;s this response.</h2><p>No looping old headlines as new. Refresh when available, revisit a saved link, or explore another section.</p><Link href="/saved/">Open Saved <ArrowUpRight size={16} /></Link></div>}
     </div>
     <div className="reading-actions">
       <button onClick={() => act("save")} disabled={!story} aria-label={story ? `${saved.includes(story.id) ? "Keep saved and next" : "Save"} ${story.title}` : "Save story"}><ArrowLeft size={16} /><Bookmark size={18} /><span>{story && saved.includes(story.id) ? "Saved · next" : "Save & next"}</span></button>

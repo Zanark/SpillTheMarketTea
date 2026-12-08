@@ -60,7 +60,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {storageError && <p className="storage-warning" role="alert">{storageError}</p>}
       {saveWarning && <p className="storage-warning" role="alert">{saveWarning}</p>}
       {market === "US" ? <main id="main-content" className="reader-main prose-page"><p className="eyebrow">US MARKET</p><h1>Coming soon.</h1><p>US-market news, companies, economy and learning coverage are not implemented yet. Indian-market content is not relabelled as US coverage.</p><button className="primary-link" onClick={() => setMarket("IN")}>Back to Indian market</button></main> : children}
-      {!isBrief && <footer className="footer"><span><Coffee size={16} /> Brewed for curious minds.</span><p>Educational context, not investment advice. No generated news, fake prices or hidden tracking.</p><Link href="/about/">Sources &amp; how it works <ArrowUpRight size={13} /></Link></footer>}
+      {!isBrief && <footer className="footer"><span><Coffee size={16} /> Brewed for curious minds.</span><p>Educational context, not investment advice. No invented news, fake prices or hidden tracking.</p><Link href="/about/">Sources &amp; how it works <ArrowUpRight size={13} /></Link></footer>}
     </div>
     {!isBrief && <nav className="mobile-dock" aria-label="Reading shortcuts">{navigation.filter(item => item.href === "/" || item.href === "/saved/").map(({ label, href, icon: Icon }) => <Link key={href} href={href} aria-current={normalizedPath === href ? "page" : undefined}><Icon size={18} />{label}{label === "Saved" && saved.length > 0 && <span>{saved.length}</span>}</Link>)}</nav>}
   </div>;

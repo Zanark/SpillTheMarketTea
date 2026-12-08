@@ -1,0 +1,32 @@
+ID: MT-17
+Issue: https://github.com/Zanark/SpillTheMarketTea/issues/17
+Title: Grounded AI storytelling and conditional named-stock impact
+Status: BLOCKED
+Milestone: M01
+Dependencies: MT-05, MT-15, MT-16
+Purpose: Replace rejected hook-plus-excerpt Tea with an actual grounded writer, preserving three reading depths and making conditional stock impact visible without promising price direction.
+Tasks:
+- Establish source-owned inputs, four-beat narrative/evidence contracts and a replaceable server-side model adapter.
+- Bound inference concurrency, deadlines and payloads; persist source/model/prompt-versioned results without per-reader generation fan-out.
+- Render actual generated stories and accessible potential-upside/downside/unclear stock badges; expose unavailable states honestly.
+- Validate names against reviewed official NSE identities; make incomplete coverage explicit and never infer sector peers.
+- Compare a small quantized local model against a low-cost API on actual permitted news evidence before choosing hardware or paid capacity.
+- Qualify transport, failures, persistence and existing interactions; update canonical book/journal, tracking and owned continuity.
+Acceptance criteria:
+- Tea flows through event, reported cause or explicit unknown, conditional shareholder relevance and what evidence to watch; it is not another category hook plus summary.
+- No invented causes, tickers, price moves, source facts or personalized buy/sell advice.
+- Green/red mean possible upside/downside; grey means unclear or not assessed, never unaffected.
+- Badges appear before the category on swipe, detail and list cards; no matched stock means no badge, placeholder, empty wrapper or assessment error.
+- Model output is schema-validated and quote-anchored, not represented as independently verified.
+- Unconfigured/unavailable inference never returns templates or fixtures labelled generated.
+- Actual model run, measured resource/cost envelope and human tone approval remain separate from fixture/transport tests.
+Completion evidence: Software boundary, native packaging and reader changes are implemented, not a completed live writer.59 backend tests/format and46 frontend unit cases/lint/types pass. Native release serves eight actual HTML routes and same-origin APIs,160 actual stories/14 recognized-stock stories in one receipt; exact excerpts and320px containment verified with private desktop/dark and mobile/light visual review. Final integrated browser run20pass/1production-only skip; the earlier Learn-navigation failure passed unchanged both alone and in the final run, cause unproven. Final package native-editorial-ready independently returned eight HTML routes,161 actual stories and JSON not-configured with no narrative. Actual inference is blocked: resource probe showed2.9GiB free RAM/87% CPU under shared load; no4B runtime was safely qualified, no weights/license/hash or paid provider configured. No live narrative, benchmark or human tone acceptance is claimed.
+Completion log:
+- 2026-12-08: Owner rejected the India-US headline's summary-like Tea and permitted an AI-first architecture.
+- 2026-12-08: Compared official Qwen model/runtime documentation; a quantized 4B model is an experiment, not a measured cheap-server guarantee. Copilot's documented automation/metering is not an unlimited production inference entitlement.
+- 2026-12-08: Official NSE listing returned the ten selected symbol/company pairs. The alternate nsearchives endpoint timed out; no full security-master coverage is claimed.
+- 2026-12-08: Fixed running-version mismatch: the frontend reached an older API and received non-JSON404. Updated API now returns JSON not-configured for actual archived news, rather than pretending a story was generated.
+- 2026-12-08: Moved conditional badges above category in all card layouts; empty coverage renders nothing. Generation is explicit, never automatic card fan-out. Investor retains the original excerpt even with no writer.
+- 2026-12-08: Built isolated .NET-hosted frontend/API package without a Node production server or model install. Refused the first snapshot on public .env.example filename; excluded that template without reading/copying environment files, then succeeded.
+- 2026-12-08: Native-model feasibility remains blocked under observed shared load. Qwen metadata/card request returned401 and runtime asset-name filter found no match; neither establishes universal model/runtime unavailability. No credentials were requested, download attempted or shared audio/runtime repaired.
+- 2026-12-08: Final lint/types/46 unit cases and integrated20 browser cases passed; production-prefix case intentionally skipped against development preview. Final isolated native package served actual routes/data and explicit unconfigured writer; stopped only its owned5103 helper. Issue17 and all17 Project memberships/statuses verified; no main/Pages promotion.

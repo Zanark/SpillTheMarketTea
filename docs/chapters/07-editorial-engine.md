@@ -1,5 +1,12 @@
 # 7. Three reading depths, one source boundary
 
+**Dated supersession, December8:** this chapter preserves the deterministic
+engine and the first depth-separation milestone. The owner later rejected
+hook-plus-excerpt Tea as a summary rather than storytelling and permitted an
+AI writer. Chapter8 is the current Tea contract; the classifier, ELI5 and
+Investor evidence described here remain. No connected model or accepted
+narrative quality is implied by that architectural change.
+
 ## 7.1 The defect and the owner's correction
 
 Both readers originally put `concept.tea` into Spill the Tea. A Fed headline

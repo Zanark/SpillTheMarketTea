@@ -2,6 +2,78 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-08 - The gossip was still a summary, and then the writer was missing
+
+The owner tried the India-US relations story and rejected the result. A lively
+header and a publisher excerpt were still a summary; the intended Tea should
+connect what happened, why, conditional relevance for shareholders and what
+comes next. This changed the architecture rather than merely the adjectives.
+The later instruction explicitly permitted an AI writer, superseding the
+original no-runtime-AI restriction while retaining the prohibition on invented
+reporting. ELI5 and detailed Investor Mode kept their separate jobs.
+
+I added a server-side model boundary, four-beat evidence contract, explicit
+generation action and versioned cache. Named-company badges now lead swipe,
+detail and list cards. No recognized company means an empty space, not an
+assessment error. Green/red describe a conditional possibility; grey does not
+promise that a stock is unaffected. The ten-company reviewed subset is not
+complete market coverage.
+
+The first integration exposed my deployment mistake: the frontend had the
+writer call before the running backend had its endpoint. The owner saw a
+non-JSON404instead of a story. Building the new API in isolated artifacts and
+switching the owned process corrected that mismatch. The honest result was
+then JSON `not-configured`, not successful prose. A working endpoint is not a
+working model, and a fixture-generated narrative cannot close that gap.
+
+To make the app independently hostable, the new build script snapshots public
+working source, builds the frontend separately from the active preview and
+places it in the published .NET API. One local process can now serve the UI
+and actual data without a Node production server. The first snapshot refused
+the public environment-example filename; excluding that template preserved
+the environment boundary without reading or copying secrets. Native release
+qualification exercised eight HTML routes, same-origin API calls,160actual
+stories including14with recognized companies, exact source evidence and320px
+containment. Dark desktop and light mobile captures were inspected privately.
+
+The model itself remained the unresolved part. A read-only resource snapshot
+found2.9GiB free RAM and87%CPU load on this shared machine. That did not provide
+a safely qualified margin for the4B experiment plus context/workspace.
+The attempted model metadata/card URL also returned401; no credentials were
+requested and no general platform outage was inferred. No model was downloaded,
+no paid API activated and no other application's processes were stopped to
+make room. Build page workers were reduced to two; the app's architecture is
+ready for a prepared runtime, but no real narrative, speed/cost result or
+owner tone acceptance exists yet.
+
+The backend passed59tests and formatting; frontend46unit cases, lint and types
+passed. The integrated browser attempt passed19cases, skipped its production-
+export case and failed a narrow Learn navigation assertion during concurrent
+build. The same case then passed unchanged in isolation; its cause was not
+established. The earlier saved-archive assertion was genuinely stale: it
+expected publisher text in absent AI prose. It now checks the exact excerpt
+in Investor Mode instead of weakening evidence preservation.
+
+After the final app edits, a fresh integrated run passed all20development
+browser cases, with only the production-prefix case intentionally skipped.
+The earlier navigation failure remains part of the record, not a diagnosed
+bug. The final package independently served the eight real HTML destinations,
+161actual stories in its later receipt and JSON `not-configured` with no
+narrative. An initial smoke probe used nonexistent `/story/`, `/sources/`
+and `/read/` paths; the actual detail destination is `/stories/` and returned
+200. Only the bounded5103qualification helper was stopped. Issue17 and all17
+Project memberships/statuses were verified; the writer workstream stays blocked.
+
+The requested review URL remains3101with its separate5100API; when the tool
+host no longer retained the earlier processes/listeners, verified absence
+before restoring those owned services and their original archive. No Pages
+deployment or main promotion occurred. Verona's last speech failed at the
+audio-device/Spotify-ducking boundary; it was not replayed or repaired.
+The canonical chaptered book and this diary source are current for this
+milestone, but reviewed PDF/offline editions remain outstanding. MT-17 stays
+blocked on actual inference and its qualification, not marked complete because
+the surrounding software compiles.
+
 ## 2026-12-08 - Editorial engine and the three-depth correction
 
 The revised editorial specification exposed a real model/presentation mismatch:

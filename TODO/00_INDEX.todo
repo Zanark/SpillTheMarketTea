@@ -20,6 +20,7 @@ MT-13 13_SWIPE_READER_AND_EDITORIAL_DESIGN.todo IN_PROGRESS M01 Feature-preservi
 MT-14 14_MARKET_SELECTION.todo           DONE         M01  Default Indian market and site-wide US coming soon
 MT-15 15_REVIEWED_RSS_SELECTION.todo      DONE         M01  Six reviewed RSS channels and persistent selection
 MT-16 16_EDITORIAL_READING_MODES.todo      DONE         M01  Source-grounded Tea, playful ELI5 and detailed Investor Mode
+MT-17 17_AI_STORYTELLING_AND_IMPACTS.todo  BLOCKED      M01  Writer boundary implemented; actual native inference/resource qualification outstanding
 
 Current product correction: no fictional market/news data in the application.
 Source observations are not automatically real-time. No feed means unavailable.

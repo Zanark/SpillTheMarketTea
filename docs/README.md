@@ -10,8 +10,14 @@ qualification. It does not imply the complete handbook is implemented.
 5. [Swipe reader, editorial design and feature preservation](chapters/05-swipe-reader-and-editorial-design.md)
 6. [RSS source research and selectable coverage](chapters/06-rss-sources.md)
 7. [Deterministic editorial engine and evidence gates](chapters/07-editorial-engine.md)
-8. [Development journal](development-journal.md)
-9. [Architecture reviews](architecture-reviews.md)
+8. [Grounded AI boundary and standalone local host](chapters/08-grounded-ai-and-native-host.md)
+9. [Development journal](development-journal.md)
+10. [Architecture reviews](architecture-reviews.md)
 
 The supplied *The Market Tea Product, Design and Architecture Handbook*, v1.0,
 is the working specification. It is not redistributed in this repository.
+
+The canonical book remains these Markdown chapters; the separate canonical
+diary is `development-journal.md`. No reviewed PDF/offline book or diary edition
+has been produced for this update. Rendering, native-page review and human
+editorial acceptance remain outstanding, not implied by source maintenance.

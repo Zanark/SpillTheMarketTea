@@ -1,5 +1,31 @@
 # Architecture review record
 
+## 2026-12-08 - Grounded writer and standalone host boundary
+
+The owner's rejection of hook-plus-excerpt Tea supersedes the earlier
+deterministic-only direction below. Keep original RSS evidence, illustrative
+ELI5, generated interpretation and actual model readiness separate.
+The application orchestration owns archive lookup, input/model/version identity,
+one inference slot, deadlines and validation. The replaceable infrastructure
+adapter owns compatible HTTP; the browser never receives provider credentials.
+Opening a card reads status/cache; explicit generation avoids reader-driven
+model fan-out. Bounded JSON storage is still single-process prototype persistence.
+
+Quote occurrence and schema validation cannot establish semantic entailment.
+No live model or human tone acceptance exists. The reviewed NSE subset detects
+mentions, not all exposures; green/red remain conditional, grey uncertain and
+empty coverage absent. Preserve the exact source independently in Investor.
+The static frontend can share a .NET process with the API, but the model/runtime,
+.NET installation, source rights and public-host hardening are separate concerns.
+
+Reviewed affected contracts, adapter/cache, API, reader lifecycle/receipts,
+stock matching, packaging and their tests.59backend tests/format and46frontend
+unit cases/lint/types pass; final integrated browser run20pass/1production-only
+skip. Final package serves actual routes/news and explicit writer-not-configured.
+Prior private native captures cover desktop/dark, mobile/light and320px.
+Shared-machine resources did not qualify the4B experiment. This bounded review
+does not claim a whole-repository security audit, model benchmark or public host.
+
 ## 2026-12-08 - Evidence gates and distinct reading depths
 
 Reviewed the affected news model/classifier, source/archive contract, both
