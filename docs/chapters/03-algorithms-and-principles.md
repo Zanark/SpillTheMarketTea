@@ -24,15 +24,41 @@ times more than one minute ahead. A public-looking URL is not DNS qualification
 or a promise its destination is safe/available. The app does not fetch arbitrary
 publisher URLs or render upstream HTML; React escapes headline text.
 
-## Hash-set deduplication
+## URL deduplication and channel-membership union
 
 Remove the fragment, use the URL as the stable identifier, and retain the first
-exact match. Hash-set membership is average O(1); scanning n records is O(n)
+exact match for the legacy index. Hash-set membership is average O(1); scanning n records is O(n)
 average time and O(n) retained URLs. Sorting is O(n log n). The source boundary
 caps the input, so memory and CPU remain small. This intentionally does not
 deduplicate by title or merge articles that might be different reports.
 
+The current RSS adapter instead groups fully validated records by that URL and
+unions their originating `FeedUrls`, retaining the first representative title,
+excerpt and publisher record. Otherwise a Companies story first observed in
+Markets would disappear when Companies is selected. With six bounded channels,
+membership union has bounded work per record; the grouped response is sorted and
+capped at200. Selection is a projection over the retained snapshot, not another
+network call or permission to mix publisher evidence. Chapter6 records actual
+overlapping membership counts and tests.
+
 ## Stable, explainable concept association
+
+### Indian-market scope before concept association
+
+The current RSS adapter first validates the publisher record, then matches its
+headline and bounded excerpt against an explicit Indian-market dictionary.
+India, NSE/BSE, RBI/SEBI, rupee/INR, local financial infrastructure and selected
+Indian issuers are indicators. Generic US technology news without an Indian
+reference is excluded. This is a conservative relevance rule, not entity
+resolution, exhaustive issuer coverage or a claim that foreign events cannot
+affect India. Excluded-scope counts remain separate from malformed/old records.
+Regex input and execution are bounded; partial feed failures remain visible.
+
+Deduplication happens only after full record validation, so an invalid earlier
+duplicate cannot mask a later valid observation. Sorting uses publisher time for
+RSS and first-indexed time for the legacy index. Neither becomes real-time proof.
+
+### Related concepts
 
 Each of five concept entries has an explicit bounded word pattern, three
 editorial variants, a research question and primary-reference link. For each
@@ -68,7 +94,9 @@ and distinguish upstream deadline from caller cancellation.
 ## Architectural principles actually applied
 
 - **Dependency inversion:** Application defines INewsSource; the GDELT adapter
-  implements it. Provider replacement need not rewrite the reader use case.
+  and current RSS adapter implement it. IStoryArchive separates local file
+  persistence from the use case. Provider/storage replacement need not rewrite
+  the reader use case.
 - **Fail explicitly:** failed source, invalid schema, storage failure and market
   entitlement gaps have visible states. Empty is not a universal catch-all.
 - **Least authority:** fixed source URL, no browser secrets/accounts, local API

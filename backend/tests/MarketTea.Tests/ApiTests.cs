@@ -79,7 +79,38 @@ public sealed class ApiTests
         {
             services.RemoveAll<INewsSource>();
             services.AddSingleton<INewsSource>(new StubSource(fail));
+            services.RemoveAll<IStoryArchive>();
+            services.AddSingleton<IStoryArchive, MemoryArchive>();
         }));
+
+    [Fact]
+    public async Task Archived_lookup_preserves_receipt_and_does_not_fetch_unknown_links()
+    {
+        await using var app = CreateApp(false);
+        using var client = app.CreateClient();
+        using var current = await client.GetAsync("/api/v1/stories");
+        current.EnsureSuccessStatusCode();
+        using var response = await client.GetAsync("/api/v1/stories/lookup?url=https%3A%2F%2Fexample.com%2Fa");
+        response.EnsureSuccessStatusCode();
+        var payload = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        Assert.True(payload.GetProperty("archived").GetBoolean());
+        Assert.Equal("2026-12-08T08:00:00+00:00", payload.GetProperty("receivedAt").GetString());
+        using var missing = await client.GetAsync("/api/v1/stories/lookup?url=https%3A%2F%2Fexample.com%2Fmissing");
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+    }
+
+    private sealed class MemoryArchive : IStoryArchive
+    {
+        private readonly Dictionary<string, ArchivedStory> entries = [];
+        public Task SaveAsync(NewsSnapshot snapshot, CancellationToken cancellationToken)
+        {
+            foreach (var article in snapshot.Articles)
+                entries[article.Url.AbsoluteUri] = new(article, snapshot.ReceivedAt, snapshot.Source, snapshot.SourceUrl, snapshot.DataStatus);
+            return Task.CompletedTask;
+        }
+        public Task<ArchivedStory?> FindAsync(string url, CancellationToken cancellationToken) =>
+            Task.FromResult(entries.GetValueOrDefault(url));
+    }
 
     private sealed class StubSource(bool fail) : INewsSource
     {

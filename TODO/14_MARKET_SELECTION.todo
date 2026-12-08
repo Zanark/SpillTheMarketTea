@@ -1,0 +1,22 @@
+ID: MT-14
+Issue: https://github.com/Zanark/SpillTheMarketTea/issues/14
+Title: Default Indian market and site-wide US coming soon
+Status: DONE
+Milestone: M01
+Dependencies: MT-03
+Purpose: Apply the owner's explicit Indian-default and future-US target consistently across the website without pretending US coverage exists.
+Tasks:
+- Add a visible accessible site-wide India/US selector; default to India.
+- Persist target alongside existing theme/bookmarks without breaking older preferences.
+- Show Coming soon throughout every US destination and suppress/abort news requests there.
+- Scope current publisher news to Indian financial references; exclude ambiguous/unrelated global records explicitly.
+- Preserve Indian routes, features and original saved links when switching back.
+Acceptance criteria:
+- India is the fresh-profile default; reload/navigation retain the chosen target.
+- US mode has no Indian news/learning cards relabelled as US and makes no source requests.
+- Actual Indian-scoped source observations populate the local reader.
+- Narrow layouts remain contained; unavailable US coverage is explicit.
+Completion evidence: Fourteen browser cases include13 passing local behaviors and one explicitly skipped static-export case. The new selector case checks every destination, persistence, no US source requests and320px containment. Thirty-nine backend cases cover Indian indicators and valid-but-out-of-scope empty responses. Actual unintercepted Edge/API pass returned47 Indian-scoped records and verified default India, persistent US Coming soon and return to India with no page errors/overflow. Keyword relevance is conservative, not complete geographic coverage.
+Completion log:
+- 2026-12-08: Owner explicitly requested default Indian market, a whole-site India/US option and only Coming soon for US.
+- 2026-12-08: Implemented global scope, backward-compatible storage and conservative RSS relevance; replaced general News channel with Economy. No US feed or new static deployment enabled.

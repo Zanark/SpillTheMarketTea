@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { RSS_CATALOG_URL, RSS_SOURCES } from "../../lib/rss-sources";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const current = new Date();
@@ -10,16 +11,29 @@ const payload = { articles: [
   { title: "Isolated test RBI policy rates report", url: "https://example.com/test-rates", seendate, language: "English" },
   { title: "Isolated test NSE stocks report", url: "https://example.com/test-markets", seendate, language: "English" },
 ] };
+const sourceRoute = process.env.MARKET_TEA_TEST_ORIGIN ? "http://127.0.0.1:5100/api/v1/stories" : "https://api.gdeltproject.org/**";
+const responsePayload = { ...payload, receivedAt: new Date().toISOString(), skipped: 0,
+  source: "GDELT DOC 2.0", dataStatus: "indexed-news-not-guaranteed-realtime" };
+
+async function openMenu(page: Page) {
+  const menu = page.locator(".section-menu");
+  if (!await menu.evaluate(element => element.hasAttribute("open"))) await menu.locator("summary").click();
+}
+
+async function navigate(page: Page, name: string | RegExp) {
+  await openMenu(page);
+  await page.getByRole("navigation", { name: "All sections" }).getByRole("link", { name, exact: true }).click();
+}
 
 test.beforeEach(async ({ page }) => {
-  await page.route("https://api.gdeltproject.org/**", route => route.fulfill({ json: payload }));
+  await page.route(sourceRoute, route => route.fulfill({ json: responsePayload }));
 });
 
 test("reads headline-only context, keyboard-switches modes and persists saved links and theme", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("./");
-  await expect(page.getByRole("heading", { name: "One story. A little perspective." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
   await page.getByRole("heading", { name: payload.articles[0].title }).click();
   await expect(page).toHaveURL(/stories\/\?id=/);
   await expect(page.getByText("A headline is our starting point, not the full story.")).toBeVisible();
@@ -32,9 +46,10 @@ test("reads headline-only context, keyboard-switches modes and persists saved li
   await expect(page.getByRole("tab", { name: "Investor Mode" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("tabpanel")).toContainText("not a signal to buy or sell");
   await page.getByRole("button", { name: `Save ${payload.articles[0].title}`, exact: true }).click();
-  await page.getByRole("link", { name: /^Saved/ }).click();
+  await navigate(page, /^Saved/);
   await expect(page).toHaveURL(new RegExp(`${base}/saved/$`));
   await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
+  await openMenu(page);
   await page.getByRole("button", { name: "Switch to light theme" }).click();
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
@@ -44,8 +59,68 @@ test("reads headline-only context, keyboard-switches modes and persists saved li
   expect(errors).toEqual([]);
 });
 
+test("navbar sunrise and sunset animate continuously, survive rapid changes and persist without replay", async ({ page }) => {
+  await page.goto("./");
+  const toggle = page.locator(".masthead .day-cycle-toggle");
+  const orbit = toggle.locator(".theme-orbit");
+  await expect(toggle).toHaveAccessibleName("Switch to light theme");
+  await expect(page.getByRole("navigation", { name: "All sections" })).toBeHidden();
+  const dark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  const midpoint = await page.evaluate(async () => {
+    const start = performance.now();
+    while (performance.now() - start < 120) await new Promise(requestAnimationFrame);
+    return { color: getComputedStyle(document.body).backgroundColor,
+      running: document.querySelector(".theme-orbit")!.getAnimations().some(animation => animation.playState === "running") };
+  });
+  expect(midpoint.running).toBe(true);
+  expect(midpoint.color).not.toBe(dark);
+  await expect(toggle).not.toHaveAttribute("data-motion", "sunrise");
+  const light = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(midpoint.color).not.toBe(light);
+  expect(light).not.toBe(dark);
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(toggle).toHaveAttribute("data-motion", "sunset");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await toggle.click();
+  await toggle.click();
+  await expect(toggle).not.toHaveAttribute("data-motion", "sunset");
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme-motion");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(await orbit.evaluate(element => getComputedStyle(element).transform)).toBe("matrix(-1, 0, 0, -1, 0, 0)");
+  await toggle.click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("market-tea.reader.v1")!).theme)).toBe("light");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(toggle).not.toHaveAttribute("data-motion");
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme-motion");
+  await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
+});
+
+test("navbar theme remains accessible at 320px with reduced motion and forced colors", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+  const toggle = page.getByRole("button", { name: "Switch to light theme" });
+  await expect(toggle).toBeVisible();
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme-motion");
+  expect(await page.locator(".theme-orbit").evaluate(element => element.getAnimations().length)).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "active" });
+  await expect(page.locator(".theme-toggle-label")).toBeVisible();
+  await page.getByRole("button", { name: "Switch to dark theme" }).focus();
+  await page.keyboard.press("Space");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeFocused();
+});
+
 test("searches and filters current results and never invents market quotes", async ({ page }) => {
   await page.goto("./");
+  await page.getByLabel("Search and filter news", { exact: true }).click();
   await page.getByRole("searchbox", { name: "Search current headlines" }).fill("RBI");
   await expect(page.getByRole("heading", { name: payload.articles[1].title })).toBeVisible();
   await expect(page.getByRole("heading", { name: payload.articles[0].title })).toHaveCount(0);
@@ -53,14 +128,14 @@ test("searches and filters current results and never invents market quotes", asy
   await page.getByRole("button", { name: "Companies", exact: true }).click();
   await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
   await expect(page.getByRole("heading", { name: payload.articles[1].title })).toHaveCount(0);
-  await page.getByRole("link", { name: "Markets", exact: true }).click();
+  await navigate(page, "Markets");
   await expect(page.getByText("No authorized real-time price feed is connected.", { exact: false })).toBeVisible();
   await expect(page.getByText("Unavailable", { exact: true })).toHaveCount(3);
 });
 
 test("provider rate-limit shows an honest empty state", async ({ page }) => {
-  await page.unroute("https://api.gdeltproject.org/**");
-  await page.route("https://api.gdeltproject.org/**", route => route.fulfill({ status: 429, body: "rate limited" }));
+  await page.unroute(sourceRoute);
+  await page.route(sourceRoute, route => route.fulfill({ status: 429, body: "rate limited" }));
   await page.goto("./");
   await expect(page.getByRole("alert").filter({ hasText: "rate-limiting" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "No news available right now." })).toBeVisible();
@@ -72,12 +147,12 @@ test("provider rate-limit shows an honest empty state", async ({ page }) => {
 
 test("refreshes successful visible sessions but stops automatic requests after backpressure", async ({ page }) => {
   await page.clock.install();
-  await page.unroute("https://api.gdeltproject.org/**");
+  await page.unroute(sourceRoute);
   let requests = 0;
   let backpressure = false;
-  await page.route("https://api.gdeltproject.org/**", route => {
+  await page.route(sourceRoute, route => {
     requests++;
-    return route.fulfill(backpressure ? { status: 429, body: "rate limited" } : { json: payload });
+    return route.fulfill(backpressure ? { status: 429, body: "rate limited" } : { json: responsePayload });
   });
   await page.goto("./");
   await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
@@ -98,9 +173,9 @@ test("a full saved-link library does not disable later persistence", async ({ pa
   await page.getByRole("button", { name: `Save ${payload.articles[0].title}`, exact: true }).click();
   await expect(page.getByRole("alert").filter({ hasText: "library is full" })).toBeVisible();
   await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
-  await page.getByRole("link", { name: /^Saved/ }).click();
+  await navigate(page, /^Saved/);
   await page.getByRole("button", { name: "Remove saved link", exact: true }).first().click();
-  await page.getByRole("link", { name: "The Brief", exact: true }).click();
+  await navigate(page, "The Brief");
   await page.getByRole("button", { name: `Save ${payload.articles[0].title}`, exact: true }).click();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("market-tea.reader.v1")!).saved)).toContain(payload.articles[0].url);
 });
@@ -188,7 +263,7 @@ test("a failed storage write does not advance or claim a saved story", async ({ 
   await page.getByRole("button", { name: `Save ${payload.articles[0].title}`, exact: true }).click();
   await expect(page.getByRole("alert").filter({ hasText: "could not save this story" })).toBeVisible();
   await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
-  await expect(page.getByRole("status").filter({ hasText: "Could not save" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Could not save" })).toHaveText("Could not save. Your reading position has not changed.");
 });
 
 test("keyboard navigation cancels a held drag instead of applying it to the next story", async ({ page }) => {
@@ -217,4 +292,134 @@ test("keyboard navigation cancels a held drag instead of applying it to the next
   await page.mouse.up();
   await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("market-tea.reader.v1")!).saved)).toEqual([]);
+});
+
+test("the icon menu remains usable in short viewports with and without a reading dock", async ({ page }) => {
+  for (const width of [390, 568]) {
+    await page.setViewportSize({ width, height: 320 });
+    await page.goto("./");
+    await page.locator(".section-menu summary").click();
+    const menu = page.getByRole("navigation", { name: "All sections" });
+    const bounds = (await menu.boundingBox())!;
+    await expect(page.getByRole("navigation", { name: "Reading shortcuts" })).toHaveCount(0);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(320 - 8);
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await page.mouse.wheel(0, 1000);
+    await expect.poll(() => menu.evaluate(element =>
+      element.scrollTop > 0 && element.scrollTop + element.clientHeight >= element.scrollHeight - 1)).toBe(true);
+    const sourceLink = menu.getByRole("link", { name: "Sources & how it works", exact: true });
+    await expect(sourceLink).toBeInViewport();
+    await sourceLink.click();
+    await expect(page).toHaveURL(new RegExp(`${base}/about/$`));
+    await expect(menu).toBeHidden();
+    await openMenu(page);
+    const secondaryBounds = (await menu.boundingBox())!;
+    const dock = (await page.getByRole("navigation", { name: "Reading shortcuts" }).boundingBox())!;
+    expect(secondaryBounds.y + secondaryBounds.height).toBeLessThanOrEqual(dock.y - 8);
+  }
+});
+
+test("publisher excerpts and saved archived details preserve their original evidence", async ({ page }) => {
+  test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "The local archive requires the development API.");
+  const article = { ...payload.articles[0], url: "https://www.livemint.com/test-archive",
+    publishedAt: current.toISOString(), publisher: "Mint", excerpt: "Isolated publisher excerpt for archive regression.",
+    feedUrl: "https://www.livemint.com/rss/companies" };
+  const rss = { articles: [article], receivedAt: current.toISOString(), skipped: 0,
+    source: "Mint RSS", sourceUrl: "https://www.livemint.com/rss", dataStatus: "publisher-rss-personal-use-not-realtime", market: "IN", marketExcluded: 0, feeds: [] };
+  let includeCurrent = true;
+  await page.unroute(sourceRoute);
+  await page.route(sourceRoute, route => route.fulfill({ json: { ...rss, articles: includeCurrent ? [article] : [] } }));
+  await page.route("http://127.0.0.1:5100/api/v1/stories/lookup?**", route => route.fulfill({ json: { ...rss, archived: true } }));
+  await page.goto("./");
+  await expect(page.getByText(article.excerpt, { exact: true })).toBeVisible();
+  await expect(page.locator(".reading-byline")).toContainText("Published");
+  await page.getByRole("button", { name: `Save ${article.title}`, exact: true }).click();
+  includeCurrent = false;
+  await navigate(page, /^Saved/);
+  await expect(page).toHaveURL(new RegExp(`${base}/saved/$`));
+  await page.reload();
+  await page.getByRole("link", { name: /Reopen saved story/ }).click();
+  await expect(page.getByRole("heading", { name: article.title, exact: true })).toBeVisible();
+  await expect(page.getByText("Local archive copy, not current news.", { exact: false })).toBeVisible();
+  await expect(page.getByRole("tabpanel")).toContainText(article.excerpt);
+  await expect(page.getByRole("link", { name: "Read the original report", exact: false })).toHaveAttribute("href", article.url);
+});
+
+test("India is default and US coming-soon scope persists across every destination without source requests", async ({ page }) => {
+  let requests = 0;
+  await page.unroute(sourceRoute);
+  await page.route(sourceRoute, route => { requests++; return route.fulfill({ json: responsePayload }); });
+  await page.goto("./");
+  await expect(page.locator(".market-picker select")).toHaveValue("IN");
+  await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
+  await openMenu(page);
+  await page.getByRole("combobox", { name: "Target market" }).selectOption("US");
+  await expect(page.getByRole("heading", { name: "Coming soon.", exact: true })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("market-tea.reader.v1")!).market)).toBe("US");
+  const before = requests;
+  for (const route of ["markets", "companies", "economy", "learn", "saved", "about"]) {
+    await page.goto(`${base}/${route}/`);
+    await expect(page.getByRole("heading", { name: "Coming soon.", exact: true })).toBeVisible();
+    await expect(page.locator(".market-picker select")).toHaveValue("US");
+    await expect(page.locator(".swipe-story,.story-card,.concept-card")).toHaveCount(0);
+  }
+  expect(requests).toBe(before);
+  await page.setViewportSize({ width: 320, height: 640 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "Back to Indian market", exact: true }).click();
+  await expect(page.locator(".market-picker select")).toHaveValue("IN");
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
+});
+
+test("the default Brief is quiet while every relocated control stays reachable", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Refresh", exact: true })).toBeVisible();
+  await expect(page.locator(".page-intro,.brief-intro,.source-status,.source-footnote,.reading-footnote,.footer,.mobile-dock")).toHaveCount(0);
+  await expect(page.getByText("Swipe or use the buttons. Scroll down for every explanation.", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "All sections" })).toBeHidden();
+  await expect(page.getByRole("searchbox")).toBeHidden();
+  await openMenu(page);
+  for (const name of ["The Brief", "Markets", "Companies", "Economy", "Learn", "Saved", "Sources & how it works"]) {
+    await expect(page.getByRole("navigation", { name: "All sections" }).getByRole("link", { name: new RegExp(`^${name}`) })).toBeVisible();
+  }
+  await expect(page.getByRole("combobox", { name: "Target market" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();
+});
+
+test("all RSS feeds are default; channel selection survives save/reload and never loses cross-listed stories", async ({ page }) => {
+  test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "Reviewed RSS provenance requires the local API.");
+  const mint = { ...payload.articles[0], url: "https://www.livemint.com/test-cross-list",
+    publishedAt: current.toISOString(), publisher: "Mint", excerpt: "Isolated RSS channel-selection regression.",
+    feedUrl: RSS_SOURCES[0].url, feedUrls: [RSS_SOURCES[0].url, RSS_SOURCES[1].url] };
+  const businessLine = { ...payload.articles[1], url: "https://www.thehindubusinessline.com/test-policy",
+    publishedAt: current.toISOString(), publisher: "BusinessLine", excerpt: "Isolated second-publisher regression.",
+    feedUrl: RSS_SOURCES[5].url, feedUrls: [RSS_SOURCES[5].url] };
+  await page.unroute(sourceRoute);
+  await page.route(sourceRoute, route => route.fulfill({ json: { articles: [mint, businessLine], receivedAt: new Date().toISOString(),
+    skipped: 0, market: "IN", marketExcluded: 0, source: "Mint + BusinessLine RSS", sourceUrl: RSS_CATALOG_URL,
+    dataStatus: "publisher-rss-personal-use-not-realtime", feeds: RSS_SOURCES.map(source => ({ ...source, status: "ok", error: null })) } }));
+  await page.goto("./");
+  await page.getByLabel("Search and filter news", { exact: true }).click();
+  const picker = page.getByRole("combobox", { name: "RSS feed" });
+  await expect(picker).toHaveValue("all");
+  await expect(picker.locator("option")).toHaveCount(7);
+  await page.getByRole("button", { name: "Next story", exact: true }).click();
+  await expect(page.getByRole("heading", { name: businessLine.title })).toBeVisible();
+  await picker.selectOption(RSS_SOURCES[1].url);
+  await expect(page.getByRole("heading", { name: mint.title })).toBeVisible();
+  await page.getByRole("button", { name: `Save ${mint.title}`, exact: true }).click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("market-tea.reader.v1")!).selectedFeed)).toBe(RSS_SOURCES[1].url);
+  await page.reload();
+  await page.getByLabel("Search and filter news", { exact: true }).click();
+  await expect(picker).toHaveValue(RSS_SOURCES[1].url);
+  await expect(page.getByRole("heading", { name: mint.title })).toBeVisible();
+  await picker.selectOption(RSS_SOURCES[5].url);
+  await expect(page.getByRole("heading", { name: businessLine.title })).toBeVisible();
+  await expect(page.getByRole("heading", { name: mint.title })).toHaveCount(0);
+  await picker.selectOption(RSS_SOURCES[2].url);
+  await expect(page.getByRole("heading", { name: "No matching current headlines." })).toBeVisible();
+  await picker.selectOption("all");
+  await expect(page.getByRole("heading", { name: mint.title })).toBeVisible();
 });

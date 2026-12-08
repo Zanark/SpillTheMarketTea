@@ -1,14 +1,17 @@
 "use client";
 /* eslint-disable react-hooks/set-state-in-effect -- Browser-only preference hydration and explicit persistence failures synchronize external storage after SSR. */
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { fetchFeed, isStale, NewsFeed, safeSourceUrl } from "../lib/news";
+import { RSS_SOURCES } from "../lib/rss-sources";
 
 type TeaState = {
   feed: NewsFeed | null; loading: boolean; error: string | null; refresh: () => void;
   saved: string[]; toggleSave: (id: string) => void; saveForLater: (id: string) => boolean; storageError: string | null;
   theme: "dark" | "light"; toggleTheme: () => void; now: number; ready: boolean;
   saveWarning: string | null; canRefresh: boolean;
+  market: "IN" | "US"; setMarket: (market: "IN" | "US") => void;
+  selectedFeed: string; setSelectedFeed: (url: string) => void;
 };
 const TeaContext = createContext<TeaState | null>(null);
 const STORAGE_KEY = "market-tea.reader.v1";
@@ -19,6 +22,9 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string[]>([]);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [market, setMarketState] = useState<"IN" | "US">("IN");
+  const [selectedFeed, setSelectedFeed] = useState("all");
+  const marketRef = useRef<"IN" | "US">("IN");
   const [storageError, setStorageError] = useState<string | null>(null);
   const [saveWarning, setSaveWarning] = useState<string | null>(null);
   const [nextRefreshAt, setNextRefreshAt] = useState(0);
@@ -29,7 +35,7 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
   const mounted = useRef(false);
 
   const refresh = useCallback(() => {
-    if (controller.current || Date.now() - lastAttempt.current < 60_000) return;
+    if (marketRef.current !== "IN" || controller.current || Date.now() - lastAttempt.current < 60_000) return;
     lastAttempt.current = Date.now();
     setNow(lastAttempt.current);
     setNextRefreshAt(lastAttempt.current + 60_000);
@@ -65,15 +71,24 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
         if (typeof value !== "object" || value === null || !("saved" in value) || !("theme" in value)
           || !Array.isArray(value.saved) || value.saved.length > 200
           || !value.saved.every(id => typeof id === "string" && safeSourceUrl(id) === id)
-          || (value.theme !== "dark" && value.theme !== "light")) throw new Error("Invalid saved preferences");
+          || (value.theme !== "dark" && value.theme !== "light")
+          || ("market" in value && value.market !== "IN" && value.market !== "US")
+          || ("selectedFeed" in value && value.selectedFeed !== "all"
+            && !RSS_SOURCES.some(source => source.url === value.selectedFeed))) throw new Error("Invalid saved preferences");
         setSaved([...new Set<string>(value.saved)]);
         setTheme(value.theme);
+        if ("selectedFeed" in value && typeof value.selectedFeed === "string") setSelectedFeed(value.selectedFeed);
+        if ("market" in value && (value.market === "IN" || value.market === "US")) {
+          marketRef.current = value.market;
+          setMarketState(value.market);
+        }
       }
     } catch {
       setStorageError("Browser storage is unavailable or invalid. Choices work for this visit but may not survive reload.");
     }
     setReady(true);
     refresh();
+    if (marketRef.current === "US") setLoading(false);
     const clock = setInterval(() => setNow(Date.now()), 15_000);
     const resumeClock = () => setNow(Date.now());
     document.addEventListener("visibilitychange", resumeClock);
@@ -88,15 +103,29 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
   }, [refresh]);
 
   useEffect(() => {
-    if (feed && now && isStale(feed.receivedAt, now) && document.visibilityState === "visible") refresh();
-  }, [feed, now, refresh]);
+    if (market === "IN" && feed && now && isStale(feed.receivedAt, now) && document.visibilityState === "visible") refresh();
+  }, [feed, now, refresh, market]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     if (!ready || storageError) return;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved, theme })); }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved, theme, market, selectedFeed })); }
     catch { setStorageError("Browser storage could not save your choices. This visit still works; reload may lose them."); }
-  }, [saved, theme, ready, storageError]);
+  }, [saved, theme, market, selectedFeed, ready, storageError]);
+
+  const setMarket = (next: "IN" | "US") => {
+    marketRef.current = next;
+    setMarketState(next);
+    if (next === "US") {
+      if (controller.current) {
+        lastAttempt.current = 0;
+        setNextRefreshAt(0);
+      }
+      controller.current?.abort();
+      controller.current = null;
+      setLoading(false);
+    } else refresh();
+  };
 
   const toggleSave = (id: string) => {
     setSaveWarning(null);
@@ -116,7 +145,7 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
       return false;
     }
     const next = [...saved, id];
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved: next, theme })); }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved: next, theme, market, selectedFeed })); }
     catch {
       setStorageError("Browser storage could not save this story. Your reading position has not changed.");
       return false;
@@ -124,8 +153,12 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
     setSaved(next);
     return true;
   };
-  return <TeaContext value={{ feed, loading, error, refresh, saved, toggleSave, saveForLater, storageError, saveWarning,
-    canRefresh: !loading && now >= nextRefreshAt, theme,
+  const visibleFeed = useMemo(() => feed && selectedFeed !== "all"
+    ? { ...feed, stories: feed.stories.filter(story => (story.feedUrls ?? [story.feedUrl]).includes(selectedFeed)) }
+    : feed, [feed, selectedFeed]);
+  return <TeaContext value={{ feed: visibleFeed, loading, error, refresh, saved, toggleSave, saveForLater, storageError, saveWarning,
+    selectedFeed, setSelectedFeed,
+    canRefresh: market === "IN" && !loading && now >= nextRefreshAt, theme, market, setMarket,
     toggleTheme: () => setTheme(previous => previous === "dark" ? "light" : "dark"), now, ready }}>{children}</TeaContext>;
 }
 

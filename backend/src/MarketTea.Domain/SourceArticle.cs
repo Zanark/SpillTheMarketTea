@@ -5,6 +5,12 @@ namespace MarketTea.Domain;
 
 public sealed record SourceArticle(string Title, Uri Url, DateTimeOffset FirstSeenAt)
 {
+    public DateTimeOffset? PublishedAt { get; init; }
+    public string? Publisher { get; init; }
+    public string? Excerpt { get; init; }
+    public Uri? FeedUrl { get; init; }
+    public IReadOnlyList<Uri> FeedUrls { get; init; } = [];
+
     public static bool TryCreate(string? title, string? url, string? seenDate, string? language,
         DateTimeOffset now, out SourceArticle? article)
     {

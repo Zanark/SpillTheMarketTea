@@ -7,6 +7,43 @@
 
 ## Candidate implementation receipt
 
+**Current local correction:** the default Brief is now story-first, with one
+simple Refresh button, an icon-only menu and collapsed filter controls. Removed
+the requested slogans, diagnostic/source banners, swipe instructions and bottom
+footnote from the normal home view; moved receipts/rights to the story disclosure
+and Sources page. All destinations plus India/US are inside the menu. Following
+the owner's next correction, the sun/moon theme control is directly on the
+navbar, not hidden in that menu. Brief has no duplicate footer/navigation dock.
+
+All six reviewed Mint/BusinessLine Markets/Companies/Economy feeds are included
+by default. The filter panel offers one-channel selection, search and topics;
+selection persists and preserves cross-listed membership after deduplication.
+An actual unintercepted check exercised all six choices, actual saving/detail/
+reload and320px containment. Private captures were inspected; this is not
+human visual acceptance or permission to publish publisher content.
+
+Current gates:39 backend cases/format,24 frontend unit cases/lint/types and17
+local-browser cases passed, with production-only export skipped. The short-height
+menu is checked both with and without a reading dock. The review also retained
+safe-area spacing for Brief actions and viewport-bounded filter scrolling.
+
+**Previous local milestone, December8 14:36 IST:** actual Mint publisher RSS now
+populates the reader, with brief attributed excerpts and publication times
+separate from concept notes/observation receipts. Save/detail/reload and archive
+readback were exercised against actual data without intercepted transport.
+India is the default site-wide target; US selection persists and shows Coming
+soon across every route without requesting news. All existing Indian features
+remain reachable after switching back. A conservative Indian-reference rule,
+not the publisher's nationality alone, scopes Markets/Companies/Economy records.
+The actual response contained47 records; complete coverage is not claimed.
+
+Current gates:39 backend cases/format,23 frontend unit cases/lint/types and13
+local-browser cases passed. The latter includes short-height Sections scrolling,
+publisher excerpts/archived detail and site-wide market persistence. Static export
+explicitly skipped. This supersedes the older unavailable-source and API-detail
+status below, which remain historical receipts. MT-04/05 are complete for the
+bounded local slice; MT-13's device/human/publication gates remain open.
+
 The `design/swipe-reader` worktree now implements a single active story,
 vertically stacked Tea/ELI5/Investor context, visible Save & next/Next/Undo,
 idempotent save-before-advance and explicit response exhaustion. Undo returns
@@ -21,8 +58,8 @@ and window blur. The initial thresholds are candidate values, not qualified
 touch ergonomics. Mouse interaction and simulated cancellation are not physical
 touch, Safari, browser-edge navigation or assistive-technology acceptance.
 
-All six existing destinations remain in desktop navigation and the mobile
-Sections menu; Brief/Saved also have bottom shortcuts. Source information,
+All six existing destinations remain in the icon menu at every size; other
+routes also retain Brief/Saved bottom shortcuts on mobile. Source information,
 repository access, search/topics, refresh/cooldown and sun/moon theme controls
 remain reachable. Solid reading surfaces are separated from translucent
 masthead/action chrome, with reduced-transparency/forced-color fallbacks.
@@ -70,9 +107,10 @@ direction; there is no claimed authorship detector or objective prettiness score
 
 ## 5.2 Information architecture without feature loss
 
-Navigation contract: a compact masthead, prominent Brief and Saved destinations,
-and a clearly named Sections menu containing every other section and source
-information. A desktop navigation row may expose all destinations when it fits.
+Navigation contract: a compact masthead and labelled icon-menu action containing
+every section, source information and market preferences, plus a direct navbar
+theme control. The owner
+explicitly rejected the permanent navigation row and market/status text on Brief.
 Mobile navigation must wrap or use the menu rather than a horizontally scrolling
 strip. The existing rail is not a permanent requirement.
 
@@ -82,13 +120,15 @@ strip. The existing rail is not a permanent requirement.
 | Markets | Named destination; retain quote slots and explicit entitlement status |
 | Companies and Economy | Named section destinations and existing direct URLs |
 | Learn | Named destination; preserve all concept entries and expandable context |
-| Saved | Prominent destination; counts, remove, persistence and unmatched source links |
+| Saved | Menu destination/count; remove, persistence and unmatched source links |
 | Search | Clearly labelled control, possibly expanded from the masthead |
 | Topic filters | Search/filter panel with visible selected state and reset |
+| RSS feeds | Collapsed filter panel; all reviewed channels by default or one channel; persistent selection and accurate cross-listed membership |
 | Spill the Tea, Explain Like I'm Five, Investor Mode | All three visible in order within the story; keep direct reader access |
 | Original source and evidence | Source link plus readable provenance/limitations; not hidden by glass |
-| Refresh and freshness | Discoverable status/refresh action with cooldown and explicit failures |
-| Dark/light theme | Reachable control with sun and moon icons and persistence |
+| Refresh and freshness | Simple Refresh with cooldown; explicit failures, original receipts in disclosure/Sources |
+| Dark/light theme | Direct navbar sun/moon sunrise/sunset control; smooth fade, persistence and instant reduced-motion alternative |
+| Target market | Menu India/US selector; India default, US Coming soon throughout; preserve Indian state |
 | Accessibility | Skip link, keyboard access, labels, focus, zoom and motion preferences |
 | Behind the brew / repository | Menu or footer link, never silently deleted |
 | Editions, newsletter consent, accounts, durable ingestion and future quotes | Retain roadmap and documented status; do not imply unimplemented features work |
@@ -103,8 +143,8 @@ details also live at `/about/`. Search/filter/status controls currently live in
 ## 5.3 The reading surface
 
 ```text
-Compact masthead       Sections / Search / Theme
-Source state and refresh
+Compact masthead       Sunrise/sunset theme | Icon menu: all routes / Market
+Refresh                Filter icon: RSS / Search / Topics
 ------------------------------------------------
 One story
   Topic, original headline, source and index time
@@ -114,8 +154,38 @@ One story
   Investor Mode
   Provenance and primary concept reference
 ------------------------------------------------
-Save / Next / Undo                  Brief / Saved
+Save / Next / Undo
 ```
+
+### Sunrise/sunset theme: reference and adaptation
+
+The owner explicitly requested the Career OS sunrise/sunset interaction and a
+direct navbar control. Read that project's actual scene, orbit mathematics and
+palette-transition implementation as a read-only reference, rather than
+guessing from its name. Adapted the small sea/sky/sun/moon scene to this reader's
+restrained palette. The sun rises from the right and sets on the left through
+a continuous counter-clockwise orbit. Stars/clouds crossfade over1200ms.
+
+`components/theme-toggle.tsx` owns only transient orbital travel and its cleanup
+timer. `TeaProvider` still owns the actual persisted theme, saves, market and RSS
+selection. CSS fades colors/backgrounds/borders for the same1200ms; this app does
+not import Career OS's full-page veil. It adds no overlay, animation package,
+view-transition requirement, layout tween or swipe-transform transition.
+
+CSS matrices discard complete revolutions. During a rapid click, recover the
+visible angle inside the previous travel interval before choosing the next
+counter-clockwise phase. This prevents a hard phase reset or direction reversal.
+Hydration has no motion flag; reduced-motion users get an immediate switch.
+High-contrast/forced-color mode replaces the decorative scene with a readable
+current-theme label. At320px the ordinary scene remains accessible by its
+dynamic button name without expanding the masthead.
+
+Browser evidence checks an actual intermediate palette color and running orbit,
+sunset keyboard activation, repeated retargeting, final phase, persisted reload
+without animation,320px containment, reduced motion and forced colors. A separate
+unintercepted actual-news Edge view and private light/mobile/navbar captures
+were inspected without page errors. This is not a measured frame-rate guarantee,
+physical-device qualification or human approval.
 
 The diagram is hierarchy, not a rigid pixel-height specification. Normal text
 zoom and short landscape screens must still allow all content to be reached.
@@ -126,8 +196,9 @@ Dynamic viewport units account for retracting browser toolbars, not automaticall
 the on-screen keyboard. Their updates are throttled and are not an animation
 clock. Avoid `100vw` for a full-width shell when scrollbar width can cause overflow.
 
-Source honesty is unchanged. Current content consists of original headlines and
-index metadata plus related, prewritten educational concepts. It is not three
+Source honesty is unchanged. Current local content consists of original headlines,
+bounded publisher RSS excerpts and publication/observation metadata plus related,
+prewritten educational concepts. It is not three
 verified article-specific rewrites. The new presentation must say so. No
 fictional headline, fake price, publisher image or fabricated summary may fill
 an unavailable feed.

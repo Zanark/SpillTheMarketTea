@@ -7,8 +7,8 @@ Dependencies are prerequisites, not list order. Index and perpetual ledger are e
 MT-01 01_PRODUCT_RESEARCH.todo           DONE         M00  Product, design and source research
 MT-02 02_TRACKING_AND_GOVERNANCE.todo    DONE         M00  GitHub tracking and contributor contract
 MT-03 03_WEB_READING_EXPERIENCE.todo     DONE         M01  Responsive live-source reading experience
-MT-04 04_LIVE_NEWS_AND_EXPLANATIONS.todo IN_PROGRESS  M01  Actual news metadata and safe explanation modes
-MT-05 05_LOCAL_API_FOUNDATION.todo       IN_PROGRESS  M01  .NET modular backend and live-source boundary
+MT-04 04_LIVE_NEWS_AND_EXPLANATIONS.todo DONE         M01  Actual news metadata and safe explanation modes
+MT-05 05_LOCAL_API_FOUNDATION.todo       DONE         M01  .NET modular backend and live-source boundary
 MT-06 06_MARKET_DATA_ENTITLEMENT.todo    BLOCKED      M03  Authorized real-time prices
 MT-07 07_POSTGRES_AND_INGESTION.todo     NOT_STARTED  M02  Durable ingestion, rights, policy and audit
 MT-08 08_READER_PERSISTENCE.todo         IN_PROGRESS  M04  Local saved items, preferences and future identity
@@ -17,9 +17,13 @@ MT-10 10_STATIC_DELIVERY.todo            DONE         M01  Educational GitHub Pa
 MT-11 11_EDITIONS_AND_NEWSLETTERS.todo   NOT_STARTED  M05  Reproducible editions and consent
 MT-12 12_ENGINEERING_DOCUMENTATION.todo DONE         M00  Source-backed baseline chapters, journal and review
 MT-13 13_SWIPE_READER_AND_EDITORIAL_DESIGN.todo IN_PROGRESS M01 Feature-preserving single-story reader and editorial design
+MT-14 14_MARKET_SELECTION.todo           DONE         M01  Default Indian market and site-wide US coming soon
+MT-15 15_REVIEWED_RSS_SELECTION.todo      DONE         M01  Six reviewed RSS channels and persistent selection
 
 Current product correction: no fictional market/news data in the application.
 Source observations are not automatically real-time. No feed means unavailable.
 An initial executable slice is not completion of the full multi-milestone roadmap.
 MT-03 records the verified original reading desk. MT-13 tracks the later owner-requested
 redesign; the old milestone does not claim the new swipe experience is implemented.
+MT-04/05 now include the verified personal-use local RSS/archive vertical slice,
+not commercial redistribution, full article authoring or exchange-grade prices.

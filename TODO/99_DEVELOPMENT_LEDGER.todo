@@ -1,5 +1,12 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-08 | Quiet six-feed reader and direct navbar theme
+Action: Added reviewed BusinessLine channels, complete deduplicated feed membership and persistent all/single-feed selection; relocated rejected Brief clutter without removing features. Adapted actual Career OS sunrise/sunset reference to a direct navbar sun/moon control and1200ms CSS palette fade.
+Effect: Actual combined receipt returned151 scoped stories with all six feeds available; unintercepted channel/save/reload/detail and320px light views work without page errors/overflow. Final frontend24 unit/lint/types and17 development-browser cases pass; backend39 cases/format pass. MT-15 records finite source-selection delivery.
+Reason: Owner requested less default information, selectable actual sources and then smooth navbar theme access. Exact URL identity must preserve channel membership; a minimal home cannot remove functions or hide failures.
+Limits: Production-only browser case skipped. No new static deployment, public redistribution permission, guaranteed realtime wire, licensed prices, physical-device/screen-reader/human acceptance or permanent archive inferred.
+Evidence: docs/chapters/05-swipe-reader-and-editorial-design.md; docs/chapters/06-rss-sources.md; docs/architecture-reviews.md; docs/development-journal.md.
+
 2026-12-08 | Establishing scope
 Action: Read supplied handbook, manual, repository and StonksSniper references.
 Effect: Separated product vision, actual source constraints and delivery milestones.
@@ -60,3 +67,10 @@ Effect: All 24 backend cases and formatting, 22 frontend unit cases, lint/types 
 Reason: Semantic operations must own gesture cancellation, and a documented preview port must match the API policy and startup source path.
 Limits: A fresh 13:41 actual-provider browser check still showed unavailable news with zero cards. Passing test transport does not establish a working external feed.
 Evidence: docs/architecture-reviews.md; docs/chapters/04-operations-and-delivery.md; commit 1bc430aa86a97464f8cb03cd1845024126b51f83.
+
+2026-12-08 | Actual local news, archive and Indian-default scope
+Action: Connected offered Mint RSS to the local reader, bounded storage-only saved-detail archive, explicit publication/observation receipts and publisher excerpts; added whole-site persisted India/US selection.
+Effect: Actual unintercepted API/Edge flow works at3101/5100. Final scoped response returned47 records; US displays Coming soon without source calls or relabelled Indian pages.
+Reason: Owner requested a complete actual-data local vertical slice, then default India with future US coverage. General News channel replaced by Economy; conservative Indian relevance excludes ambiguous global rows.
+Limits: Personal/noncommercial RSS only; no new static deployment, guaranteed real-time wire, licensed prices, full-article summaries, PostgreSQL, indefinite archive or human acceptance.
+Evidence:39 backend cases/format,23 frontend unit cases/lint/types and13 local-browser cases passed; static-export case skipped. docs/chapters/02-architecture-and-data.md; docs/chapters/04-operations-and-delivery.md; MT-04/05/14.

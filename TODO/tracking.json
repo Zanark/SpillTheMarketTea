@@ -39,15 +39,15 @@
       "number": 4,
       "url": "https://github.com/Zanark/SpillTheMarketTea/issues/4",
       "itemId": "PVTI_lAHOAe2wCs4BvCm3zhPZ-Kc",
-      "bodyHash": "c72ca94c4bde67971575b6b4db5cda6cdc0237ad9eec21c6b8a151d69f1a2ad3",
-      "status": "IN_PROGRESS"
+      "bodyHash": "74e7f1a4ae71e7beaced722775704139a7073c4394eeabe520c3ef8c108e2cd0",
+      "status": "DONE"
     },
     "MT-05": {
       "number": 5,
       "url": "https://github.com/Zanark/SpillTheMarketTea/issues/5",
       "itemId": "PVTI_lAHOAe2wCs4BvCm3zhPZ-QQ",
-      "bodyHash": "af780854d07307a7c86665ac1801384d3f0c35fef9ed8fc44fbb656602887e5a",
-      "status": "IN_PROGRESS"
+      "bodyHash": "751b797f3b905477ed6b91e7ad9454183a602f4e75912db570458fc67e9ac30b",
+      "status": "DONE"
     },
     "MT-06": {
       "number": 6,
@@ -67,7 +67,7 @@
       "number": 8,
       "url": "https://github.com/Zanark/SpillTheMarketTea/issues/8",
       "itemId": "PVTI_lAHOAe2wCs4BvCm3zhPZ-fg",
-      "bodyHash": "673515cf057ce0742b16b3f73b1d7ccb0aeca076d1cee5c7c72ab5d6b5052a1f",
+      "bodyHash": "359d362497794ada60c914d9c55e1200bf41d83426cd2b79d19d25df3bef601a",
       "status": "IN_PROGRESS"
     },
     "MT-09": {
@@ -102,8 +102,22 @@
       "number": 13,
       "url": "https://github.com/Zanark/SpillTheMarketTea/issues/13",
       "itemId": "PVTI_lAHOAe2wCs4BvCm3zhPahRs",
-      "bodyHash": "0af50af8f406981de006f9a0604b0ff5aa9334c756d5ce5e99fdc64a27c14ba1",
+      "bodyHash": "6209e51c33d07797da4b5c09c37f61ab730ea6f0ed637e6926b82e6eff426553",
       "status": "IN_PROGRESS"
+    },
+    "MT-14": {
+      "number": 14,
+      "url": "https://github.com/Zanark/SpillTheMarketTea/issues/14",
+      "itemId": "PVTI_lAHOAe2wCs4BvCm3zhPdSQA",
+      "bodyHash": "9178839527c931d16767314981ad76c4abdcc89c262da9ed36e7f1f5d6d53905",
+      "status": "DONE"
+    },
+    "MT-15": {
+      "number": 15,
+      "url": "https://github.com/Zanark/SpillTheMarketTea/issues/15",
+      "itemId": "PVTI_lAHOAe2wCs4BvCm3zhPdSXY",
+      "bodyHash": "35a06c0ea2d1667dac0a450b64a0ec48f96a5b0afd497978d6561b1dd0d6b187",
+      "status": "DONE"
     }
   }
 }

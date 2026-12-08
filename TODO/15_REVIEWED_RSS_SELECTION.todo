@@ -1,0 +1,23 @@
+ID: MT-15
+Issue: https://github.com/Zanark/SpillTheMarketTea/issues/15
+Title: Selectable reviewed Indian-market RSS channels
+Status: DONE
+Milestone: M01
+Dependencies: MT-04
+Purpose: Expand actual local news coverage with reviewed publisher feeds while allowing a quiet all-feeds or single-channel reading experience.
+Tasks:
+- Research official source directories, live XML, freshness and personal-use/redistribution terms separately.
+- Enable reviewed Mint and BusinessLine Markets/Companies/Economy channels; leave blocked, stale or rights-unclear candidates disabled.
+- Default to all six feeds and persist one-channel selection alongside market/theme/saves.
+- Preserve every originating channel through exact-URL deduplication and enforce matching publisher/feed provenance.
+- Keep unavailable/empty channels honest and retain source receipts outside the default Brief.
+Acceptance criteria:
+- Actual unintercepted API/browser observations populate every enabled channel without fictional application data.
+- Cross-listed stories remain selectable in each originating feed; selected channel survives save/reload.
+- No custom-URL fetch proxy, full/paywalled article scraper or unapproved public redistribution is introduced.
+- Research, usage, tests and remaining rights/coverage limits are documented.
+Completion evidence: Official terms and current XML reviewed for two publishers/six channels. Actual combined API receipt returned151 distinct Indian-scoped stories and all six feeds available; per-channel source-URL membership, actual saving/reload/detail and320px containment passed in disposable unintercepted Edge. Thirty-nine backend cases/format,24 frontend unit cases/lint/types and17 local-browser cases pass, including cross-list, empty-channel and persistent-selection regressions; one production-only case skipped. Chapter6 records disabled candidates, bounded parser/cache/archive design and personal-use rights. No new static deployment or guaranteed real-time wire is claimed.
+Completion log:
+- 2026-12-08: Owner requested all available RSS feeds by default, selectable individual feeds and deeper source research.
+- 2026-12-08: Added three BusinessLine channels alongside three Mint channels; retained all feed memberships while deduplicating exact source URLs.
+- 2026-12-08: A rendered-title equality diagnostic failed on publisher/browser whitespace; canonical source-URL identity with awaited selection passed. A later direct comparison confirmed repeated publisher spaces collapse in rendered text.

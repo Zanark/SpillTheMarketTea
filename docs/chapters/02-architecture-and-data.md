@@ -7,20 +7,22 @@ flowchart TD
   A[Reader browser] --> B[Static Next.js HTML and client components]
   B --> C{Build-time API origin configured?}
   C -->|No: Pages prototype| D[GDELT public metadata endpoint]
-  C -->|Yes: local full-stack lane| E[ASP.NET API]
+  C -->|Development default or explicit origin| E[Loopback-only ASP.NET API]
   E --> F[GetCurrentNews application use case]
   F --> G[INewsSource port]
-  G --> H[GdeltNewsSource adapter]
-  H --> D
-  D --> I[Validate source URL, language and first-indexed time]
+  G --> H[Six fixed Mint and BusinessLine RSS channels]
+  H --> I[Bounded XML, source/date validation and Indian-market rules]
+  D --> I
   I --> J[Original headline and link]
+  F --> L[IStoryArchive: bounded local JSON]
+  L --> M[Saved story lookup with original receipt]
   J --> K[Deterministic related-concept context]
 ```
 
 The browser can call the documented CORS-enabled GDELT DOC endpoint without a
 secret. Pages serves static assets only: it does not run ASP.NET, retain feed
 history, proxy arbitrary URLs or protect API keys. The optional API has a fixed
-upstream endpoint and supplies additional source-boundary control, not a way to
+upstream allowlist and supplies additional source-boundary control, not a way to
 evade provider throttling. Its local CORS allowlist is limited to the documented
 reader development origins: `http://127.0.0.1:3100`, `http://localhost:3100`,
 `http://127.0.0.1:3101` and `http://localhost:3101`. Port3101 is the active
@@ -35,7 +37,43 @@ provider dependency leaks into Domain/Application.
 
 ## Source meaning and rights
 
-The actual source request searches English-language India/economy/market
+### Current local reader: official publisher RSS
+
+The local API uses the offered Markets, Companies and Economy channels from
+Mint and BusinessLine. [Mint's RSS terms](https://www.livemint.com/rss) and
+[BusinessLine's official directory/terms](https://www.thehindubusinessline.com/rssfeeds/),
+checked December8, offer personal, noncommercial newsreader use, not public or
+commercial redistribution clearance. See [the source research catalogue](06-rss-sources.md)
+for exact enabled URLs, current probes and candidates not enabled. No paywall
+or access block is bypassed; full article bodies/images are not fetched.
+
+The adapter checks each feed's own publisher host and valid publisher dates,
+rejects observations over one minute in the future or older than 72 hours,
+and keeps original publication time distinct from our observation/receipt.
+It decodes RSS descriptions to escaped plain text, bounded to 75 words and
+1,200 characters. Educational concept notes remain separately attributed.
+
+`IndianMarketScope` requires an explicit India/regulator/exchange/currency or
+selected Indian-issuer reference in the headline or excerpt. It intentionally
+excludes ambiguous and unrelated global records rather than silently filling
+the Indian feed. This conservative dictionary can miss relevant stories and
+does not prove an article's causes, complete regional coverage or geography.
+`marketExcluded` counts these feed rows separately from invalid/old `skipped`
+records. The response declares `market: IN`; no US provider exists.
+
+The site-wide selector in the icon menu defaults to India and persists beside theme/bookmarks.
+US mode replaces all route bodies with Coming soon, stops/aborts news fetching
+and never displays Indian news, prices or educational pages as US content.
+Returning to India retains its saved links and theme. Existing preferences
+without a market field hydrate as India; invalid fields fail visibly.
+
+RSS selection defaults to all six reviewed feeds. It filters by complete
+observed feed membership, composes with topics/search and resets the swipe queue.
+It does not issue arbitrary source URLs or hide an unavailable channel's error.
+
+### Earlier static prototype: GDELT
+
+The retained static request searches English-language India/economy/market
 metadata over 24 hours, requests at most 60 records and sorts by index date.
 The query is visible in both adapters. It is a discovery query, not verified
 coverage of every Indian publication or exchange event.
@@ -75,20 +113,26 @@ stateDiagram-v2
 Both boundaries reject oversized bodies, invalid envelopes and entirely invalid
 nonempty record sets. Genuine `articles: []` is an honest empty result, not a
 failure. Invalid individual rows are excluded and counted; an exact canonical
-URL set removes duplicates. No fabricated repairs, fuzzy story merges or fake
+URL grouping removes duplicates while preserving all originating feed URLs.
+The representative publisher record is retained, not synthesized across channels.
+No fabricated repairs, fuzzy story merges or fake
 fallbacks exist.
 
 Browser requests have a 20-second AbortController deadline and one-million-byte
-stream bound. API requests have an 18-second linked deadline covering headers,
-body reads and parsing, plus the same stream bound. Caller cancellation remains
+stream bound. RSS requests have an eight-second per-channel linked deadline
+covering headers, body reads and parsing, plus the same per-feed stream bound,
+250-row limit and DTD/external-entity prohibition. Caller cancellation remains
 caller cancellation. Source failures are stable ProblemDetails reason codes and
 warning logs. Browser requests omit credentials and referrers.
 
 The UI enforces a one-minute per-page retry cooldown and refreshes successful,
 visible sessions at five minutes. It stops automatically after failure,
 including 429; this is not a continuous guaranteed-real-time wire or a shared
-rate-limiter. Multi-reader API request coalescing/provider-budget control is a
-future production gate.
+rate-limiter. The RSS adapter coalesces API fetches with one semaphore and a
+one-minute cache retaining its original receipt. Channel requests run together;
+partial failure has explicit per-channel receipts. Total failure is 503, not an
+empty success. A valid feed whose rows are all outside Indian scope is an honest
+empty result. Production provider budgeting remains a future gate.
 
 ## Honest explanation modes and persistence
 
@@ -98,14 +142,25 @@ the rule version. The UI says the full article is unknown. A matching word is
 not proof that a story reports an event, its cause or investment significance.
 No generative AI, advice engine, sentiment model or forecast runs.
 
-The only browser persistence is versioned theme and up to 200 validated source
-URLs. No old headlines/prices are cached. An unmatched saved URL remains an
-explicitly not-reverified original link. Corrupt/blocked storage is visible and
-choices remain session-local; shelf capacity does not disable future writes.
+Browser persistence holds versioned market/feed/theme choices and up to 200 source URLs.
+The API persists fetched metadata to an ignored, single-process local JSON archive
+at `backend\src\MarketTea.Api\.local\news-archive.json`. It retains at most 1,000
+recent story records and five MB, serializes access, holds an exclusive process
+lock and replaces the file through a same-directory temporary file. Corruption,
+permissions, size and competing ownership fail explicitly; no silent archive reset
+occurs. Fetch-to-archive persistence completes before current news is returned.
+
+Saved detail lookup only reads stored records; it never fetches a supplied URL.
+Archive copies retain their original receipt and are explicitly not current.
+Older archived RSS records outside the Indian rules cannot appear as Indian
+coverage. Missing/evicted records keep their saved original links. This is bounded
+prototype persistence, not PostgreSQL, account sync, backup, power-loss durability
+or a promise to retain every bookmark indefinitely. The IStoryArchive port permits
+a future database replacement without changing the reader contract.
 
 ## Deliberately not implemented
 
-The handbook's durable PostgreSQL/EF ingestion, source registry, rights workflow,
+The handbook's durable PostgreSQL/EF ingestion, database-backed source registry, rights workflow,
 normalization/clustering, publication audit, story-specific deterministic
 authoring, correction history, workers, SSE, accounts and newsletter are later
 workstreams. Static HTML is not a substitute for any of those systems.

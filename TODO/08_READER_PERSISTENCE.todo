@@ -14,7 +14,9 @@ Acceptance criteria:
 - Local save/remove and theme survive reload; blocked storage remains visibly limited.
 - No telemetry or account dependency is introduced.
 - Browser-local MVP evidence does not mark future auth/PWA complete.
-Completion evidence: Validated versioned theme and 200-link local shelf implemented. Browser save/remove/reload, blocked storage and capacity recovery pass. Full reset/account/consent/offline requirements remain open.
+Completion evidence: Validated versioned market/feed/theme and200-link local shelf implemented with backward-compatible preferences. Bounded API metadata archive supports saved-detail reopening with original receipts; missing/evicted/out-of-scope records retain original links. Isolated reopen/corruption tests and browser archived-detail regression pass; actual Save/detail/reload/API lookup exercised. Selected RSS survives synchronous save-before-next and reload. Navbar theme persists without replaying sunrise at hydration. Full reset/account/consent/offline requirements remain open.
 Completion log:
 - 2026-12-08: Defined local-first slice and separate future persistence gates.
 - 2026-12-08: Corrected capacity warning that disabled later persistence; saved unknown links explicitly not reverified.
+- 2026-12-08: Added1,000-record/five-MB local metadata archive behind IStoryArchive. It is not PostgreSQL, account sync, backup or indefinite bookmark retention.
+- 2026-12-08: Persisted selected RSS with default all for older preferences; retained existing explicit blocked-storage warnings and all previously saved URLs.

@@ -1,0 +1,136 @@
+# 6. RSS sources: useful coverage without invented news
+
+> Researched and locally observed December 8, 2026. This is a personal,
+> noncommercial local newsreader, not a licensed public aggregation service.
+> A working endpoint establishes transport access, not redistribution rights
+> or a guaranteed real-time wire. Publisher permissions can change.
+
+## 6.1 What is enabled, and why
+
+The owner asked for more RSS choices, all enabled feeds by default, and a
+quiet Brief. Two publishers have both an official feed directory offering
+personal/noncommercial newsreader use and current, directly observed XML.
+The app fetches only their offered metadata/short excerpts and links to the
+originals. It does not retrieve full reports, images or paywalled bodies.
+
+| Enabled feed | Direct official URL |
+| --- | --- |
+| Mint Markets | https://www.livemint.com/rss/markets |
+| Mint Companies | https://www.livemint.com/rss/companies |
+| Mint Economy | https://www.livemint.com/rss/economy |
+| BusinessLine Markets | https://www.thehindubusinessline.com/markets/feeder/default.rss |
+| BusinessLine Companies | https://www.thehindubusinessline.com/companies/feeder/default.rss |
+| BusinessLine Economy | https://www.thehindubusinessline.com/economy/feeder/default.rss |
+
+Primary directories and usage evidence:
+
+- [Mint RSS](https://www.livemint.com/rss): offered feeds and personal,
+  noncommercial newsreader terms. These were checked before the original
+  local adapter was enabled.
+- [BusinessLine RSS](https://www.thehindubusinessline.com/rssfeeds/):
+  explicitly offers personal/noncommercial feeds containing published headlines,
+  summaries and links to full reports. Its official directory lists the three
+  enabled section URLs above. Do not generalize this permission to a public
+  or commercial service.
+
+Mint adds business/markets coverage and BusinessLine adds an independent
+publisher's reporting. Markets/Companies/Economy mirror the requested financial
+scope rather than collecting unrelated sports, entertainment or politics feeds.
+Publisher/channel scope is still not proof every item concerns Indian markets:
+the existing conservative Indian-reference rule runs before inclusion.
+
+## 6.2 Other candidates and the evidence boundary
+
+| Candidate | Direct research result | Decision for this slice |
+| --- | --- | --- |
+| Economic Times | [Official RSS page](https://economictimes.indiatimes.com/rss.cms) includes restrictions on aggregation/hosting/distribution without express consent; earlier direct XML access worked. | Not enabled: technical access does not settle permission for this implementation. |
+| CNBC-TV18 | [Official directory](https://www.cnbctv18.com/rss/) lists section feeds; [Markets XML](https://www.cnbctv18.com/commonfeeds/v1/cne/rss/market.xml) returned HTTP200, 200 rows, about221KB and a current December8 publication in the bounded probe. | Promising candidate, not enabled: directory/access alone do not establish reviewed reuse terms. |
+| Financial Express | Official `/rss-feeds/` and `/feed/` requests returned403 in this environment. A third-party directory is not permission evidence. | Not enabled; no access bypass, user-agent rotation or substitute scraper. |
+| Business Standard | Earlier direct feed probe returned403. | Not enabled; do not infer global unavailability or evade the response. |
+| Moneycontrol | Earlier candidate XML contained a 2024 publication sample. | Not enabled as current news; never repair or relabel its dates. |
+| Google News | Earlier sample was indirect and older, rather than a clear direct-publisher feed. | Not selected over offered first-party feeds. No implication of publisher-content rights. |
+| Zee Business | The tested `/rss` page did not return a usable feed directory/XML. | Not enabled; no claim that all of the publisher's possible feeds are unavailable. |
+| RBI | The tested `Scripts/BS_ViewRss.aspx` path redirected to an official file-not-found page. | No verified RSS endpoint was selected. RBI remains a primary concept/policy reference, not a fabricated live channel. |
+
+These are dated, environment-specific observations, not a permanent source
+ranking. Revisit an excluded publisher only with a verified official endpoint,
+appropriate terms and current transport evidence. No arbitrary feed-URL input
+or server-side proxy is exposed to the reader.
+
+## 6.3 Reader selection and cross-listed stories
+
+Open the Brief's filter icon, then **RSS feed**. **All feeds** is the default.
+Choose one channel to filter the already retrieved response. Search and topic
+filters compose with this selection. The browser remembers it beside the market,
+theme and saved URLs; old preferences without this field still default to all.
+An empty channel remains empty rather than falling back to another source.
+Changing channel resets the response-local swipe queue, not saved links.
+The selection also applies to current-news section lists; explicit saved-detail
+lookup may still reopen the original archived story.
+
+All six fixed channels are requested together, subject to the existing shared
+one-minute cache. Selection is a display filter, not an additional provider
+request or promise of exhaustive historical search. Failed-channel receipts
+remain explicit; the chooser marks an unavailable channel. Failure is never
+replaced with test data.
+
+```mermaid
+flowchart TD
+  A[Six fixed offered publisher feeds] --> B[Bounded parallel fetch and strict XML parsing]
+  B --> C[Validate publisher host, date and freshness]
+  C --> D[Conservative Indian-market inclusion]
+  D --> E[Group by canonical exact source URL]
+  E --> F[One story plus every originating feed URL]
+  F --> G[Newest publication first, maximum 200 stories]
+  G --> H[Persist original record and return evidence]
+  H --> I[Browser validates publisher and feed provenance]
+  I --> J[All feeds or selected-channel membership]
+  J --> K[Search/topic filter and response-local swipe queue]
+```
+
+Simple URL deduplication originally kept only the first channel. That would
+make a Companies story disappear when it was first encountered in Markets.
+`SourceArticle.FeedUrls` now retains the complete observed channel membership.
+`FeedUrl` remains the representative source link for compatibility. Different
+publishers' different URLs are not fuzzily merged just because headlines match.
+The selected record's excerpt is still that representative publisher evidence,
+not a per-channel synthesis.
+
+The frontend checks each publisher host against its known feed, rejects unknown
+or cross-publisher memberships, and preserves legacy Mint archive provenance.
+The catalogue is duplicated deliberately across the .NET source adapter and
+TypeScript boundary: additions require both allowlists, rights review and tests,
+not an unreviewed dynamic client URL. A database-backed rights registry is a
+future workstream, not a reason to introduce an unrestricted feed proxy now.
+
+## 6.4 Actual observations versus test evidence
+
+The initial BusinessLine probes returned60 rows each, roughly48–50KB, with
+current December8 publisher dates. The first combined local API receipt
+returned151 distinct Indian-scoped stories,30 invalid/old row exclusions and90
+out-of-scope feed rows; all six feeds reported available. Individual channel
+memberships were27/17/2 for Mint and46/36/37 for BusinessLine. Membership counts
+overlap and therefore must not be added as distinct story counts.
+
+A separate, unintercepted disposable Edge context selected every channel and
+checked the displayed story's source URL against that receipt. It exercised
+actual Save → Saved → reload → detail and320px containment, with no page errors.
+Desktop/mobile and open-filter captures were inspected privately. These are
+actual provider observations, not a fixed feed-size expectation or human design
+acceptance. Real publisher screenshots are not included in the public repository.
+
+The first live-check harness compared rendered headline text byte-for-byte.
+A later direct comparison of the same source URL confirmed repeated publisher
+spaces collapsed in rendered text, making that equality unsuitable.
+The successful check uses canonical source-URL identity and awaits the selected
+record. A separate intermediate diagnostic did not qualify channel membership;
+it is not counted as a pass. Browser transport fixtures independently cover
+cross-listed membership, persistence through save/reload and empty-channel
+behavior; no fixture enters the running preview or its archive.
+
+Current gates for this milestone:39 backend cases and formatting;24 frontend
+unit cases, lint/types;17 development-browser cases, with the production-only
+case explicitly skipped. Physical-device gestures, Safari, screen readers,
+licensed market prices, public feed redistribution and human acceptance remain
+separate gates. The active URL stays http://127.0.0.1:3101/; no new static
+deployment is part of this source expansion.

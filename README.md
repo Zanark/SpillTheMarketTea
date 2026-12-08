@@ -3,7 +3,8 @@
 **Finance is complicated. The tea isn't.**
 
 An Indian business, economy and markets reading app, starting local with an
-educational GitHub Pages frontend. Product implementation is in progress.
+educational GitHub Pages frontend. The current candidate is a local full-stack
+Indian-market news reader; no new static deployment is part of this work.
 
 **Public prototype:** https://zanark.github.io/SpillTheMarketTea/
 
@@ -37,6 +38,12 @@ Set-Location C:\devdesk\homedesk\SpillTheMarketTea\.local\swipe-reader-candidate
 npm run dev:review
 ```
 
+In a separate terminal, from the same candidate root:
+
+```powershell
+dotnet run --project backend\src\MarketTea.Api --no-launch-profile --urls http://127.0.0.1:5100
+```
+
 Open **http://127.0.0.1:3101/**. Do not start a second server if this URL already
 responds. This is the URL kept current while development continues; the original
 desk remains separately available on port 3100. Each origin has its own local
@@ -53,11 +60,26 @@ npm run dev
 Open `http://127.0.0.1:3100`. See the [operations chapter](docs/chapters/04-operations-and-delivery.md)
 for the optional .NET API, production export and verification commands.
 
-The first slice includes six destinations, three clearly disclosed related-concept
-modes, search/topic filters, local saved links and light/dark themes. Actual news
-metadata is requested from GDELT; this is **not a guaranteed real-time news wire**.
-The live provider has returned HTTP 429 in qualification, so the app may correctly
-show no news. Market prices intentionally remain unavailable without entitlement.
+The local slice includes actual Mint and BusinessLine RSS headlines and brief publisher excerpts,
+publication/observation receipts, swipe reading, three disclosed concept modes,
+search/topics, saved URLs, a bounded local story archive and light/dark themes.
+The Brief opens directly on the story with a simple **Refresh** button. Its
+filter icon opens search, topics and **RSS feed**: **All feeds** by default,
+or one of six Markets/Companies/Economy channels from the two publishers.
+The choice persists across reloads and applies to current-news sections.
+All destinations, market controls and source information remain in the icon
+menu; per-story evidence is under **Show me the receipts**. The light/dark
+control is directly on the navbar, with a Career OS-inspired sunrise/sunset
+orbit and smooth palette fade. Reduced motion switches instantly.
+**India is the default target market.** The site-wide selector remembers the
+choice from the menu; US mode shows **Coming soon** on every destination, not relabelled Indian
+content. Indian-market references are conservatively matched in headline/excerpt
+metadata; this is not complete coverage or **a guaranteed real-time news wire**.
+Both publishers offer RSS for personal, noncommercial newsreader use. See the
+[reviewed feed catalogue and research decisions](docs/chapters/06-rss-sources.md);
+this is not clearance to publish their feed content. The earlier
+public static desk still uses GDELT and is separate from this local candidate.
+Market prices remain unavailable without entitlement.
 
 **Real observations only.** No fictional news or market prices. A source outage
 stays visible. Latest-published, delayed, historical and real-time are different

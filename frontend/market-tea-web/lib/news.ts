@@ -1,3 +1,5 @@
+import { RSS_CATALOG_URL, RSS_SOURCES, rssSource } from "./rss-sources";
+
 export type Topic = "Economy" | "Companies" | "Markets";
 export type Story = {
   id: string;
@@ -5,6 +7,12 @@ export type Story = {
   url: string;
   domain: string;
   firstSeenAt: string;
+  publishedAt?: string;
+  publisher?: string;
+  excerpt?: string;
+  feedUrl?: string;
+  feedUrls?: string[];
+  archived?: boolean;
   topic: Topic;
   conceptId: string;
   matchedTerms: string[];
@@ -13,6 +21,10 @@ export type NewsFeed = {
   stories: Story[];
   receivedAt: string;
   source: string;
+  sourceUrl?: string;
+  market?: "IN";
+  marketExcluded?: number;
+  feeds?: { name: string; url: string; status: "ok" | "unavailable"; error: string | null }[];
   skipped: number;
 };
 
@@ -96,21 +108,47 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(item => typeof item === "string");
+}
+
 export function parseFeed(payload: unknown, now = Date.now(), fromApi = false): NewsFeed {
   if (!isRecord(payload) || !Array.isArray(payload.articles) || payload.articles.length > 250) {
     throw new Error("The news source returned an unexpected response. No stories were substituted.");
   }
   let receivedAt = new Date(now).toISOString();
   let upstreamSkipped = 0;
+  const publisherFeed = fromApi && (payload.source === "Mint RSS" || payload.source === "Mint + BusinessLine RSS");
+  let source = "GDELT DOC 2.0";
+  let sourceUrl = SOURCE_URL;
+  const feeds: NonNullable<NewsFeed["feeds"]> = [];
   if (fromApi) {
-    if (payload.source !== "GDELT DOC 2.0" || payload.dataStatus !== "indexed-news-not-guaranteed-realtime"
+    if ((!publisherFeed && (payload.source !== "GDELT DOC 2.0" || payload.dataStatus !== "indexed-news-not-guaranteed-realtime"))
+      || (publisherFeed && (payload.dataStatus !== "publisher-rss-personal-use-not-realtime"
+        || payload.sourceUrl !== (payload.source === "Mint RSS" ? "https://www.livemint.com/rss" : RSS_CATALOG_URL) || payload.market !== "IN"
+        || typeof payload.marketExcluded !== "number" || !Number.isSafeInteger(payload.marketExcluded)
+        || payload.marketExcluded < 0 || payload.marketExcluded > RSS_SOURCES.length * 250))
       || typeof payload.receivedAt !== "string" || !Number.isFinite(Date.parse(payload.receivedAt))
       || Date.parse(payload.receivedAt) > now + 60_000 || typeof payload.skipped !== "number"
-      || !Number.isSafeInteger(payload.skipped) || payload.skipped < 0 || payload.skipped > 250) {
+      || !Number.isSafeInteger(payload.skipped) || payload.skipped < 0 || payload.skipped > (publisherFeed ? RSS_SOURCES.length * 250 : 250)) {
       throw new Error("The local API returned invalid source provenance. No stories were substituted.");
     }
     receivedAt = new Date(payload.receivedAt).toISOString();
     upstreamSkipped = payload.skipped;
+    if (publisherFeed) {
+      source = payload.source === "Mint RSS" ? "Mint RSS" : "Mint + BusinessLine RSS";
+      sourceUrl = payload.source === "Mint RSS" ? "https://www.livemint.com/rss" : RSS_CATALOG_URL;
+      if (!Array.isArray(payload.feeds) || payload.feeds.length > RSS_SOURCES.length) throw new Error("Invalid publisher feed receipts.");
+      for (const receipt of payload.feeds) {
+        if (!isRecord(receipt) || typeof receipt.name !== "string" || receipt.name.length > 100
+          || typeof receipt.url !== "string" || !rssSource(receipt.url)
+          || (receipt.status !== "ok" && receipt.status !== "unavailable")
+          || (receipt.error !== null && (typeof receipt.error !== "string" || receipt.error.length > 500))) {
+          throw new Error("Invalid publisher feed receipts.");
+        }
+        feeds.push({ name: receipt.name, url: receipt.url, status: receipt.status, error: receipt.error });
+      }
+    }
   }
   const seen = new Set<string>();
   const stories: Story[] = [];
@@ -124,19 +162,61 @@ export function parseFeed(payload: unknown, now = Date.now(), fromApi = false): 
       skipped++; continue;
     }
     if (seen.has(url)) continue;
-    seen.add(url);
     const title = article.title.trim();
-    stories.push({ id: url, url, title, firstSeenAt, domain: new URL(url).hostname.replace(/^www\./, ""), ...classify(title) });
+    const story: Story = { id: url, url, title, firstSeenAt, domain: new URL(url).hostname.replace(/^www\./, ""), ...classify(title) };
+    if (publisherFeed) {
+      const sourceFeed = rssSource(article.feedUrl);
+      if (typeof article.publishedAt !== "string" || !Number.isFinite(Date.parse(article.publishedAt))
+        || Date.parse(article.publishedAt) > now + 60_000 || !sourceFeed || article.publisher !== sourceFeed.publisher
+        || ![sourceFeed.host, sourceFeed.host.replace(/^www\./, "")].includes(new URL(url).hostname)
+        || typeof article.feedUrl !== "string"
+        || (article.excerpt !== null && (typeof article.excerpt !== "string" || article.excerpt.length > 1200))) {
+        skipped++; continue;
+      }
+      const memberships: unknown = article.feedUrls;
+      if (memberships !== undefined && (!isStringArray(memberships) || memberships.length > RSS_SOURCES.length
+        || !memberships.every(value => rssSource(value)?.publisher === sourceFeed.publisher)
+        || (memberships.length > 0 && !memberships.includes(article.feedUrl)))) {
+        skipped++; continue;
+      }
+      story.publishedAt = new Date(article.publishedAt).toISOString();
+      story.publisher = sourceFeed.publisher;
+      story.feedUrl = article.feedUrl;
+      story.feedUrls = memberships?.length ? memberships : [article.feedUrl];
+      if (article.excerpt) story.excerpt = article.excerpt;
+    }
+    story.archived = fromApi && payload.archived === true;
+    seen.add(url);
+    stories.push(story);
   }
   if (payload.articles.length > 0 && stories.length === 0) {
     throw new Error("No returned stories passed source, language and timestamp validation.");
   }
-  return { stories: stories.sort((a, b) => b.firstSeenAt.localeCompare(a.firstSeenAt)), receivedAt, source: "GDELT DOC 2.0", skipped: skipped + upstreamSkipped };
+  return { stories: stories.sort((a, b) => (b.publishedAt ?? b.firstSeenAt).localeCompare(a.publishedAt ?? a.firstSeenAt)),
+    receivedAt, source, sourceUrl, feeds, market: publisherFeed ? "IN" : undefined,
+    marketExcluded: publisherFeed && typeof payload.marketExcluded === "number" ? payload.marketExcluded : undefined,
+    skipped: skipped + upstreamSkipped };
+}
+
+export function apiOrigin(): string | undefined {
+  return process.env.NEXT_PUBLIC_API_ORIGIN || (process.env.NODE_ENV === "development" ? "http://127.0.0.1:5100" : undefined);
 }
 
 export async function fetchFeed(signal: AbortSignal): Promise<NewsFeed> {
-  const origin = process.env.NEXT_PUBLIC_API_ORIGIN;
-  const endpoint = origin ? `${origin.replace(/\/$/, "")}/api/v1/stories` : FEED_URL;
+  const origin = apiOrigin();
+  return requestFeed(origin ? `${origin.replace(/\/$/, "")}/api/v1/stories` : FEED_URL, signal, Boolean(origin));
+}
+
+export async function fetchArchivedStory(url: string, signal: AbortSignal): Promise<Story> {
+  const origin = apiOrigin();
+  if (!origin) throw new Error("This version has no local archive. Open the saved original source link.");
+  const result = await requestFeed(`${origin.replace(/\/$/, "")}/api/v1/stories/lookup?${new URLSearchParams({ url })}`, signal, true);
+  const story = result.stories[0];
+  if (result.stories.length !== 1 || story.id !== url || !story.archived) throw new Error("The archive returned an invalid story receipt.");
+  return story;
+}
+
+async function requestFeed(endpoint: string, signal: AbortSignal, fromApi: boolean): Promise<NewsFeed> {
   const response = await fetch(endpoint, { signal, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
   if (response.status === 429) throw new Error("The news provider is rate-limiting requests. Please wait before refreshing. No replacement stories are shown.");
   if (!response.ok) throw new Error(`News provider unavailable (HTTP ${response.status}). No replacement stories are shown.`);
@@ -161,7 +241,12 @@ export async function fetchFeed(signal: AbortSignal): Promise<NewsFeed> {
   let payload: unknown;
   try { payload = JSON.parse(content); }
   catch { throw new Error("The news provider returned a non-JSON response. No stories were substituted."); }
-  return parseFeed(payload, Date.now(), Boolean(origin));
+  return parseFeed(payload, Date.now(), fromApi);
+}
+
+export function storyTime(story: Story): string {
+  return story.publishedAt ? `Published ${formatTime(story.publishedAt)}`
+    : `First indexed ${formatTime(story.firstSeenAt)} · publication time not supplied`;
 }
 
 export function formatTime(iso: string): string {

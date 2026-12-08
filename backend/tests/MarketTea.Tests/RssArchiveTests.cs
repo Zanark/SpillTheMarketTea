@@ -1,0 +1,152 @@
+using System.Net;
+using MarketTea.Application;
+using MarketTea.Domain;
+using MarketTea.Infrastructure;
+
+namespace MarketTea.Tests;
+
+public sealed class RssArchiveTests
+{
+    private static readonly DateTimeOffset Now = new(2026, 12, 8, 8, 0, 0, TimeSpan.Zero);
+    // Transport fixtures are isolated from the running reader and its archive.
+    private const string Rss = """
+        <rss version="2.0"><channel><item>
+        <title>Isolated test Indian company earnings</title>
+        <link>https://www.livemint.com/test-earnings</link>
+        <description>&lt;p&gt;An isolated publisher excerpt &amp;amp; evidence.&lt;/p&gt;</description>
+        <pubDate>Tue, 08 Dec 2026 12:00:00 +0530</pubDate>
+        </item></channel></rss>
+        """;
+
+    [Fact]
+    public async Task Parses_publisher_dates_deduplicates_channels_and_caches_original_receipt()
+    {
+        using var handler = new FeedHandler(Rss);
+        using var client = new HttpClient(handler);
+        using var cache = new RssFeedCache();
+        var source = new RssNewsSource(client, new FixedClock(), cache);
+        var snapshot = await source.FetchAsync(CancellationToken.None);
+        Assert.Equal(2, snapshot.Articles.Count);
+        var article = Assert.Single(snapshot.Articles, item => item.Publisher == "Mint");
+        Assert.Equal(Now, article.FirstSeenAt);
+        Assert.Equal(Now.AddMinutes(-90), article.PublishedAt);
+        Assert.Equal("An isolated publisher excerpt & evidence.", article.Excerpt);
+        Assert.Equal("Mint", article.Publisher);
+        Assert.Equal(3, article.FeedUrls.Count);
+        Assert.Contains(new Uri("https://www.livemint.com/rss/companies"), article.FeedUrls);
+        var businessLine = Assert.Single(snapshot.Articles, item => item.Publisher == "BusinessLine");
+        Assert.Equal("www.thehindubusinessline.com", businessLine.Url.Host);
+        Assert.Equal(3, businessLine.FeedUrls.Count);
+        Assert.Equal(RssNewsSource.SourceName, snapshot.Source);
+        Assert.All(snapshot.Feeds, receipt => Assert.Equal("ok", receipt.Status));
+        Assert.Same(snapshot, await source.FetchAsync(CancellationToken.None));
+        Assert.Equal(6, handler.Requests);
+    }
+
+    [Fact]
+    public async Task Partial_channel_failure_remains_explicit_beside_available_news()
+    {
+        using var client = new HttpClient(new FeedHandler(Rss, failCompanies: true));
+        using var cache = new RssFeedCache();
+        var result = await new RssNewsSource(client, new FixedClock(), cache).FetchAsync(CancellationToken.None);
+        Assert.Equal(2, result.Articles.Count);
+        Assert.Equal("Mint Companies: HTTP 503.", Assert.Single(result.Feeds, item => item.Status == "unavailable").Error);
+    }
+
+    [Fact]
+    public async Task Indian_scope_excludes_unrelated_global_news_without_treating_it_as_source_failure()
+    {
+        var foreign = Rss.Replace("Isolated test Indian company earnings", "Isolated US technology report", StringComparison.Ordinal);
+        using var client = new HttpClient(new FeedHandler(foreign));
+        using var cache = new RssFeedCache();
+        var result = await new RssNewsSource(client, new FixedClock(), cache).FetchAsync(CancellationToken.None);
+        Assert.Empty(result.Articles);
+        Assert.Equal("IN", result.Market);
+        Assert.Equal(6, result.MarketExcluded);
+        Assert.Equal(0, result.Skipped);
+        Assert.All(result.Feeds, receipt => Assert.Equal("ok", receipt.Status));
+    }
+
+    [Theory]
+    [InlineData("Nifty stocks report", null, true)]
+    [InlineData("Policy report", "The RBI decision concerns India.", true)]
+    [InlineData("Company earnings", "Revenue reached ₹100 crore.", true)]
+    [InlineData("Reliance company earnings", null, true)]
+    [InlineData("US technology earnings", "The Nasdaq closed higher.", false)]
+    public void Market_scope_requires_an_explicit_Indian_reference(string title, string? excerpt, bool expected)
+    {
+        Assert.Equal(expected, IndianMarketScope.Matches(title, excerpt));
+    }
+
+    [Theory]
+    [InlineData("<!DOCTYPE rss [<!ENTITY x SYSTEM 'file:///private'>]><rss><channel>&x;</channel></rss>")]
+    [InlineData("<rss><channel><item><title>Old test</title><link>https://www.livemint.com/old</link><pubDate>Tue, 01 Dec 2026 12:00:00 +0530</pubDate></item></channel></rss>")]
+    [InlineData("<rss><channel><item><title>Wrong source</title><link>https://example.com/a</link><pubDate>Tue, 08 Dec 2026 12:00:00 +0530</pubDate></item></channel></rss>")]
+    public async Task Unsafe_or_unusable_feeds_never_become_successful_news(string body)
+    {
+        using var client = new HttpClient(new FeedHandler(body));
+        using var cache = new RssFeedCache();
+        var error = await Assert.ThrowsAsync<SourceUnavailableException>(
+            () => new RssNewsSource(client, new FixedClock(), cache).FetchAsync(CancellationToken.None));
+        Assert.Equal("RSS_SOURCES_UNAVAILABLE", error.ReasonCode);
+    }
+
+    [Fact]
+    public async Task Archive_reopens_persisted_metadata_without_refreshing_source_time()
+    {
+        var directory = Directory.CreateTempSubdirectory("market-tea-archive-test-");
+        var path = Path.Combine(directory.FullName, "archive.json");
+        var article = new SourceArticle("Isolated test headline", new Uri("https://example.com/a"), Now.AddHours(-1))
+        {
+            FeedUrls = [new("https://www.livemint.com/rss/markets"), new("https://www.livemint.com/rss/companies")]
+        };
+        try
+        {
+            using (var archive = new JsonStoryArchive(path))
+                await archive.SaveAsync(new NewsSnapshot([article], Now, 0), CancellationToken.None);
+            using var reopened = new JsonStoryArchive(path);
+            var stored = await reopened.FindAsync(article.Url.AbsoluteUri, CancellationToken.None);
+            Assert.NotNull(stored);
+            Assert.Equal(Now, stored.ReceivedAt);
+            Assert.Equivalent(article, stored.Article);
+            Assert.Null(await reopened.FindAsync("https://example.com/missing", CancellationToken.None));
+        }
+        finally { directory.Delete(recursive: true); }
+    }
+
+    [Theory]
+    [InlineData("{broken")]
+    [InlineData("{\"https://example.com/a\":{\"Article\":{\"Title\":\"Test\",\"Url\":null}}}")]
+    public async Task Corrupt_archive_fails_explicitly_instead_of_resetting_saved_content(string content)
+    {
+        var directory = Directory.CreateTempSubdirectory("market-tea-archive-test-");
+        var path = Path.Combine(directory.FullName, "archive.json");
+        try
+        {
+            await File.WriteAllTextAsync(path, content);
+            using var archive = new JsonStoryArchive(path);
+            var error = await Assert.ThrowsAsync<SourceUnavailableException>(
+                () => archive.FindAsync("https://example.com/a", CancellationToken.None));
+            Assert.Equal("ARCHIVE_STORAGE_ERROR", error.ReasonCode);
+            Assert.Equal(content, await File.ReadAllTextAsync(path));
+        }
+        finally { directory.Delete(recursive: true); }
+    }
+
+    private sealed class FixedClock : TimeProvider { public override DateTimeOffset GetUtcNow() => Now; }
+    private sealed class FeedHandler(string body, bool failCompanies = false) : HttpMessageHandler
+    {
+        private int requests;
+        public int Requests => requests;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref requests);
+            Assert.Contains(request.RequestUri!.Host, new[] { "www.livemint.com", "www.thehindubusinessline.com" });
+            var status = failCompanies && request.RequestUri.AbsolutePath.EndsWith("/companies", StringComparison.Ordinal)
+                ? HttpStatusCode.ServiceUnavailable : HttpStatusCode.OK;
+            var content = request.RequestUri.Host == "www.thehindubusinessline.com"
+                ? body.Replace("www.livemint.com", "www.thehindubusinessline.com", StringComparison.Ordinal) : body;
+            return Task.FromResult(new HttpResponseMessage(status) { Content = new StringContent(content) });
+        }
+    }
+}

@@ -11,7 +11,9 @@ npm ci
 npm run dev
 ```
 
-Open `http://127.0.0.1:3100`. Default requests go directly to GDELT. There are no
+Open `http://127.0.0.1:3100`. In this candidate, development requests default to
+the local API on port5100; an unconfigured production export retains GDELT.
+There are no
 seed records, bundled news snapshots, credentials or automatically downloaded
 article bodies. The Learn section contains editorial concepts, not observations.
 
@@ -50,13 +52,13 @@ development-browser evidence, not static-export/base-path qualification.
 Transport interception exists only inside isolated test browser contexts.
 The owner's real preview continues requesting actual source data.
 
-The optional API's read-only CORS policy explicitly permits both loopback host
+The API's read-only CORS policy explicitly permits both loopback host
 spellings on ports 3100 and 3101. Other origins/ports are not enabled. The
 recurring review reproduced the missing 3101 access header before correcting
 the allowlist; six origin integration cases now cover allowed and rejected
-origins. All 24 .NET cases and formatting passed. The current development-browser
-suite passed 10 behavioral cases in one run, with its production-only case
-explicitly skipped; 22 unit cases and frontend lint/types also passed.
+origins. Current local-slice qualification passed 39 .NET cases and formatting,
+24 frontend unit cases, lint/types and 17 development-browser cases. The
+production-only case explicitly skipped; no new static deployment was performed.
 
 ### Reading and saving
 
@@ -70,13 +72,28 @@ visible. Saving an already saved URL does not remove it.
 Undo returns one story without deleting a bookmark or restoring an exact scroll
 offset. The end of the current response is explicit: the reader does not loop old
 headlines as new. Search, topic changes and source refresh reset the response-local
-queue. Saved links remain available at Saved, including links not in the latest
-response. Desktop navigation and the mobile Sections menu expose all six
-destinations; Brief and Saved also have mobile bottom shortcuts. Keyboard buttons
+queue. RSS selection also resets this queue; it defaults to all six reviewed
+Mint/BusinessLine channels and persists across reloads. Open the Brief's filter
+icon for RSS selection, search and topics. An empty channel stays empty.
+Saved links remain available at Saved, including links not in the latest
+response. The icon-only masthead menu exposes all six destinations, sources
+and market on desktop/mobile. The navbar has the light/dark sun/moon control
+directly beside that menu, with a1200ms sunrise/sunset and palette fade.
+Keyboard activation and rapid retargeting work; reduced motion is instant and
+reload restores the preference without replaying animation.
+Brief deliberately has no introductory
+tagline, source banner, footer or extra bottom navigation; it keeps one Refresh
+button and the labelled reading actions. Receipts/rights are under the story's
+Show me the receipts and Sources page. Other routes retain their footer/mobile
+shortcuts. Keyboard buttons
 remain alternatives to dragging. These instructions describe implemented controls,
-not proof that the external source currently returns news.
+not a guarantee that the external provider will remain available.
 
-## Optional API
+The icon menu's **Market** selector defaults to India. US selection persists and
+shows Coming soon across all destinations, without fetching or relabelling Indian
+news as US coverage. Switching back retains Indian bookmarks and theme.
+
+## Local news API
 
 Requirements: .NET 10 SDK. To use the current candidate's four-origin policy,
 run its API source, not the older main checkout. Open a separate terminal:
@@ -87,22 +104,31 @@ dotnet restore MarketTea.sln --locked-mode
 dotnet run --project backend\src\MarketTea.Api --no-launch-profile --urls http://127.0.0.1:5100
 ```
 
-The API is optional and is not started by `dev:review`. Enabling it in the
-frontend requires the public origin setting before startup, so coordinate any
-restart of the active review instance rather than silently interrupting it.
-The candidate API changes have not been promoted to main.
+The API is required for the local actual-news/archive slice and is not started
+by `dev:review`. Development defaults to this origin without a frontend restart;
+an explicit `NEXT_PUBLIC_API_ORIGIN` overrides it. Bind only loopback: middleware
+also rejects non-loopback callers. This technical restriction does not grant
+redistribution rights. The candidate has not been promoted to main.
 
 | Route | Meaning |
 | --- | --- |
 | `/health` | API process health only; not upstream readiness |
 | `/openapi/v1.json` | OpenAPI contract; no interactive Swagger UI |
-| `/api/v1/stories` | Fresh source request, `no-store`, validated metadata or 503 |
+| `/api/v1/stories` | Indian-scoped Mint + BusinessLine RSS, channel memberships, original receipt, feed failures or 503 |
+| `/api/v1/stories/lookup?url=...` | Stored detail only; archive marker/original receipt, 404 if missing/out of scope |
 | `/api/v1/categories` | Three editorial metadata labels |
 | `/api/v1/markets/quotes` | 503 until actual real-time display rights/provider exist |
 
-No database, Docker service or migration is needed for this slice. No separate
-detail endpoint or durable archive is implemented. Story URLs select records
-from the current response; missing records are explicitly unavailable.
+No database, Docker service or migration is needed for this slice. Fetched
+metadata persists to the ignored file
+`C:\devdesk\homedesk\SpillTheMarketTea\.local\swipe-reader-candidate\backend\src\MarketTea.Api\.local\news-archive.json`.
+Do not commit, publish or casually delete it. One API process owns its lock;
+a competing process fails explicitly. Maximum retention is 1,000 fetched
+records/five MB, not unlimited saved history or power-loss-safe database storage.
+Archived details preserve old evidence and never masquerade as current news.
+Corruption/permissions failures return explicit errors; preserve the file for
+inspection rather than resetting it. Tests replace API storage with in-memory
+storage or use exact disposable temporary directories, never this real archive.
 
 ## Production-export verification
 
@@ -151,6 +177,33 @@ passed. Browser screenshots were inspected at desktop and 390px mobile widths.
 This is not a full WCAG/assistive-technology audit or user design approval.
 
 ## Actual source check, separately recorded
+
+**Current local source expansion:** all six Mint/BusinessLine channels returned
+available, with151 distinct Indian-scoped stories,30 invalid/old row exclusions
+and90 out-of-scope feed rows. A separate unintercepted Edge context selected every
+channel by canonical source-URL membership, exercised actual save/Saved/reload/detail
+and320px containment with no page errors. Desktop/mobile/filter captures were
+inspected privately. The first rendered-text equality harness failed; canonical
+URL identity plus awaited state is the meaningful membership check, not a claim
+that a headline's formatting is an identity contract. See chapter6.
+
+**Earlier local result, December 8, 14:36 IST:** after selecting the offered
+Mint feeds and applying the owner's Indian-market scope, all three channels
+(Markets, Companies, Economy) returned available. The API returned47 actual
+records,28 out-of-scope feed rows and30 invalid/older-than-72-hour rows.
+Counts are an observation, not a fixed expected feed size. An unintercepted
+Edge session displayed actual headlines, defaulted to India, persisted US
+Coming soon across routes and returned to India. Both320px states had no
+horizontal page overflow and no page errors.
+
+The earlier actual-data pass also exercised Save → Saved → detail → mode switch
+→ reload and read back the stored story with its original receipt and archive
+marker. Isolated persistence tests independently reopen the file; no actual
+server-restart durability or human usability acceptance is inferred. Actual-data
+screenshots remain private, not publicly redistributed publisher material.
+Mint's personal/noncommercial RSS terms do not authorize a new public feed
+deployment. The following GDELT failures are retained as historical evidence,
+not the current local source status.
 
 The first direct GDELT probe returned HTTP 429. A later real local API probe
 returned health/OpenAPI/categories 200, market quotes 503
@@ -207,7 +260,9 @@ one-minute cooldown and manually retry after a source failure. If source/schema
 or licensing changes, disable that feed rather than weaken validation. Preserve
 source receipt, rejected-row evidence and actual error logs.
 
-This session's active 30-minute reviews and 45-minute documentation schedules
+After the owner's +30-minute correction, architecture/design review schedules
+run every60minutes, documentation every75minutes and Verona every45minutes.
+These build-scoped schedules
 must stop when the build pauses. Private context, narration membership and
 credentials remain outside public Git/Pages. Local Verona narration must be
 checked by its terminal playback result; an open face or queued utterance is

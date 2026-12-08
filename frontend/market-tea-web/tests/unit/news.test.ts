@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { classify, fetchFeed, filterStories, isStale, parseFeed, parseSeenAt, safeSourceUrl } from "../../lib/news";
+import { RSS_CATALOG_URL, RSS_SOURCES } from "../../lib/rss-sources";
 
 const now = Date.parse("2026-12-08T08:00:00Z");
 // Isolated test metadata; never imported by application code or exported as news.
@@ -43,11 +44,52 @@ describe("source metadata boundary", () => {
     try { await expect(fetchFeed(new AbortController().signal)).rejects.toThrow("exceeded"); }
     finally { mock.mockRestore(); }
   });
+  it("preserves publisher excerpts, publication and observation times with explicit partial-feed receipts", () => {
+    const publisherArticle = { ...article, url: "https://www.livemint.com/test", publishedAt: "2026-12-08T06:00:00Z",
+      publisher: "Mint", excerpt: "Isolated publisher excerpt.", feedUrl: "https://www.livemint.com/rss/markets" };
+    const payload = { articles: [publisherArticle], receivedAt: "2026-12-08T07:58:00Z", skipped: 0,
+      source: "Mint RSS", sourceUrl: "https://www.livemint.com/rss", dataStatus: "publisher-rss-personal-use-not-realtime", market: "IN", marketExcluded: 2,
+      archived: true, feeds: [{ name: "Mint Companies", url: "https://www.livemint.com/rss/companies",
+        status: "unavailable", error: "Mint Companies: HTTP 503." }] };
+    const result = parseFeed(payload, now, true);
+    expect(result.stories[0]).toMatchObject({ publishedAt: "2026-12-08T06:00:00.000Z",
+      firstSeenAt: "2026-12-08T07:00:00.000Z", excerpt: publisherArticle.excerpt, publisher: "Mint", archived: true });
+    expect(result.receivedAt).toBe("2026-12-08T07:58:00.000Z");
+    expect(result.feeds?.[0].status).toBe("unavailable");
+    expect(result.marketExcluded).toBe(2);
+    expect(() => parseFeed({ ...payload, market: "US" }, now, true)).toThrow("invalid source provenance");
+    const duplicates = parseFeed({ ...payload, articles: [{ ...publisherArticle, publishedAt: "invalid" }, publisherArticle] }, now, true);
+    expect(duplicates.stories).toHaveLength(1);
+    expect(duplicates.skipped).toBe(1);
+    expect(() => parseFeed({ ...payload, dataStatus: "realtime" }, now, true)).toThrow("invalid source provenance");
+    expect(() => parseFeed({ ...payload, articles: [{ ...publisherArticle, publishedAt: "invalid" }] }, now, true)).toThrow("No returned stories");
+    expect(() => parseFeed({ ...payload, feeds: [{ ...payload.feeds[0], url: "https://example.com/rss" }] }, now, true)).toThrow("feed receipts");
+  });
   it("uses neutral concept context for unknown vocabulary instead of an invented explanation", () => {
     expect(classify("Unmatched test headline")).toEqual({ topic: "Economy", conceptId: "economy", matchedTerms: [] });
     const { stories } = parseFeed({ articles: [article] }, now);
     expect(filterStories(stories, "  EARNINGS ")).toHaveLength(1);
     expect(filterStories(stories, "", "Markets")).toHaveLength(0);
+  });
+  it("accepts reviewed second-publisher provenance and cross-listed channels, but rejects mismatched publishers and memberships", () => {
+    const source = RSS_SOURCES[3];
+    const publisherArticle = { ...article, url: "https://www.thehindubusinessline.com/test",
+      publishedAt: "2026-12-08T06:00:00Z", publisher: source.publisher, excerpt: "Isolated BusinessLine excerpt.",
+      feedUrl: source.url, feedUrls: [source.url, RSS_SOURCES[4].url] };
+    const payload = { articles: [publisherArticle], receivedAt: "2026-12-08T07:58:00Z", skipped: 0,
+      source: "Mint + BusinessLine RSS", sourceUrl: RSS_CATALOG_URL,
+      dataStatus: "publisher-rss-personal-use-not-realtime", market: "IN", marketExcluded: 0, feeds: [] };
+    const result = parseFeed(payload, now, true);
+    expect(result.stories[0]).toMatchObject({ publisher: "BusinessLine", feedUrls: [source.url, RSS_SOURCES[4].url] });
+    for (const invalid of [
+      { publisher: "Mint" },
+      { url: "https://example.com/test" },
+      { feedUrls: [source.url, RSS_SOURCES[0].url] },
+      { feedUrls: [RSS_SOURCES[4].url] },
+      { feedUrls: ["https://example.com/rss"] },
+    ]) {
+      expect(() => parseFeed({ ...payload, articles: [{ ...publisherArticle, ...invalid }] }, now, true)).toThrow("No returned stories");
+    }
   });
   it("fails explicitly on rate limits and malformed JSON without success-shaped fallbacks", async () => {
     const mock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("", { status: 429 }));

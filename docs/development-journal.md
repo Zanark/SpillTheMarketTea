@@ -2,6 +2,116 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-08, 15:15 IST - Six actual feeds, quiet Brief and sunrise/sunset navbar
+
+The owner rejected the Brief's permanent market/navigation labels, slogans,
+source diagnostics, swipe instructions and bottom disclaimer. Removed that
+clutter from the default home instead of deleting underlying capability:
+simple Refresh, icon menu for all routes/market/sources, collapsed RSS/search/
+topic panel, story receipts in disclosure and Sources. Actual failures remain
+visible. Added a quiet-default regression and retained short-height native menu
+scrolling; corrected the action dock's safe-area override and filter-height
+fallback during the scheduled rendered/architecture review.
+
+The owner also asked for all available RSS channels by default and a choice of
+individual feeds. Read BusinessLine's official directory and personal-use
+terms; its Markets/Companies/Economy XML returned current records. Enabled those
+three alongside Mint's three. Kept CNBC-TV18 disabled despite working current
+XML because redistribution/newsreader rights were not cleared; did not bypass
+Financial Express/Business Standard access denials or enable stale Moneycontrol.
+Chapter6 preserves exact enabled URLs, source/rights/access distinctions and
+the remaining candidates.
+
+Exact-URL deduplication must preserve all observed channel memberships.
+Otherwise a story first seen in Markets disappears under Companies. Added the
+membership union through source/domain/archive/API/browser validation. The RSS
+picker projects the retained response without another network request, defaults
+older preferences to all and survives synchronous save-before-next/reload.
+Unavailable/empty channels never substitute another feed.
+
+An actual combined receipt returned151 distinct Indian-scoped stories,30
+invalid/old exclusions and90 out-of-scope feed rows; all six feeds were available.
+A disposable unintercepted Edge context selected every channel by source-URL
+membership, saved and reopened actual news through Saved/reload/detail and
+checked320px containment with no page errors. Private desktop/mobile/filter
+captures were inspected. The first headline-text equality harness failed; a
+later direct comparison of the same URL confirmed repeated publisher whitespace
+collapses in rendered text. The passing check uses canonical source identity
+and awaited state. An intermediate diagnostic is not counted as qualification.
+
+The next owner correction was explicit: light/dark must be on the navbar,
+with the Career OS sunrise/sunset effect. Read that project's actual reference
+as read-only. Added a compact sea/sky scene, continuous counter-clockwise sun/
+moon and1200ms palette fade. This reader uses CSS color transitions rather than
+copying Career OS's full-page veil. Rapid changes recover the visible orbital
+phase; reduced motion switches instantly, hydration does not replay a sunrise
+and forced colors retain a visible text label. No new dependency, layout tween
+or swipe-transform animation was added.
+
+Final frontend lint/types and24 unit cases passed. The integrated browser
+suite passed17 development cases with one production-only case explicitly
+skipped; the new tests inspect intermediate colors/running orbit, keyboard
+sunset, rapid toggles, persistence,320px/reduced-motion/forced-color behavior.
+Backend39 cases/format passed after the source/archive changes. A separate
+actual-news light mobile rendering had no page errors or horizontal overflow;
+navbar/mobile images were inspected privately. These are not physical-device,
+screen-reader, performance or human-acceptance claims.
+
+Verona job0012 completed the quieter actual-feed update through the existing
+shared head. Candidate remains3101 with API5100; the original desk/main/Pages
+are not replaced and no new static deployment is performed. MT-15 records the
+finite reviewed-source selection slice; ongoing MT-08/13 gates remain open.
+This entry records local implementation/qualification before the following
+tracking reconciliation and authorized branch commit/push.
+
+## 2026-12-08, 14:36 IST - Actual local news and site-wide market scope
+
+The owner prioritised a complete local vertical slice with actual data and no
+new static deployment. GDELT had not supplied a usable feed in earlier checks.
+Probed offered RSS sources instead: Mint channels returned current records;
+Business Standard denied access and was not bypassed, Moneycontrol's sample was
+old, and ET's terms restricted aggregation. Read Mint's official RSS terms:
+personal, noncommercial newsreader use only, not public redistribution approval.
+No full article/paywall scraper, API key or fabricated fallback was added.
+
+Implemented a fixed-source RSS adapter with bounded XML/streams, DTD rejection,
+publisher/date validation, short attributed excerpts, parallel channel requests,
+explicit partial failures and a one-minute cache retaining its original receipt.
+The API now writes fetched metadata before returning it and exposes stored-detail
+lookup without ever fetching the caller-supplied URL. Its bounded JSON archive
+uses an exclusive process lock and temporary-file replacement; corrupt/oversized
+storage fails explicitly. This dependency-free local prototype keeps the
+IStoryArchive replacement boundary. It is not PostgreSQL or power-loss durability.
+
+Connected the actual home window, publication bylines, excerpts, source receipts
+and saved-detail reopening. An unintercepted disposable Edge context exercised
+actual headlines, Save/Saved/detail/mode/reload and API archive readback. The
+publisher excerpt is distinguished from existing deterministic concept notes;
+none of those notes becomes an article-specific factual summary.
+
+The owner then explicitly required India by default and a whole-site India/US
+selector, with only Coming soon for US. Added backward-compatible persisted
+market preference and a shared-shell route gate; US mode stops/aborts source
+requests and does not relabel Indian content. Replaced general RSS News with
+Economy and added conservative headline/excerpt Indian-market indicators.
+Out-of-scope rows are distinct from invalid/old rows. The actual scoped response
+returned47 articles,28 scope exclusions and30 rejected/old rows, all three feeds
+available. Actual320px India/US views had no page errors or horizontal overflow.
+These counts are one receipt, not fixed feed assertions or exhaustive coverage.
+
+All39 backend cases and formatting passed; frontend lint/types,23 unit cases
+and13 local-browser cases passed, with one static-export case explicitly skipped.
+The archive browser regression initially reloaded before Saved navigation
+completed; awaiting the actual URL fixed the harness, not the application.
+The short-height Sections menu regression also passes after waiting for native
+scroll completion. Physical touch/Safari/screen readers, production hosting and
+human design acceptance remain unverified. Actual-data captures stay private.
+
+Verona progress job0011 completed through the existing shared head; no voice or
+head settings changed. Requested schedule intervals are now architecture60m,
+documentation75m, Verona45m and design60m. The earlier public desk/main runtime
+remain untouched; the local candidate is still the active port3101 lane.
+
 ## 2026-12-08, 13:45 IST - Reconciled delivery lanes and operating instructions
 
 The review fixes were committed and pushed as

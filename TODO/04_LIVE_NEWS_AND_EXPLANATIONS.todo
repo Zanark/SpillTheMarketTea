@@ -1,7 +1,7 @@
 ID: MT-04
 Issue: https://github.com/Zanark/SpillTheMarketTea/issues/4
 Title: Actual news metadata and safe explanation modes
-Status: IN_PROGRESS
+Status: DONE
 Milestone: M01
 Dependencies: MT-01
 Purpose: Show actual current provider observations with source evidence and bounded educational context.
@@ -15,7 +15,9 @@ Acceptance criteria:
 - First-seen time is not mislabeled as publication time.
 - Modes preserve source facts and disclose headline-only evidence.
 - Source terms and limitations are documented.
-Completion evidence: Stream-bounded GDELT adapters, validation/dedup, receipt preservation and three disclosed concept modes implemented/tested. Official API/terms reviewed; actual direct and local API source checks rate-limited. Successful live retrieval and real-time qualification remain unverified.
+Completion evidence: Actual Mint and BusinessLine Markets/Companies/Economy RSS now populates the local reader with headlines, bounded publisher excerpts and separate publication/observation receipts. Official personal/noncommercial terms reviewed; no full-article scraping or public feed deployment. Actual API/Edge flow exercised without transport interception, including all six channel choices, saving/detail/reload. Three disclosed deterministic concept modes remain separate from publisher evidence. RSS/source/archive regressions are included in39 backend and24 frontend unit cases;17 development-browser cases pass. Guaranteed real-time delivery, full-article authoring and licensed prices are not claimed. MT-15 records source research and cross-listed membership.
 Completion log:
 - 2026-12-08: Candidate selected for investigation, not exchange-grade real-time qualification.
 - 2026-12-08: Implemented actual-source boundary with no synthetic fallback; actual API returns explicit 503 SOURCE_RATE_LIMITED.
+- 2026-12-08: Superseded failing local GDELT source with offered Mint RSS for personal local reading. Actual Indian-scoped response returned47 records; partial/all-source failures and invalid/old/out-of-scope records remain explicit.
+- 2026-12-08: Expanded to reviewed BusinessLine channels; actual combined receipt returned151 distinct stories with all six feeds available, not a fixed-size or real-time guarantee.

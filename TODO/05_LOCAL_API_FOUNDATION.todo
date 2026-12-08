@@ -1,7 +1,7 @@
 ID: MT-05
 Issue: https://github.com/Zanark/SpillTheMarketTea/issues/5
 Title: .NET modular backend and live-source boundary
-Status: IN_PROGRESS
+Status: DONE
 Milestone: M01
 Dependencies: MT-01
 Purpose: Establish a thin API, framework-independent application/domain and replaceable source adapter.
@@ -14,8 +14,10 @@ Acceptance criteria:
 - Solution builds and API contract/failure tests pass.
 - Domain has no ASP.NET, EF Core or provider SDK dependency.
 - No success-shaped fixture fallback or credential-bearing frontend setting exists.
-Completion evidence: Five-project solution, actual-source list, health/OpenAPI/categories and entitlement failure implemented; 24 tests and formatting pass, including six origin-integration cases. Exact GET-only CORS origins cover the original port3100 reader and current port3101 review lane, with unrelated origins/ports excluded. Actual loopback routes were previously exercised. Separate source-detail contract remains unimplemented; origin tests do not establish provider availability.
+Completion evidence: Five-project modular solution implements current source list, stored-story detail lookup, health/OpenAPI/categories and explicit entitlement failures. Actual local Mint/BusinessLine RSS ingestion and detail receipts exercised;39 backend tests and formatting pass. Exact GET-only CORS covers3100/3101; non-loopback callers are rejected. IStoryArchive uses bounded single-process ignored JSON storage with explicit corruption/ownership failures. Exact-URL grouping retains every observed feed membership through storage/projection. This completes the local foundation, not PostgreSQL ingestion, accounts, full article fetching or production operations.
 Completion log:
 - 2026-12-08: Installed .NET 10 SDK verified.
 - 2026-12-08: Built/tested modular API; linked deadline covers stalled response bodies and preserves caller cancellation.
 - 2026-12-08: Reproduced both missing port3101 browser-access headers; corrected exact loopback origins and verified all24 tests plus formatting.
+- 2026-12-08: Added RSS cache/partial receipts, archive persistence and non-fetching lookup endpoint; verified actual47-record Indian-market API response and39 focused/backend regression cases.
+- 2026-12-08: Added publisher-aware BusinessLine channels and membership union; preserved existing architecture, bounded requests and explicit partial failures.

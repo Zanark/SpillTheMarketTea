@@ -1,5 +1,79 @@
 # Architecture review record
 
+## 2026-12-08, 15:15 IST - Quiet multi-source reader and orbital theme
+
+Continued the requested candidate-wide review across provider/storage lifecycle,
+API composition, domain/application/source/archive contracts, validation and
+source tests, gesture/queue ownership, routes/detail/Learn/About, CSS, delivery
+configuration, tracking synchronizer and operating instructions. New source
+research is in chapter6; this is not a claim about dependencies, unseen code,
+production hosting or the entire handbook roadmap.
+
+Retained the modular monolith and fixed reviewed upstreams. Expansion to
+BusinessLine exposed a semantic deduplication requirement: one source URL may
+belong to several channels. Group by canonical URL, union observed memberships,
+retain one original representative and project channel selection locally.
+Validate host/publisher/feed together; keep legacy Mint archive compatibility.
+An empty channel must not silently show another channel. Database ingestion and
+an editable rights registry remain separate work, not an unrestricted RSS proxy.
+
+The requested minimal Brief removes permanent diagnostic/slogan/navigation
+clutter, not features or failures. All routes, scope and source information stay
+in the icon menu; the filter icon reveals RSS/search/topics. Receipts move into
+disclosure/Sources. Fixed the Brief action dock's safe-area override and added
+a `vh` fallback before the filter panel's `dvh` limit. Post-change short-height,
+quiet-default and RSS cases passed. Actual desktop/mobile/filter views were
+inspected privately, not published as licensed illustrations.
+
+The owner's subsequent navbar correction supersedes the earlier menu placement
+for theme. Read Career OS's actual reference; adapted its continuous orbital
+sun/moon to a1200ms local CSS palette fade. Transient motion is independent of
+persisted reader state. Rapid toggles recover a matrix angle within its travel
+interval; timers clean up, initial hydration stays still, reduced motion is
+instant and forced colors retain a readable label. No full-page overlay,
+animation dependency or theme-induced layout/swipe transition was introduced.
+
+Qualification: final frontend lint/types,24 unit cases and17 development-browser
+cases passed; one production-only case skipped. Backend39 cases/format passed
+after the last backend change. Separate actual API/Edge runs verified six-channel
+membership, saving/reload/detail and320px light rendering without page errors.
+The first rendered-title equality diagnostic failed; a later direct same-URL
+comparison confirmed collapsed repeated whitespace. Canonical source identity
+is the selection contract, not rendered string spacing.
+
+No new static deployment, public RSS rights, real-time guarantees, licensed
+prices, permanent archive, physical touch/Safari/screen-reader qualification or
+human visual acceptance is inferred.
+
+## 2026-12-08, 14:36 IST - Local source, persistence and target-market boundary
+
+Kept the modular monolith and replaced only the default local source adapter,
+not the application/domain dependency direction. Mint RSS's personal-use scope
+motivates loopback hosting, attributed bounded excerpts and no new public feed
+deployment. Fixed upstreams, strict XML/date/body limits, per-feed failures and
+receipt-preserving shared cache avoid both arbitrary scraping and freshness
+laundering. The older GDELT adapter remains available/tested, not a hidden fallback.
+
+The local JSON archive is an explicitly bounded single-process prototype:
+1,000 fetched records/five MB, serialized access, exclusive owner and file
+replacement. Tests reopen persisted records and preserve corrupt files rather
+than resetting them. API tests inject independent in-memory storage, so fixtures
+cannot contaminate the real archive. PostgreSQL, backup and power-loss guarantees
+are not inferred. Lookup is storage-only, never an arbitrary URL fetch.
+
+Applied the owner's India/US choice at the shared shell/provider boundary.
+US coverage is unimplemented, so it displays Coming soon on every route and
+suppresses source calls; it cannot expose Indian educational pages as US data.
+Indian relevance is separately scoped before topic association. Valid foreign
+records become counted exclusions, not source failures or renamed Indian news.
+Invalid earlier duplicates cannot suppress later valid metadata.
+
+Qualification:39 .NET cases/format,23 frontend unit cases/lint/types and13 local
+browser cases passed; production-only hosting skipped. An actual unintercepted
+API/Edge pass returned47 scoped records and checked both320px market states.
+The keyword policy is incomplete by design and no physical-device, human or
+commercial/public distribution qualification is claimed.
+
 ## 2026-12-08, 13:29 IST - Candidate-wide boundary review
 
 Reviewed the current tracked first-party inventory against the handbook-derived
