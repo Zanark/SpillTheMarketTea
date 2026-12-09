@@ -275,14 +275,17 @@ for (const width of [1280, 320]) {
     await page.goto("./");
     const opening = page.locator(".story-opening");
     await expect(opening.locator("h2")).toHaveText(articles[0].title);
-    const geometry = () => opening.evaluate(element => {
-      const top = element.getBoundingClientRect().top;
-      return {
-        category: element.querySelector(".topic-label")!.getBoundingClientRect().top - top,
-        headline: element.querySelector("h2")!.getBoundingClientRect().top - top,
-        height: element.getBoundingClientRect().height,
-      };
-    });
+    const geometry = async () => {
+      await expect(page.locator(".reading-deck")).toHaveAttribute("aria-busy", "false");
+      return opening.evaluate(element => {
+        const top = element.getBoundingClientRect().top;
+        return {
+          category: element.querySelector(".topic-label")!.getBoundingClientRect().top - top,
+          headline: element.querySelector("h2")!.getBoundingClientRect().top - top,
+          height: element.getBoundingClientRect().height,
+        };
+      });
+    };
     const original = await geometry();
     await expect(opening.locator(".stock-impacts")).toHaveCount(0);
     for (const count of [1, 3]) {
@@ -381,14 +384,21 @@ test("navbar theme remains accessible at 320px with reduced motion and forced co
 
 test("searches and filters current results and never invents market quotes", async ({ page }) => {
   await page.goto("./");
+  await expect(page.locator(".story-count")).toHaveText("1 / 3 stories");
   await page.getByLabel("Search and filter news", { exact: true }).click();
   await page.getByRole("searchbox", { name: "Search current headlines" }).fill("RBI");
+  await expect(page.locator(".story-count")).toHaveText("1 / 1 story");
+  await expect(page.getByRole("button", { name: "Previous story", exact: true })).toBeDisabled();
   await expect(page.getByRole("heading", { name: payload.articles[1].title })).toBeVisible();
   await expect(page.getByRole("heading", { name: payload.articles[0].title })).toHaveCount(0);
   await page.getByRole("searchbox").fill("");
+  await expect(page.locator(".story-count")).toHaveText("1 / 3 stories");
   await page.getByRole("button", { name: "Companies", exact: true }).click();
+  await expect(page.locator(".story-count")).toHaveText("1 / 1 story");
   await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
   await expect(page.getByRole("heading", { name: payload.articles[1].title })).toHaveCount(0);
+  await page.getByRole("searchbox").fill("no matching isolated record");
+  await expect(page.locator(".story-count")).toHaveText("0 stories shown");
   await navigate(page, "Markets");
   await expect(page.getByText("No authorized real-time price feed is connected.", { exact: false })).toBeVisible();
   await expect(page.getByText("Unavailable", { exact: true })).toHaveCount(3);
@@ -401,6 +411,7 @@ test("provider rate-limit shows an honest empty state", async ({ page }) => {
   await expect(page.getByRole("alert").filter({ hasText: "rate-limiting" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "No news available right now." })).toBeVisible();
   await expect(page.locator(".swipe-story,.story-card")).toHaveCount(0);
+  await expect(page.locator(".story-count")).toHaveText("0 stories shown");
   await page.getByRole("link", { name: "Market data status", exact: true }).click();
   await expect(page.getByText("Unavailable", { exact: true })).toHaveCount(3);
   await expect(page.getByRole("button", { name: "Refresh in <1m", exact: true })).toBeDisabled();
@@ -485,6 +496,116 @@ test("saves idempotently, advances one story, and undoes navigation without dele
   await page.getByRole("button", { name: "Next story", exact: true }).click();
   await expect(page.getByRole("heading", { name: "That's this response." })).toBeVisible();
   await expect(page.locator(".swipe-story")).toHaveCount(0);
+});
+
+test("outside Previous revisits every passed story and the visible counter never loops past either boundary", async ({ page }) => {
+  await page.goto("./");
+  const previous = page.getByRole("button", { name: "Previous story", exact: true });
+  const next = page.getByRole("button", { name: "Next story", exact: true });
+  const count = page.locator(".story-count");
+  await expect(count).toHaveText("1 / 3 stories");
+  await expect(previous).toBeDisabled();
+  await expect(page.locator(".swipe-story").getByRole("button", { name: "Previous story", exact: true })).toHaveCount(0);
+  await next.click();
+  await next.click();
+  await expect(count).toHaveText("3 / 3 stories");
+  await expect(previous).toBeEnabled();
+  await previous.focus();
+  await page.keyboard.press("Enter");
+  await expect(count).toHaveText("2 / 3 stories");
+  await expect(previous).toBeEnabled();
+  await expect(previous).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeFocused();
+  await expect(previous).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Undo", exact: true })).toBeDisabled();
+  await next.click();
+  await next.click();
+  await next.click();
+  await expect(page.getByRole("heading", { name: "That's this response." })).toBeVisible();
+  await expect(count).toHaveText("3 / 3 stories");
+  await expect(next).toBeDisabled();
+  await previous.click();
+  await expect(page.getByRole("heading", { name: payload.articles[2].title })).toBeVisible();
+  await expect(count).toHaveText("3 / 3 stories");
+  await expect(next).toBeEnabled();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("market-tea.reader.v1")!).saved)).toEqual([]);
+});
+
+test("carousel motion follows Next, Save and Previous, ignores repeated input and settles on reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("./");
+  await expect(page.locator(".swipe-story")).toBeVisible();
+  await page.evaluate(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function(this: Element, keyframes, options) {
+      const animation = animate.call(this, keyframes, options);
+      if (this.matches(".swipe-stage > *")) animation.pause();
+      return animation;
+    };
+  });
+  const card = page.locator(".swipe-story");
+  const deck = page.locator(".reading-deck");
+  const translation = (last = false) => card.evaluate((element, last) => {
+    const effect = element.getAnimations()[0]?.effect;
+    if (!(effect instanceof KeyframeEffect)) throw new Error("Expected an actual carousel animation.");
+    const frames = effect.getKeyframes();
+    return new DOMMatrix(String(frames[last ? frames.length - 1 : 0].transform)).m41;
+  }, last);
+  const finish = () => card.evaluate(element => element.getAnimations()[0].finish());
+  await page.getByRole("button", { name: "Next story", exact: true }).click();
+  await expect(card).toHaveAttribute("data-motion", "exit");
+  expect(await translation(true)).toBeGreaterThan(0);
+  await expect(page.locator(".story-count")).toHaveText("1 / 3 stories");
+  await page.locator(".reading-actions").evaluate(element => {
+    element.querySelectorAll("button").forEach(button => button.click());
+  });
+  await finish();
+  await expect(page.getByRole("heading", { name: payload.articles[1].title })).toBeAttached();
+  await expect(card).toHaveAttribute("data-motion", "enter");
+  expect(await translation()).toBeLessThan(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(deck).toHaveAttribute("aria-busy", "false");
+  await expect(page.locator(".story-count")).toHaveText("2 / 3 stories");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.getByRole("button", { name: `Save ${payload.articles[1].title}`, exact: true }).click();
+  expect(await translation(true)).toBeLessThan(0);
+  await finish();
+  await expect(page.getByRole("heading", { name: payload.articles[2].title })).toBeAttached();
+  expect(await translation()).toBeGreaterThan(0);
+  await finish();
+  await expect(deck).toHaveAttribute("aria-busy", "false");
+  await page.getByRole("button", { name: "Previous story", exact: true }).click();
+  expect(await translation(true)).toBeLessThan(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(deck).toHaveAttribute("aria-busy", "false");
+  await expect(page.locator(".story-count")).toHaveText("2 / 3 stories");
+  await page.getByRole("button", { name: "Previous story", exact: true }).click();
+  await expect(page.locator(".story-count")).toHaveText("1 / 3 stories");
+  expect(await card.evaluate(element => element.getAnimations().length)).toBe(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("market-tea.reader.v1")!).saved)).toEqual([payload.articles[1].url]);
+});
+
+test("filtering cancels an outgoing card and resets response-local history and count", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.locator(".swipe-story")).toBeVisible();
+  await page.locator(".reading-actions button:last-child").evaluate(button => {
+    if (!(button instanceof HTMLButtonElement)) throw new Error("Expected Next story.");
+    button.click();
+    const animation = document.querySelector(".swipe-story")!.getAnimations()[0];
+    animation.pause();
+    animation.addEventListener("cancel", () => { document.documentElement.dataset.carouselCanceled = "true"; });
+  });
+  await page.getByLabel("Search and filter news", { exact: true }).click();
+  await page.getByRole("searchbox", { name: "Search current headlines" }).fill("RBI");
+  await expect(page.locator("html")).toHaveAttribute("data-carousel-canceled", "true");
+  await expect(page.locator(".reading-deck")).toHaveAttribute("aria-busy", "false");
+  await expect(page.getByRole("heading", { name: payload.articles[1].title })).toBeVisible();
+  await expect(page.locator(".story-count")).toHaveText("1 / 1 story");
+  await expect(page.getByRole("button", { name: "Previous story", exact: true })).toBeDisabled();
+  await page.getByRole("searchbox").fill("");
+  await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
+  await expect(page.locator(".story-count")).toHaveText("1 / 3 stories");
 });
 
 test("horizontal mouse drags follow swipe directions; vertical, cancelled and blurred gestures do not act", async ({ page }) => {
@@ -669,10 +790,14 @@ test("all RSS feeds are default; channel selection survives save/reload and neve
   const picker = page.getByRole("combobox", { name: "RSS feed" });
   await expect(picker).toHaveValue("all");
   await expect(picker.locator("option")).toHaveCount(7);
+  await expect(page.locator(".story-count")).toHaveText("1 / 2 stories");
   await page.getByRole("button", { name: "Next story", exact: true }).click();
   await expect(page.getByRole("heading", { name: businessLine.title })).toBeVisible();
+  await expect(page.locator(".story-count")).toHaveText("2 / 2 stories");
   await picker.selectOption(RSS_SOURCES[1].url);
   await expect(page.getByRole("heading", { name: mint.title })).toBeVisible();
+  await expect(page.locator(".story-count")).toHaveText("1 / 1 story");
+  await expect(page.getByRole("button", { name: "Previous story", exact: true })).toBeDisabled();
   await page.getByRole("button", { name: `Save ${mint.title}`, exact: true }).click();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("market-tea.reader.v1")!).selectedFeed)).toBe(RSS_SOURCES[1].url);
   await page.reload();
@@ -684,6 +809,8 @@ test("all RSS feeds are default; channel selection survives save/reload and neve
   await expect(page.getByRole("heading", { name: mint.title })).toHaveCount(0);
   await picker.selectOption(RSS_SOURCES[2].url);
   await expect(page.getByRole("heading", { name: "No matching prepared stories." })).toBeVisible();
+  await expect(page.locator(".story-count")).toHaveText("0 stories shown");
   await picker.selectOption("all");
   await expect(page.getByRole("heading", { name: mint.title })).toBeVisible();
+  await expect(page.locator(".story-count")).toHaveText("1 / 2 stories");
 });

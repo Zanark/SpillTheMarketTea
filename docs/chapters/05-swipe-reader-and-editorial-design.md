@@ -7,6 +7,23 @@
 
 ## Candidate implementation receipt
 
+**December9 reversible carousel and count:** an outside Previous story button
+now revisits every passed item in the current response, including from its end
+screen. A visible current/total sits opposite it. Counts follow prepared,
+selected-feed/search/topic results; an empty selection shows zero, and loading
+does not guess. No automatic looping, persistent cross-refresh history or
+bookmark deletion is introduced. The existing left-save/right-next contract,
+one-step Undo and all explanation/source access remain intact.
+
+The12 related browser cases and52frontend units/lint/types pass. An actual,
+unintercepted seven-ready-story response supports repeated back/forward and
+right-swipe navigation; the exit animation starts at the same180px displacement
+as the held drag. No page errors or writer requests occurred. Desktop dark and
+320px light captures were inspected privately with visible outside controls,
+no page overflow and the reserved badge track intact. This is local agent
+qualification, not physical-touch, screen-reader or human visual acceptance.
+The production export and public Pages redesign gates remain open.
+
 **December9 badge appearance and coverage:** the owner requested square badges
 with colored glow and a solid arrow after the instrument name, then pointed out
 that a real Sensex/Nifty/Eternal story showed none. The earlier ten-company
@@ -182,6 +199,7 @@ details also live at `/about/`. Search/filter/status controls currently live in
 ```text
 Compact masthead       Sunrise/sunset theme | Icon menu: all routes / Market
 Refresh                Filter icon: RSS / Search / Topics
+Previous story         Current / total prepared stories
 ------------------------------------------------
 One story
   Topic, original headline, source and index time
@@ -193,6 +211,45 @@ One story
 ------------------------------------------------
 Save / Next / Undo
 ```
+
+### Returning without losing the reading rhythm
+
+The owner's correction was concrete: Next must not make a story unreachable.
+The card order already existed, so the solution is a reversible cursor rather
+than a second archive or a duplicate stack of article DOM. Previous is above
+and outside the card, not hidden among its explanations. It can be activated
+repeatedly with native keyboard controls; it retains focus while another
+previous item remains available. At the first story it becomes disabled and
+focus moves to that story's heading. Next, Save and Undo retain their existing
+heading focus. Navigation brings the outside toolbar back into view instead
+of scrolling only the headline past the new controls.
+
+Next exits right and enters from the left. Save and Previous exit left and
+enter from the right. The190ms exit and280ms arrival use bounded native Web
+Animations, not an animation dependency, automatic rotation or cloned accessible
+slides. The outgoing frame starts at the actual drag displacement before
+releasing capture, avoiding a snap back to zero. A cancelled drag settles with
+a short CSS transform transition; inset direction cues no longer change the
+text's available width. Vertical pan/pinch zoom and interactive-target guards
+are unchanged.
+
+One operation owns the animation and action lock. Busy controls use
+`aria-disabled` plus the semantic lock, preserving focus while rejecting rapid
+duplicate input. The deck exposes its busy state and announces the resulting
+position through the existing status. A successful save is persisted before
+navigation; a failed write keeps the story and shows the existing error.
+Reduced motion bypasses automatic motion, including when enabled mid-flight.
+Unmount/filter replacement cancels the owned animation and callback so an old
+completion cannot advance the new selection.
+
+The first badge-layout run measured transforms during arrival, not resting
+geometry. Waiting for the deck's real settled state restores exact equality
+at1280px and320px; no tolerance was added. The first repeated-keyboard case
+pressed Previous while arrival still marked it busy. The corrected test waits
+for the enabled control, then verifies focus and repeated navigation. Separate
+tests deliberately repeat input while busy and confirm that it cannot skip a
+second card. Animation timings remain candidate parameters, not a measured
+frame-rate or human-comfort guarantee.
 
 ### Sunrise/sunset theme: reference and adaptation
 
@@ -340,14 +397,15 @@ bounded session queue and one active ID for the current feed generation; derive
 matching entries from the existing validated feed. Search/filter changes form a
 new selection and reset the reading position intentionally. Do not silently hide
 all saved stories from home or wrap at the end and make old stories look new.
-At the end, show completion with Undo, refresh and other sections available.
+At the end, show completion with Previous, Undo, refresh and other sections
+available. Previous returns to the last story; no extra card is counted.
 
 Separate three responsibilities:
 
 | Owner | State and responsibility |
 | --- | --- |
 | TeaProvider | Validated feed, source state, refresh/cooldown, URL library and theme |
-| Deck state | Current/remaining IDs, selection identity, one-step undo and action lock |
+| Deck state | Frozen response IDs, reversible cursor/count, selection identity, one-step undo and action lock |
 | Gesture presentation | Pointer intent, displacement, cancellation and reduced-motion transition |
 
 Bookmark commands need an idempotent `save`, distinct from the existing toggle.
@@ -360,6 +418,8 @@ Undo should restore the immediately previous reading position, not silently
 delete a bookmark. Removal remains an explicit existing Saved action. A one-step
 undo does not justify retaining an unbounded headline history or replaying a
 story after its source response has been invalidated.
+Repeatable Previous is independent of that one-step Undo. It clears an obsolete
+Undo pointer, revisits only this response and never removes a saved link.
 
 The current provider intentionally clears feed data on refresh and after failure.
 It refreshes successful visible sessions at five minutes. Therefore an initial
@@ -421,6 +481,11 @@ These are platform/standard evidence, not proof this app has passed them:
    axis constraints, direction locking, momentum and callbacks for comparison.
 9. [web.dev viewport units](https://web.dev/blog/viewport-units):
    large/small/dynamic viewports, scrollbar width and virtual-keyboard caveats.
+10. [WAI-ARIA carousel pattern](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/):
+    explicit previous/next controls and avoiding inaccessible duplicate or
+    automatically changing slides; consulted December9. This app retains
+    article semantics and its reader-specific heading focus, not a claim of
+    complete APG or screen-reader conformance.
 
 Public documentation copies only original project prose and links to sources.
 Private cross-project discussions and their screenshots are not redistributed.

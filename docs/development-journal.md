@@ -2,6 +2,48 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-09 - Next no longer means gone
+
+After the instrument badges, the owner wanted to return to a story they had
+passed, with an outside back button and a proper left/right carousel feel.
+Then came a second small but important request: show how many cards are in
+the Brief. The reader already kept its response's ordered URLs; it had only
+exposed one-step Undo. Reusing that order made repeatable Previous possible
+without another archive or a growing copy of the news.
+
+I kept the existing gesture meanings. Right still advances; left still saves
+before advancing. Previous gets its own visible button above the card, beside
+the current/total count. At the end it returns to the last story, and the total
+never grows an imaginary extra card. Changing the feed, search or topic begins
+a new selection; this is not yet a permanent reading history.
+
+The motion needed more care than adding a class. A released card should leave
+from where the finger or mouse has taken it, not snap home before flying away.
+The exit now captures that transform first. Incoming and outgoing directions
+reverse for Previous, while a lock prevents an impatient repeated action from
+skipping another story. Failed saving still means no navigation. Reduced motion
+uses the same commands immediately, and enabling it during motion settles the
+owned animation rather than leaving the reader busy.
+
+The first checks also exposed assumptions in the older tests. Exact badge
+geometry was being measured while the new card was still rotating and scaling;
+the corrected check waits for the real settled state and keeps exact equality.
+The first keyboard case pressed Previous while the control was explicitly
+busy. Waiting for availability made the intended repeatable-focus check honest;
+a separate case deliberately repeats input during motion and confirms it is
+ignored. Filter changes during a paused outgoing animation cancel the old
+callback and reset the new count.
+
+All12 related browser cases and52frontend units/lint/types passed. A separate
+browser used the actual prepared news response, not intercepted fixtures: seven
+stories were available at that observation, repeated back/forward worked, and
+the right-swipe exit started at the same180px displacement as the drag.
+Desktop dark and320px light captures showed both outside controls without page
+overflow. No writer request or page error occurred. Real touch, Safari,
+screen-reader and owner visual acceptance remain open, as do the existing
+production-export and reviewed PDF/offline-edition gates. No public deployment
+is part of this slice.
+
 ## 2026-12-09 - The missing badges were not just a styling problem
 
 The owner wanted square, softly glowing stock badges with arrows after the

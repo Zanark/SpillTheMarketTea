@@ -119,6 +119,53 @@ or route-fixed topic. It is not full-text web search or persisted history.
 
 ## Time, backpressure and ownership
 
+### A reversible cursor, not a disappearing queue
+
+`StoryDeck` freezes the selected response's source-URL order once per mount.
+For n prepared stories, its zero-based cursor stays in [0,n]. Positions below n
+identify one active story; n is the explicit end screen. Next increments the
+cursor, Save increments only after the existing idempotent storage command
+succeeds, and Previous decrements it. Previous never wraps below zero, and Next
+never wraps from the end. Keeping IDs rather than removing cards makes every
+passed story revisitable without copying publisher content into another store.
+The order occupies O(n) space; each cursor update is O(1), with the existing
+active-story lookup O(n) over the bounded response.
+
+The visible counter is min(cursor+1,n) / n. For three stories, advancing from
+the third shows the end screen with 3 / 3, not an imaginary fourth card.
+Previous then returns to the third, still 3 / 3. No matching stories renders
+zero outside the deck; loading does not assert a known total. RSS selection,
+search, topic or a replacement response remounts this cursor. This is bounded
+response-local revisiting, not a persisted history or permission to retain stale
+cards after refresh.
+
+One-step Undo remains a separate recovery pointer. Previous clears it so an
+old forward action cannot jump unexpectedly after browsing backward. Neither
+command removes bookmarks. For example, save story A, advance past B, then use
+Previous twice: A is visible and remains saved. Removing it still requires the
+explicit Saved action.
+
+Animation is subordinate to this cursor. A lock spans the outgoing and incoming
+phases, while the visible count changes when the new story is committed.
+The outgoing frame starts from the actual drag transform before pointer cleanup.
+Reduced motion takes the same semantic path without animation; changing that
+preference mid-flight finishes the owned animation. Selection replacement
+cancels its callbacks instead of letting an old card move the new response.
+
+**Changed-condition retry:** replace the response while B is sliding out.
+The replacement starts at its first matching story and count, not the old
+cursor's target. The browser regression pauses the actual animation, changes
+the search, and observes cancellation and the new 1 / 1 state.
+
+<a id="carousel-q1"></a>
+**Predict:** after reaching the end of three stories, can Previous display
+4 / 3 or delete the last saved item? [Explanation](#carousel-a1).
+
+<a id="carousel-a1"></a>
+**Explanation:** no. The end sentinel is cursor3; decrementing selects index2,
+and min(2+1,3) remains3. Bookmark state belongs to TeaProvider and is not changed
+by navigation. [Return to question](#carousel-q1).
+
 Source time and receipt time are different fields. Five-minute staleness has a
 tested exact boundary. Only successful visible sessions refresh automatically;
 failure ends that loop. A pending AbortController identifies the current

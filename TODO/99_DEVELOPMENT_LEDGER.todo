@@ -1,5 +1,12 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-09 | Next no longer discards access to the response
+Action: Added external repeatable Previous, current/total prepared-story count, directional carousel motion and owned cancellation/reduced-motion handling; retained left-save/right-next, Undo and exact badge layout.
+Effect:52frontend units/lint/types and12 related browser cases pass. Actual seven-ready-story response passes repeated back/forward and native mouse release at the same180px drag displacement; desktop dark/320px light controls inspected privately, with no writer calls/page errors/overflow.
+Reason: Owner wanted to revisit Next-passed stories, a carousel feel and a visible Brief count. Reversible existing URL order avoids a second history archive. First geometry/keyboarding assertions sampled in-flight/busy states; corrected synchronization preserves exact layout and tests duplicate-input rejection separately.
+Limits: History resets on response/filter replacement; no persisted cross-refresh history or loop. Device/screen-reader/human acceptance, production export and PDF/offline editions remain open. No new Pages deployment.
+Evidence: MT-13; chapters3/5; December9 journal; StoryDeck and12 related reader.spec.ts cases; actual unintercepted3101reader.
+
 2026-12-09 | Named indices and ETERNAL finally appear above the story
 Action: Expanded reviewed matching to17equities/two indices with type/exchange/aliases, added square glowing badges and right-side direction triangles across news views, and separated dated reported movement from conditional interpretation.
 Effect: Actual requested BusinessLine story shows SENSEX/NIFTY/ETERNAL reported-up badges. All three fit320px without changing the fixed52px header track.79backend tests/format,52frontend units/lint/types and five affected browser cases pass; four badge cases pass again after final compact spacing. Actual opening/next/excerpt checks have no writer calls/page errors; final dark/light/mobile images inspected privately.

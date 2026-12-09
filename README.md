@@ -74,6 +74,11 @@ The local slice includes actual Mint and BusinessLine RSS headlines and brief pu
 publication/observation receipts, swipe reading, source-limited editorial briefings,
 search/topics, saved URLs, a bounded local story archive and light/dark themes.
 The Brief opens directly on the story with a simple **Refresh** button. Its
+**Previous story** button sits outside the card, beside a visible current/total
+count. Revisit passed stories repeatedly, including from the end of the response;
+Next and Save retain their right/left directions with short carousel transitions.
+Reduced motion switches immediately. History and count belong to the current
+prepared response and selected filters, not a permanent browsing archive. The
 filter icon opens search, topics and **RSS feed**: **All feeds** by default,
 or one of six Markets/Companies/Economy channels from the two publishers.
 The choice persists across reloads and applies to current-news sections.

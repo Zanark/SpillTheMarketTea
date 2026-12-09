@@ -12,6 +12,8 @@ Tasks:
 - Implement labelled non-swipe alternatives, gesture cancellation, selection/input guards, reduced motion and safe bookmark outcomes.
 - Qualify queue exhaustion, refresh invalidation, storage/capacity errors, route parity and no horizontal page overflow.
 - Keep category/headline anchors stable when stock badges appear, disappear or arrive after the card.
+- Provide repeatable Previous outside the story, a visible current/total count, and directional carousel transitions without reversing left-save/right-next.
+- Keep response-local history/count truthful through exhaustion, RSS/search/topic changes, failed saves, cancelled motion and reduced-motion changes.
 - Review actual desktop/mobile renderings with restrained typography and subtle frosted-glass chrome plus solid/contrast fallbacks.
 Acceptance criteria:
 - No existing feature or direct route is removed; every feature-inventory entry is reachable.
@@ -19,8 +21,11 @@ Acceptance criteria:
 - No invented observations, false live claims or article-specific explanation claims.
 - Isolated exact interaction tests and visual inspection precede any published redesign; device and human acceptance are recorded separately.
 - Badge presence/count never changes the Brief header's reserved badge-row height; all badges and their details remain reachable at320px without page overflow.
+- Previous revisits every passed story in the current selection, including from the end; no first/end wrap, stale Undo jump, bookmark removal or extra inference.
+- Count includes only prepared stories in the current filtered response. Empty shows zero, loading does not invent a total; rapid input cannot double-advance during motion.
 Completion evidence: Candidate runs with live updates at http://127.0.0.1:3101/ and actual Indian-scoped Mint/BusinessLine RSS via5100. Lint/types,24 unit cases and17 local-browser behavior cases pass, including native gesture cancellation, short-height icon menu, publisher excerpts/archived detail, persistent India/US/feed scope and navbar sunrise/sunset motion. Quiet Brief retains simple Refresh; filter icon reveals RSS/search/topics, menu keeps all routes/market/sources. Theme is directly on the navbar, per the latest owner correction, with continuous orbital sun/moon,1200ms palette fade, rapid retargeting and instant reduced-motion behavior. Actual desktop/320px Indian news and US views inspected without interception, page errors or overflow. Chapter5 records scope/limits. Production-export case skipped; real touch/Safari, screen readers and human acceptance remain open. Pages remains the original desk.
 Completion log:
+- 2026-12-09: Added external Previous, repeatable response-local back/forward and current/total count, including last-story recovery from the end. Added short directional exit/entry motion, drag-position continuity, non-layout-changing gesture cues, input locking, cancellation on selection/unmount and instant/dynamically enabled reduced motion. Keep keyboard focus on repeatable Previous; Next/Save/Undo retain heading focus and return the outside toolbar into view.52frontend unit cases/lint/types and12 related browser cases pass. Initial geometry assertions sampled a moving transform; now wait for settled geometry without weakening exact equality. Initial keyboard test pressed while the control was explicitly busy; wait for its enabled state before activating. Actual seven-ready-story browser response passed repeated back/forward and native mouse-swipe continuity at180px, with zero writer requests/page errors; desktop dark and320px light images inspected privately. History is not persisted across response/filter replacement. Physical touch/Safari/screen-reader/human acceptance and production-export qualification remain open; no Pages deployment.
 - 2026-12-08: Owner specified one-story swipe reading, newspaper-like material and frosted-glass direction.
 - 2026-12-08: Owner explicitly required preservation and access to every discussed feature.
 - 2026-12-08: Consulted complete active glass reference and primary gesture/accessibility/material documentation; registered 30-minute design review.

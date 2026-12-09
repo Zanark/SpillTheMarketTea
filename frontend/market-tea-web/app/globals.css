@@ -30,6 +30,18 @@ html{scroll-padding-top:110px}.editorial-shell{display:block;max-width:none}.mas
 .feed-picker{display:flex;flex-direction:column;gap:8px;font-size:12px;color:var(--muted)}.feed-picker select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--text);font:inherit}.reader-options[open] .reader-search{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);overflow-y:auto;overscroll-behavior:contain}.is-brief .reading-actions{bottom:calc(12px + env(safe-area-inset-bottom))}
 
 .tea-narrative .tea-hook{font-size:clamp(23px,3vw,30px);line-height:1.45;letter-spacing:-.025em;font-weight:550;max-width:40ch}
+.carousel-navigation{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;scroll-margin-top:90px}
+.carousel-previous{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 11px;background:transparent;border:1px solid var(--line);border-radius:4px;color:var(--muted);font-size:12px;white-space:nowrap}
+.carousel-previous:not(:disabled):hover{color:var(--text);background:var(--surface-raised)}
+.carousel-previous:disabled{cursor:default}
+.reading-deck button[aria-disabled=true]{cursor:progress;opacity:.55}
+.story-count{margin:0;color:var(--muted);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.story-count strong{color:var(--text);font-weight:550}
+.swipe-story{transition:transform .18s cubic-bezier(.2,.8,.2,1);transform-origin:50% 15%}
+.swipe-story:is([data-direction],[data-motion]){transition:none}
+.swipe-story[data-motion]{will-change:transform,opacity}
+.swipe-story[data-direction=save]{border-left:0;box-shadow:inset 4px 0 var(--blue)}
+.swipe-story[data-direction=next]{border-right:0;box-shadow:inset -4px 0 var(--blue)}
 .publisher-excerpt{margin:24px 0;padding:0 0 0 20px;border-left:2px solid var(--blue)}
 .publisher-excerpt figcaption,.editorial-context-label{color:var(--muted);font-size:11px;letter-spacing:.025em;margin-bottom:12px}
 .publisher-excerpt blockquote{margin:0;font-size:18px;line-height:1.85}

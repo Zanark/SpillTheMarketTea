@@ -1,5 +1,30 @@
 # Architecture review record
 
+## 2026-12-09 - Reversible reading without another data owner
+
+The owner requested repeatable back navigation, external controls, directional
+motion and a visible story count. Reviewed the continuous reader/gesture/save
+path and related tests. The existing response already owns bounded ordered IDs;
+a cursor can revisit them without a backend, copied story stack or persisted
+history schema. Zero is the first position and n is an explicit end sentinel.
+The total counts selected prepared stories, not pending/archive/provider totals.
+
+Keep idempotent persistence in TeaProvider and semantic navigation in StoryDeck.
+Previous clears stale one-step Undo but never deletes a save. Animation owns
+only presentation and a short action lock; it is cancelled when the deck is
+replaced, and reduced motion finishes or bypasses it. Starting from the actual
+drag transform avoids a discontinuity. Inset gesture cues preserve text width.
+One accessible active article avoids duplicate off-screen publisher content.
+
+52frontend units/lint/types and12 related browser cases pass, including exact
+resting badge geometry, save failures, captured gestures, filter cancellation,
+direction frames and reduced-motion changes. Actual news qualification observed
+seven prepared stories, repeated back/forward and continuous180px drag release,
+with no writer calls/page errors. Desktop dark/320px light controls were
+inspected privately. This is a bounded interaction review, not whole-repository
+security, physical-device, screen-reader or human acceptance. No API restart,
+extra model generation, public deployment or production-export claim.
+
 ## 2026-12-08 - Grounded writer and standalone host boundary
 
 The owner's rejection of hook-plus-excerpt Tea supersedes the earlier
