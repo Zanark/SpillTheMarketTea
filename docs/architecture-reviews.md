@@ -1,5 +1,30 @@
 # Architecture review record
 
+## 2026-12-09 - One artifact cannot qualify two deployment modes
+
+The local reader requires completed Tea/ELI5 and source/model receipts.
+The static reader has no account-backed writer or local parser; it must admit
+ordinary verified-structure RSS without pretending that an AI draft exists.
+Keep that mode boundary explicit instead of assigning `editorial.ready` to
+raw headlines or weakening the local publication gate.
+
+The same distinction applies to delivery. A test build containing a loopback
+API origin can qualify prepared-story interactions but cannot be the Pages
+artifact. The workflow now verifies that mode first, then builds browser RSS
+from a fresh checkout with no API origin. Only the latter is uploaded. This
+adds a build but prevents accidentally publishing a local-service dependency.
+
+Server and browser access also require different evidence. All eleven feed
+fetches failed from the actual Pages browser origin, despite earlier successful
+server XML probes. Manual personal XML import is an explicit fallback, not
+automatic coverage, redistribution clearance or proof of publisher origin.
+There is no hidden proxy, bundled news snapshot or synthetic story fallback.
+
+The owner separately selected no new Copilot calls while approving the local
+file-batch redesign. Preserve that exhausted allowance during upgrade and
+restart. Fake-process/file-flow tests can qualify orchestration and independent
+validation; they cannot qualify real multi-story model output, latency or tone.
+
 ## 2026-12-09 - Two independent preparation purposes, three reading depths
 
 The AKSI complaint exposed a category error: a small name directory answers

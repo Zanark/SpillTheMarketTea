@@ -77,9 +77,18 @@ describe("source metadata boundary", () => {
     expect(() => parseFeed({ ...payload, skipped: -1 }, now, true)).toThrow("invalid source provenance");
   });
   it("cancels oversized streamed responses rather than reading an unbounded body", async () => {
-    const mock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("x".repeat(1_000_001)));
-    try { await expect(fetchFeed(new AbortController().signal)).rejects.toThrow("exceeded"); }
-    finally { mock.mockRestore(); }
+    vi.stubEnv("NEXT_PUBLIC_API_ORIGIN", "http://127.0.0.1:5100");
+    const cancel = vi.fn();
+    const body = new ReadableStream({
+      start(controller) { controller.enqueue(new Uint8Array(8_000_001).fill(120)); },
+      cancel,
+    });
+    const mock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(body));
+    try {
+      await expect(fetchFeed(new AbortController().signal)).rejects.toThrow("exceeded");
+      expect(mock).toHaveBeenCalledExactlyOnceWith("http://127.0.0.1:5100/api/v1/stories", expect.objectContaining({ credentials: "omit" }));
+      expect(cancel).toHaveBeenCalledOnce();
+    } finally { mock.mockRestore(); vi.unstubAllEnvs(); }
   });
   it("accepts embedded completed Tea and keeps preparation failures out of the story list", () => {
     const prepared = withPreparedEditorial(article);
@@ -164,11 +173,14 @@ describe("source metadata boundary", () => {
     });
   });
   it("fails explicitly on rate limits and malformed JSON without success-shaped fallbacks", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_ORIGIN", "http://127.0.0.1:5100");
     const mock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("", { status: 429 }));
     try {
       await expect(fetchFeed(new AbortController().signal)).rejects.toThrow("rate-limiting");
       mock.mockResolvedValue(new Response("<html>error</html>", { status: 200 }));
       await expect(fetchFeed(new AbortController().signal)).rejects.toThrow("non-JSON");
-    } finally { mock.mockRestore(); }
+      expect(mock).toHaveBeenCalledTimes(2);
+      for (const [endpoint] of mock.mock.calls) expect(endpoint).toBe("http://127.0.0.1:5100/api/v1/stories");
+    } finally { mock.mockRestore(); vi.unstubAllEnvs(); }
   });
 });

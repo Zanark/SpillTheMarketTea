@@ -2,8 +2,10 @@
 /* eslint-disable react-hooks/set-state-in-effect -- Browser-only preference hydration and explicit persistence failures synchronize external storage after SSR. */
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { fetchFeed, isStale, NewsFeed, safeSourceUrl } from "../lib/news";
+import { apiOrigin, fetchFeed, isStale, NewsFeed, safeSourceUrl } from "../lib/news";
 import { RSS_SOURCES } from "../lib/rss-sources";
+import { browserRssFeed, fetchBrowserRss, readPersonalRss, snapshotReceipt, writePersonalRss } from "../lib/browser-rss";
+import { parseRss, RSS_MAX_BYTES, type RssSnapshot } from "../lib/rss-parser";
 
 type TeaState = {
   feed: NewsFeed | null; loading: boolean; error: string | null; refresh: () => void;
@@ -12,6 +14,10 @@ type TeaState = {
   saveWarning: string | null; canRefresh: boolean;
   market: "IN" | "US"; setMarket: (market: "IN" | "US") => void;
   selectedFeed: string; setSelectedFeed: (url: string) => void;
+  readyByFeed: Record<string, number>;
+  depthView: boolean; setDepthView: (enabled: boolean) => void;
+  browserOnly: boolean; importXml: (file: File, feedUrl: string) => Promise<void>;
+  importError: string | null; importNotice: string | null;
 };
 const TeaContext = createContext<TeaState | null>(null);
 const STORAGE_KEY = "market-tea.reader.v1";
@@ -24,6 +30,7 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [market, setMarketState] = useState<"IN" | "US">("IN");
   const [selectedFeed, setSelectedFeed] = useState("all");
+  const [depthView, setDepthView] = useState(false);
   const marketRef = useRef<"IN" | "US">("IN");
   const [storageError, setStorageError] = useState<string | null>(null);
   const [saveWarning, setSaveWarning] = useState<string | null>(null);
@@ -33,6 +40,20 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
   const controller = useRef<AbortController | null>(null);
   const lastAttempt = useRef(0);
   const mounted = useRef(false);
+  const browserOnly = !apiOrigin();
+  const snapshots = useRef<RssSnapshot[]>([]);
+  const storedFeeds = useRef(new Set<string>());
+  const [importError, setImportError] = useState<string | null>(null);
+  const [importNotice, setImportNotice] = useState<string | null>(null);
+  const [contentStorageError, setContentStorageError] = useState<string | null>(null);
+  const persistContent = useCallback((values: RssSnapshot[]) => {
+    try { writePersonalRss(values); }
+    catch {
+      // Remove a superseded copy instead of silently reopening it after a failed write.
+      try { sessionStorage.removeItem("market-tea.personal-rss.v1"); } catch { /* Storage is blocked. */ }
+      setContentStorageError("Personal RSS could not be stored in this tab (blocked storage or 2 MB limit). Reading works for this page; navigation/reload may lose content.");
+    }
+  }, []);
 
   const refresh = useCallback(() => {
     if (marketRef.current !== "IN" || controller.current || Date.now() - lastAttempt.current < 60_000) return;
@@ -44,9 +65,20 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
     setLoading(true);
     setError(null);
     // A previous response must never appear to be a newly refreshed feed.
-    setFeed(null);
+    if (!browserOnly) setFeed(null);
     const timer = setTimeout(() => active.abort(), 20_000);
-    fetchFeed(active.signal).then(result => {
+    const request = browserOnly ? fetchBrowserRss(active.signal).then(result => {
+      if (!mounted.current || controller.current !== active) return result.feed;
+      const current = new Set(result.snapshots.map(snapshot => snapshot.feedUrl));
+      const copies = snapshots.current.filter(snapshot => !current.has(snapshot.feedUrl)).filter(snapshot => {
+        try { parseRss(snapshot); return true; } catch { return false; }
+      });
+      snapshots.current = [...result.snapshots, ...copies];
+      storedFeeds.current = new Set(copies.map(snapshot => snapshot.feedUrl));
+      persistContent(snapshots.current);
+      return browserRssFeed(snapshots.current, result.feed.feeds ?? [], Date.now(), storedFeeds.current);
+    }) : fetchFeed(active.signal);
+    request.then(result => {
       if (mounted.current && controller.current === active) setFeed(result);
     }).catch((failure: unknown) => {
       if (mounted.current && controller.current === active) setError(active.signal.aborted
@@ -59,11 +91,20 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
         if (mounted.current) setLoading(false);
       }
     });
-  }, []);
+  }, [browserOnly, persistContent]);
 
   useEffect(() => {
     mounted.current = true;
     setNow(Date.now());
+    if (browserOnly) {
+      try {
+        snapshots.current = readPersonalRss();
+        storedFeeds.current = new Set(snapshots.current.map(snapshot => snapshot.feedUrl));
+        if (snapshots.current.length) setFeed(browserRssFeed(snapshots.current, snapshots.current.map(snapshot => snapshotReceipt(snapshot, true)), Date.now(), true));
+      } catch {
+        setContentStorageError("Personal RSS storage is unavailable, expired or invalid. No stored content was restored; import a current reviewed feed again.");
+      }
+    }
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -73,10 +114,12 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
           || !value.saved.every(id => typeof id === "string" && safeSourceUrl(id) === id)
           || (value.theme !== "dark" && value.theme !== "light")
           || ("market" in value && value.market !== "IN" && value.market !== "US")
+          || ("depthView" in value && typeof value.depthView !== "boolean")
           || ("selectedFeed" in value && value.selectedFeed !== "all"
             && !RSS_SOURCES.some(source => source.url === value.selectedFeed))) throw new Error("Invalid saved preferences");
         setSaved([...new Set<string>(value.saved)]);
         setTheme(value.theme);
+        if ("depthView" in value && typeof value.depthView === "boolean") setDepthView(value.depthView);
         if ("selectedFeed" in value && typeof value.selectedFeed === "string") setSelectedFeed(value.selectedFeed);
         if ("market" in value && (value.market === "IN" || value.market === "US")) {
           marketRef.current = value.market;
@@ -100,7 +143,28 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
       controller.current = null;
       lastAttempt.current = 0;
     };
-  }, [refresh]);
+  }, [refresh, browserOnly]);
+
+  const importXml = async (file: File, feedUrl: string) => {
+    setImportError(null); setImportNotice(null);
+    try {
+      if (!browserOnly || marketRef.current !== "IN" || controller.current) throw new Error("Wait for the current feed request before importing.");
+      if (file.size > RSS_MAX_BYTES) throw new Error("RSS XML exceeds the 1 MB limit.");
+      const snapshot: RssSnapshot = { feedUrl, xml: await file.text(), input: "xml-import", observedAt: new Date().toISOString() };
+      if (controller.current) throw new Error("A feed refresh started while reading this file. Wait, then import again.");
+      const parsed = parseRss(snapshot);
+      if (!mounted.current || marketRef.current !== "IN") return;
+      snapshots.current = [...snapshots.current.filter(item => item.feedUrl !== feedUrl).filter(item => {
+        try { parseRss(item); return true; } catch { return false; }
+      }), snapshot];
+      storedFeeds.current.delete(feedUrl);
+      const receipts = (feed?.feeds ?? []).filter(item => item.url !== feedUrl);
+      receipts.push(snapshotReceipt(snapshot));
+      setFeed(browserRssFeed(snapshots.current, receipts, Date.now(), storedFeeds.current));
+      persistContent(snapshots.current);
+      setImportNotice(`Imported ${parsed.stories.length} admitted story record(s); ${parsed.skipped} invalid/old and ${parsed.marketExcluded} outside Indian-market scope. This file is user-supplied, not proof of a successful direct browser fetch or authenticated publisher origin.`);
+    } catch (failure) { setImportError(failure instanceof Error ? failure.message : "The XML file could not be read."); }
+  };
 
   useEffect(() => {
     if (market === "IN" && feed && now && isStale(feed.receivedAt, now) && document.visibilityState === "visible") refresh();
@@ -114,9 +178,9 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     if (!ready || storageError) return;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved, theme, market, selectedFeed })); }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved, theme, market, selectedFeed, depthView })); }
     catch { setStorageError("Browser storage could not save your choices. This visit still works; reload may lose them."); }
-  }, [saved, theme, market, selectedFeed, ready, storageError]);
+  }, [saved, theme, market, selectedFeed, depthView, ready, storageError]);
 
   const setMarket = (next: "IN" | "US") => {
     marketRef.current = next;
@@ -150,7 +214,7 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
       return false;
     }
     const next = [...saved, id];
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved: next, theme, market, selectedFeed })); }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved: next, theme, market, selectedFeed, depthView })); }
     catch {
       setStorageError("Browser storage could not save this story. Your reading position has not changed.");
       return false;
@@ -158,11 +222,15 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
     setSaved(next);
     return true;
   };
+  const readyByFeed = useMemo(() => Object.fromEntries((feed?.feeds ?? []).map(receipt => [receipt.url,
+    feed!.stories.filter(story => (browserOnly ? Boolean(story.browserRss) : story.editorial?.status === "ready")
+      && (story.feedUrls ?? [story.feedUrl]).includes(receipt.url)).length])), [feed, browserOnly]);
   const visibleFeed = useMemo(() => feed && { ...feed, stories: feed.stories.filter(story =>
-    story.editorial?.status === "ready" && (selectedFeed === "all" || (story.feedUrls ?? [story.feedUrl]).includes(selectedFeed))) },
-  [feed, selectedFeed]);
-  return <TeaContext value={{ feed: visibleFeed, loading, error, refresh, saved, toggleSave, saveForLater, storageError, saveWarning,
-    selectedFeed, setSelectedFeed,
+    (browserOnly ? Boolean(story.browserRss) : story.editorial?.status === "ready") && (selectedFeed === "all" || (story.feedUrls ?? [story.feedUrl]).includes(selectedFeed))) },
+  [feed, selectedFeed, browserOnly]);
+  return <TeaContext value={{ feed: visibleFeed, loading, error, refresh, saved, toggleSave, saveForLater, storageError: [storageError, contentStorageError].filter(Boolean).join(" ") || null, saveWarning,
+    browserOnly, importXml, importError, importNotice,
+    selectedFeed, setSelectedFeed, readyByFeed, depthView, setDepthView,
     canRefresh: market === "IN" && !loading && now >= nextRefreshAt, theme, market, setMarket,
     toggleTheme: () => setTheme(previous => previous === "dark" ? "light" : "dark"), now, ready }}>{children}</TeaContext>;
 }

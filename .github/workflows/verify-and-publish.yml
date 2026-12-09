@@ -3,6 +3,10 @@ name: Verify and publish the reading desk
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - README.md
+      - docs/**
+      - TODO/**
   pull_request:
   workflow_dispatch:
 
@@ -19,6 +23,8 @@ jobs:
     timeout-minutes: 15
     env:
       NEXT_PUBLIC_BASE_PATH: /SpillTheMarketTea
+      NEXT_PUBLIC_API_ORIGIN: http://127.0.0.1:5100
+      MARKET_TEA_TEST_API: "1"
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -39,7 +45,30 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
         working-directory: frontend/market-tea-web
-      - run: npm run test:e2e
+      - run: npx playwright test reader.spec.ts
+        working-directory: frontend/market-tea-web
+
+  static:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NEXT_PUBLIC_BASE_PATH: /SpillTheMarketTea
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend/market-tea-web
+      - run: npx playwright test browser-rss.spec.ts
+        working-directory: frontend/market-tea-web
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
@@ -47,7 +76,7 @@ jobs:
 
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: verify
+    needs: static
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

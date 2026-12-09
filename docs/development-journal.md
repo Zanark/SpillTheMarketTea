@@ -5,6 +5,92 @@
 December9 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-09 - Files can be ready without buying another call
+
+The owner wanted a visible pipeline: collect stories, write an input file,
+process a batch, write an output file, then validate each result separately.
+It was not permission to renew the already exhausted Copilot allowance.
+When offered a bounded new batch or no calls, they chose none.
+
+That choice changed the migration itself. After qualifying the backend, I
+stopped only its identified local helper, backed up the archive and both
+caches, and started the new binary against the same content root. Its durable
+budget began at six calls already consumed out of six. Real source collection
+then staged two complete stories in a25,212-byte input within the configured
+four-story ceiling and prompt bound. No model launched, no output appeared,
+and no story-attempt journal was created. The cache bytes remained intact.
+Follow-up readback exposed a different gate: the newest window had no ready
+stories and known archived lookups returned404 despite healthy process/source
+receipts. Preserving bytes had not established usable compatibility. The exact
+identity/default boundary was investigated rather than spending on replacement
+stories or silently changing the cache.
+
+The interesting failure boundary is now a sibling, not the entire batch.
+One invalid result must not discard a valid neighbor, and a crash after a
+completed output must not buy the same work again.110 backend cases cover
+those rules with real files and a fake command; they do not establish the
+quality or latency of actual multi-story model output. That remains deliberately
+unmeasured rather than quietly spending against the owner's decision.
+
+The two frontend modes were qualified separately too:53 production prepared
+reader cases and10 browser-only RSS cases. My first API-suite command omitted
+the export's base path and reached the wrong root. Supplying the same prefix
+to the runner corrected the actual mistake without changing an assertion.
+The static reader's source panel also stayed contained and natively scrollable
+in short desktop and phone windows while the burger remained usable above it.
+Hosted publication and refreshed reviewed book/journal editions are separate
+remaining receipts at this scene's cutoff.
+
+## 2026-12-09 - The menu had become a pile of controls
+
+The newspaper name had grown, the last word could change handwriting twice a
+second, and the optional3D reader finally rotated real neighboring cards.
+But the owner's next screenshot exposed something much simpler: the burger
+looked unfinished. The3D and lettering buttons sat beside each other as inline
+elements, with their explanatory note and market selector below. Everything
+was technically reachable; it was not properly listed.
+
+I separated destinations, reading preferences and source links. Each preference
+now gets its own full-width row with a44px target and a right-aligned state.
+The font note belongs below its control, not between two crowded buttons.
+The panel scrolls inside short windows and opens directly below the burger;
+an old phone-specific offset no longer sends it another64px down the page.
+Escape returns focus, and following a destination closes it.
+
+The preceding correction was equally specific: double the tea-and-newspaper
+icon, not the whole name, and lift the edition and theme/menu to the sides.
+Desktop name type stays104px. The icon doubles to128x160 CSS pixels, with
+68x92 on phones; intermediate widths adapt without losing native reading space.
+The first320px check found a4.7px centering error caused by the grid's implicit
+minimum width. Giving that track an explicit zero minimum fixed the actual
+layout rather than relaxing the check. Nine focused cases then passed, and
+I inspected the actual phone menu and original-branding-only header crop.
+
+The earlier header refinements also taught a more visual lesson. Removing its
+painted background had left the old blur active, so passing headings hit an
+abrupt horizontal seam. Two feathered backdrop layers now fade before their
+edge, while the lettering stays crisp. Thirty licensed local font subsets use
+measured ink inside one fixed slot, avoiding a header that jumps twice a second.
+None of these checks means the owner has accepted the finished appearance.
+
+## 2026-12-09 - A browser is not the local feed collector
+
+The owner asked to publish the redesign and make the static version a useful
+RSS reader without a local parser. The first important check was not another
+successful server download. A fresh browser on the actual GitHub Pages origin
+tried all eleven configured Mint/BusinessLine feeds; every browser fetch failed.
+Those failures establish browser access restrictions, not nonexistent feeds.
+An HTTP200 from the local collector cannot make a cross-origin response readable.
+
+This sets an honest boundary for the static redesign: parse readable RSS in
+the browser, show explicit failures, and support personal XML-file import
+without a hidden proxy or a published copy of publisher feeds. Automatic
+retrieval of all eleven is not something these results justify promising.
+The owner separately approved replacing local one-story Copilot calls with
+persisted batch input/output and individual validation. Those implementations
+and the requested deployment were still in progress at this scene's cutoff;
+no new inference allowance or successful Pages release is being implied here.
+
 ## 2026-12-09 - Give the paper a masthead
 
 The owner's finance-newspaper reference changed the header's direction.

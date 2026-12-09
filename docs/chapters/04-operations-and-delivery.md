@@ -12,7 +12,7 @@ npm run dev
 ```
 
 Open `http://127.0.0.1:3100`. In this candidate, development requests default to
-the local API on port5100; an unconfigured production export retains GDELT.
+the local API on port5100; an unconfigured production export uses browser RSS.
 There are no
 seed records, bundled news snapshots, credentials or automatically downloaded
 article bodies. The Learn section contains editorial concepts, not observations.
@@ -57,15 +57,18 @@ spellings on ports 3100, 3101 and 5100. GET is inspection; editorial POST
 additionally requires the dedicated request header and allowed origin.
 Other origins/ports are not enabled. An earlier review corrected missing
 3101 access; the later packaged reader adds same-origin5100 access. Current
-writer-boundary qualification passed59 .NET cases and formatting,46frontend
-unit cases and lint/types. Chapter8 and MT-17 distinguish the browser runs,
-actual-source checks and still-unconfigured model. No static deployment occurred.
+historical writer-boundary qualification passed59 .NET cases and formatting.
+The later batch build passes110 backend cases; final combined frontend checks
+pass62 units, lint/types,53 prepared-reader production browser cases and10
+browser-only RSS cases. Chapter8 distinguishes actual source/model receipts
+from isolated transport fixtures. Publication is a separate target-level gate.
 
 ### Reading and saving
 
 When actual source records are available, Brief presents one story. Read down
-through Tea, ELI5 and Investor Mode. The optional writer stays explicitly
-unavailable until configured; original source evidence remains in Investor.
+through Tea, ELI5 and Investor Mode. The local reader publishes only completed prepared narratives; browser-only
+RSS uses explicitly source-limited deterministic context instead. Original
+source evidence remains in Investor Mode.
 Swipe right or use Next to
 advance. Swipe left or use Save & next to persist the source URL before advancing.
 If storage fails or is full, the story stays in place and the warning remains
@@ -74,7 +77,7 @@ visible. Saving an already saved URL does not remove it.
 Undo returns one story without deleting a bookmark or restoring an exact scroll
 offset. The end of the current response is explicit: the reader does not loop old
 headlines as new. Search, topic changes and source refresh reset the response-local
-queue. RSS selection also resets this queue; it defaults to all six reviewed
+queue. RSS selection also resets this queue; it defaults to all eleven reviewed
 Mint/BusinessLine channels and persists across reloads. Open the Brief's filter
 icon for RSS selection, search and topics. An empty channel stays empty.
 Saved links remain available at Saved, including links not in the latest
@@ -110,7 +113,9 @@ The API is required for the local actual-news/archive slice and is not started
 by `dev:review`. Development defaults to this origin without a frontend restart;
 an explicit `NEXT_PUBLIC_API_ORIGIN` overrides it. Bind only loopback: middleware
 also rejects non-loopback callers. This technical restriction does not grant
-redistribution rights. The candidate has not been promoted to main.
+redistribution rights. The reviewed Copilot helper and durable allowance in
+chapter8 are required for the selected writer; a plain `dotnet run` does not
+initialize a missing allowance or configure an authenticated provider.
 
 | Route | Meaning |
 | --- | --- |
@@ -121,7 +126,7 @@ redistribution rights. The candidate has not been promoted to main.
 | `/api/v1/categories` | Three editorial metadata labels |
 | `/api/v1/markets/quotes` | 503 until actual real-time display rights/provider exist |
 | `/api/v1/editorial?url=...` GET | Inspect configured/cached narrative; never starts generation |
-| `/api/v1/editorial?url=...` POST | Explicit bounded generation for an archived source; local origin/header required |
+| `/api/v1/editorial?url=...` POST | Diagnostic generation for supported providers with local origin/header;405 with Copilot so callers cannot bypass the worker |
 
 No database, Docker service or migration is needed for this slice. Fetched
 metadata persists to the ignored file
@@ -134,9 +139,11 @@ Corruption/permissions failures return explicit errors; preserve the file for
 inspection rather than resetting it. Tests replace API storage with in-memory
 storage or use exact disposable temporary directories, never this real archive.
 
-The optional writer configuration, separate cache, source/stock limitations
-and native model prerequisite are explained in chapter8. The active API
-currently returns `not-configured`, not generated prose.
+The Copilot writer configuration, separate caches, source/stock limitations
+and bounded preparation are explained in chapter8. The historical native
+model prerequisite is withdrawn: its owned runtime/weights were removed.
+An exhausted durable Copilot allowance survives API restarts; do not delete
+or reinitialize it to renew calls.
 `tools\build-native.ps1` produces a separately built UI/API package under
 `.local`; .NET10 serves its prebuilt HTML/assets without a Node production
 server. Next page collection/export is bounded to two build workers on this
@@ -164,13 +171,20 @@ dotnet format MarketTea.sln --verify-no-changes --no-restore
 $env:NEXT_PUBLIC_BASE_PATH='/SpillTheMarketTea'
 $env:NEXT_TELEMETRY_DISABLED='1'
 npm run build
-npm run test:e2e
+npx playwright test browser-rss.spec.ts --config frontend\market-tea-web\playwright.config.ts
 ```
 
 Clearing the development-origin override is essential: otherwise the browser
 runner would still use port 3101 and skip its production-only case. This is a
-reproducible qualification procedure, not a receipt that the new candidate has
-passed export/base-path verification.
+reproducible qualification procedure. The December9 isolated final builds passed
+53 prepared-reader and10 browser-only RSS cases with the project prefix.
+The first parent-run API test command omitted the matching base-path
+environment and navigated to the wrong server root; correcting that command,
+not weakening assertions, made all53 pass. Prepared-reader tests are a separate
+build: set `NEXT_PUBLIC_API_ORIGIN=http://127.0.0.1:5100` before building,
+and `MARKET_TEA_TEST_API=1` when running `reader.spec.ts`. Its intercepted
+responses do not require or spend a real Copilot call. Never upload that
+API-origin build as the Pages artifact.
 
 The static output for this isolated procedure is
 `C:\devdesk\homedesk\SpillTheMarketTea\.local\swipe-reader-export-validation\frontend\market-tea-web\out`.
@@ -244,8 +258,17 @@ HTTP/CORS cause.
 
 ## GitHub Pages
 
-The workflow builds for `/SpillTheMarketTea` and uploads only the frontend `out`
-directory after all gates. Pull requests verify without Pages deployment.
+The workflow builds for `/SpillTheMarketTea` in two independent jobs.
+`verify` checks .NET, frontend units and the prepared reader using an API-origin
+build with isolated transport fixtures. `static` starts from a fresh checkout,
+does not set an API origin, and checks browser RSS before uploading only its
+frontend `out` directory. The dependent publish job accepts only that static
+artifact. Pull requests verify without deployment; the Pages environment permits
+main only. Main can be promoted by a normal fast-forward push without moving the
+separately running root worktree or port3100 instance.
+Documentation-only main pushes do not rebuild the unchanged app; pull requests
+still verify. Record the actual application deployment SHA separately from a
+later source-journal/tracking receipt, rather than relabelling an old artifact.
 The build has `contents: read`; only the dependent main-branch publish job gets
 `pages: write` and `id-token: write`. Actions are pinned to verified official
 commit revisions; checkout credentials are not persisted.

@@ -38,6 +38,7 @@ export type Story = {
   feedUrl?: string;
   feedUrls?: string[];
   archived?: boolean;
+  browserRss?: { input: "direct" | "xml-import"; stored: boolean };
   stockMentions?: StockMention[];
   editorial?: EditorialState;
   marketAnalysis?: MarketAnalysisState;
@@ -52,7 +53,9 @@ export type NewsFeed = {
   sourceUrl?: string;
   market?: "IN";
   marketExcluded?: number;
-  feeds?: { name: string; url: string; status: "ok" | "unavailable"; error: string | null }[];
+  mode?: "browser-rss";
+  feeds?: { name: string; url: string; status: "ok" | "unavailable" | "stored"; error: string | null;
+    input?: "direct" | "xml-import"; observedAt?: string }[];
   skipped: number;
   preparation?: { pending: number; failed: number; lastError: { code: string; message: string } | null };
 };
@@ -298,7 +301,8 @@ export function apiOrigin(): string | undefined {
 
 export async function fetchFeed(signal: AbortSignal): Promise<NewsFeed> {
   const origin = apiOrigin();
-  return requestFeed(origin ? `${origin.replace(/\/$/, "")}/api/v1/stories` : FEED_URL, signal, Boolean(origin));
+  if (!origin) return (await (await import("./browser-rss")).fetchBrowserRss(signal)).feed;
+  return requestFeed(`${origin.replace(/\/$/, "")}/api/v1/stories`, signal, true);
 }
 
 export async function fetchArchivedStory(url: string, signal: AbortSignal): Promise<Story> {

@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Bookmark, BookOpen, Building2, ChartNoAxesCombined, Coffee, Globe2, Menu, Newspaper } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { ArrowUpRight, Bookmark, BookOpen, Building2, ChartNoAxesCombined, Coffee, Globe2, Layers3, Menu, Newspaper, Pause, Play } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useTea } from "./tea-provider";
 import { ThemeToggle } from "./theme-toggle";
+import { TeaWordmark } from "./tea-wordmark";
 
 export const navigation = [
   { label: "The Brief", href: "/", icon: Newspaper },
@@ -18,10 +19,12 @@ export const navigation = [
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const { saved, storageError, saveWarning, market, setMarket } = useTea();
+  const { saved, storageError, saveWarning, market, setMarket, depthView, setDepthView } = useTea();
   const normalizedPath = path === "/" ? path : path.replace(/\/$/, "") + "/";
   const isBrief = market === "IN" && normalizedPath === "/";
   const menu = useRef<HTMLDetailsElement>(null);
+  const [animateTea, setAnimateTea] = useState(true);
+  const [fontError, setFontError] = useState("");
   const closeMenu = () => {
     if (!menu.current) return;
     menu.current.open = false;
@@ -35,10 +38,20 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return <div className={`app-shell editorial-shell${isBrief ? " is-brief" : ""}`}>
     <a className="skip-link" href="#main-content">Skip to content</a>
     <header className="masthead newspaper-masthead">
-      <Link href="/" className="masthead-brand" aria-label="The Market Tea home">The Market Tea</Link>
+      <Link href="/" className="masthead-brand" aria-label="The Market Tea home">
+        <svg className="tea-paper-mark" width="44" height="44" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M12 30h38l7 25H6z" fill="currentColor" opacity=".1" />
+          <g stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M16 30h-4L6 55h51l-7-25h-5M12 45h12m-13 5h17m8-5h12m-13 5h15" />
+            <path d="M21 22h21v8c0 8-4 12-10.5 12S21 38 21 30z" fill="var(--surface)" />
+            <path d="M42 25h3a5 5 0 0 1 0 10h-4M18 42h27M27 17c-5-4 4-6 0-11m10 11c-5-4 4-6 0-11M35 23v10" />
+            <path d="m32 33 3-2 3 2v5h-6z" fill="currentColor" opacity=".65" />
+          </g>
+        </svg>
+        <span className="brand-copy"><span className="brand-title">The Market <em><TeaWordmark animate={animateTea} onError={setFontError} /></em></span></span>
+      </Link>
       <div className="newspaper-navigation">
-        <span className="masthead-edition">{market === "IN" ? "India focus" : "US · Coming soon"}</span>
-        <nav className="newspaper-sections" aria-label="Primary sections">{links}</nav>
+        <span className="masthead-edition">{market === "IN" ? "India edition" : "US · Coming soon"}</span>
         <div className="masthead-tools">
           <ThemeToggle />
           <details ref={menu} className="section-menu" onKeyDown={event => {
@@ -51,11 +64,26 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <summary aria-label="Open menu"><Menu size={19} /></summary>
             <nav aria-label="All sections" onClick={event => {
               if (event.target instanceof Element && event.target.closest("a")) closeMenu();
-            }}>{links}
+            }}>
+              <div className="section-menu-group" aria-label="Destinations">{links}</div>
+              <section className="section-menu-group section-menu-settings" aria-label="Reading preferences">
+              <p className="section-menu-heading">Reading preferences</p>
               <label className="market-picker"><span>Market</span><select aria-label="Target market" value={market} onChange={event => {
                 if (event.target.value === "IN" || event.target.value === "US") { setMarket(event.target.value); closeMenu(); }
               }}><option value="IN">India</option><option value="US">US · Coming soon</option></select></label>
-              <Link className="edition-link" href="/about/">Sources &amp; how it works</Link><a className="edition-link" href="https://github.com/Zanark/SpillTheMarketTea" target="_blank" rel="noreferrer">Behind the brew <ArrowUpRight size={14} /></a></nav>
+              <button className="depth-toggle" aria-pressed={depthView} onClick={() => setDepthView(!depthView)}
+                title="Optional 3D story view"><Layers3 size={17} /><span>3D view</span>
+                <span className="depth-toggle-state" aria-hidden="true">{depthView ? "On" : "Off"}</span></button>
+              <button className="wordmark-motion-toggle" aria-pressed={animateTea} onClick={() => setAnimateTea(!animateTea)}>
+                {animateTea ? <Pause size={17} /> : <Play size={17} />}
+                <span>{animateTea ? "Pause tea lettering" : "Resume tea lettering"}</span>
+                <span className="depth-toggle-state" aria-hidden="true">{animateTea ? "On" : "Off"}</span></button>
+              <small className="wordmark-motion-note">30 cursive fonts, two per second. Reduced motion stops cycling.</small>
+              {fontError && <p className="source-error-detail" role="alert">{fontError}</p>}
+              </section>
+              <div className="section-menu-group section-menu-about">
+              <Link className="edition-link" href="/about/">Sources &amp; how it works</Link><a className="edition-link" href="https://github.com/Zanark/SpillTheMarketTea" target="_blank" rel="noreferrer">Behind the brew <ArrowUpRight size={14} /></a>
+              </div></nav>
           </details>
         </div>
       </div>

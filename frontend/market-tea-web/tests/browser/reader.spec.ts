@@ -4,6 +4,8 @@ import type { NarrativeBeat, TeaParagraph } from "../../lib/ai-editorial";
 import { withPreparedEditorial } from "../fixtures/prepared";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
+const apiMode = Boolean(process.env.MARKET_TEA_TEST_API || process.env.MARKET_TEA_TEST_ORIGIN);
+test.skip(!apiMode, "Prepared-story interactions run against API mode; static RSS has its own browser suite.");
 const current = new Date();
 current.setUTCHours(current.getUTCHours() - 1);
 const seendate = current.toISOString().replace(/[-:]|\.\d{3}/g, "");
@@ -13,7 +15,7 @@ const payload = { articles: [
   { title: "Isolated test RBI policy rates report", url: "https://example.com/test-rates", seendate, language: "English" },
   { title: "Isolated test NSE stocks report", url: "https://example.com/test-markets", seendate, language: "English" },
 ] };
-const sourceRoute = process.env.MARKET_TEA_TEST_ORIGIN ? "http://127.0.0.1:5100/api/v1/stories" : "https://api.gdeltproject.org/**";
+const sourceRoute = apiMode ? "http://127.0.0.1:5100/api/v1/stories" : "https://api.gdeltproject.org/**";
 const responsePayload = { ...payload, articles: payload.articles.map(article => withPreparedEditorial(article)),
   preparation: { pending: 0, failed: 0, lastError: null }, receivedAt: new Date().toISOString(), skipped: 0,
   source: "GDELT DOC 2.0", dataStatus: "indexed-news-not-guaranteed-realtime" };
@@ -21,6 +23,12 @@ const responsePayload = { ...payload, articles: payload.articles.map(article => 
 async function openMenu(page: Page) {
   const menu = page.locator(".section-menu");
   if (!await menu.evaluate(element => element.hasAttribute("open"))) await menu.locator("summary").click();
+}
+
+async function toggleDepth(page: Page) {
+  await openMenu(page);
+  await page.getByRole("button", { name: "3D view", exact: true }).click();
+  await page.getByLabel("Open menu", { exact: true }).click();
 }
 
 async function navigate(page: Page, name: string | RegExp) {
@@ -65,7 +73,7 @@ test("reads headline-only context, keyboard-switches modes and persists saved li
 });
 
 test("Fed question stays source-limited and separate from learning in both actual reader components", async ({ page }) => {
-  test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "Reviewed RSS provenance requires the local API.");
+  test.skip(!apiMode, "Reviewed RSS provenance requires the local API.");
   const article = withPreparedEditorial({ ...payload.articles[0], title: "How US Fed rate hike decision will impact Sensex, Nifty?",
     url: "https://www.livemint.com/test-fed-question", publishedAt: current.toISOString(), publisher: "Mint",
     excerpt: "Indian investors are watching the Fed for clues about how long interest rates will stay high. Higher US rates could pressure the rupee and foreign flows.",
@@ -103,7 +111,7 @@ test("Fed question stays source-limited and separate from learning in both actua
 });
 
 test("RSS-supported story keeps Tea short, ELI5 playful and all research inside Investor Mode", async ({ page }) => {
-  test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "Reviewed RSS provenance requires the local API.");
+  test.skip(!apiMode, "Reviewed RSS provenance requires the local API.");
   const article = { ...payload.articles[0], title: "TestCo quarterly earnings reported",
     url: "https://www.livemint.com/test-editorial-results", publishedAt: current.toISOString(), publisher: "Mint",
     excerpt: "TestCo reported revenue of Rs 120 crore and profit of Rs 9 crore for the quarter. The company said the results included a one-off gain.",
@@ -149,7 +157,7 @@ test("RSS-supported story keeps Tea short, ELI5 playful and all research inside 
 });
 
 test("prepared Tea and stock badges render immediately without writer requests on opening or swiping", async ({ page }) => {
-  test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "Local editorial contract requires the backend origin.");
+  test.skip(!apiMode, "Local editorial contract requires the backend origin.");
   const article = { ...payload.articles[0], title: "TCS quarterly earnings reported in India",
     url: "https://www.livemint.com/test-ai-tcs", publishedAt: current.toISOString(), publisher: "Mint",
     excerpt: "TCS reported quarterly revenue growth in India.", feedUrl: RSS_SOURCES[1].url,
@@ -213,7 +221,7 @@ test("prepared Tea and stock badges render immediately without writer requests o
 });
 
 test("indirect AI stocks outside source mentions appear across news views with conditional receipts", async ({ page }) => {
-  test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "Backend analysis requires the local API contract.");
+  test.skip(!apiMode, "Backend analysis requires the local API contract.");
   const article = withPreparedEditorial({ ...payload.articles[0], title: "Isolated Indian aerospace company facility proposal",
     url: "https://www.livemint.com/test-indirect-analysis", publisher: "Mint", publishedAt: current.toISOString(),
     excerpt: "An isolated Indian aerospace group proposes a manufacturing facility.", feedUrl: RSS_SOURCES[1].url, stockMentions: [] });
@@ -255,7 +263,7 @@ test("indirect AI stocks outside source mentions appear across news views with c
 });
 
 test("failed preparation never opens an unfinished card and availability refresh only fetches ready stories", async ({ page }) => {
-  test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "Local editorial contract requires the backend origin.");
+  test.skip(!apiMode, "Local editorial contract requires the backend origin.");
   await page.clock.install();
   let published = false;
   await page.route(sourceRoute, route => route.fulfill({ json: published ? responsePayload : {
@@ -274,7 +282,7 @@ test("failed preparation never opens an unfinished card and availability refresh
 });
 
 test("square glowing instrument badges keep independent arrows above news in every reader view", async ({ page }) => {
-  test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "Reviewed instrument metadata requires the backend origin.");
+  test.skip(!apiMode, "Reviewed instrument metadata requires the backend origin.");
   const article = withPreparedEditorial({ ...payload.articles[0],
     title: "Isolated India market: Sensex up 100 points, Nifty50 down 20 points; Eternal awaits an update",
     url: "https://www.livemint.com/test-market-instrument-badges", publisher: "Mint", publishedAt: current.toISOString(),
@@ -295,7 +303,10 @@ test("square glowing instrument badges keep independent arrows above news in eve
       await expect(badges.nth(index)).not.toHaveCSS("box-shadow", "none");
       await expect(badges.nth(index).locator("svg:last-child")).toBeVisible();
       const { arrow, background } = await badges.nth(index).evaluate(element => ({
-        arrow: getComputedStyle(element.querySelector(".stock-direction path")!).fill,
+        arrow: (() => {
+          const style = getComputedStyle(element.querySelector(".stock-direction path")!);
+          return style.fill.toLowerCase() === "currentcolor" ? style.color : style.fill;
+        })(),
         background: getComputedStyle(element).backgroundColor,
       }));
       const rgb = (color: string) => color.match(/[\d.]+/g)!.slice(0, 3).map(Number);
@@ -310,6 +321,11 @@ test("square glowing instrument badges keep independent arrows above news in eve
       const [red, green, blue] = rgb(arrow);
       if (direction === "up") expect(green).toBeGreaterThan(Math.max(red, blue) + 20);
       if (direction === "down") expect(red).toBeGreaterThan(Math.max(green, blue) + 20);
+      if (direction === "unclear") {
+        const [r, g, b] = rgb(background);
+        expect(b).toBeGreaterThanOrEqual(g);
+        expect(Math.max(r, g, b) - Math.min(r, g, b)).toBeLessThan(20);
+      }
     }
     expect(await container.evaluate(element => element.firstElementChild?.classList.contains("stock-impacts"))).toBe(true);
   };
@@ -321,6 +337,11 @@ test("square glowing instrument badges keep independent arrows above news in eve
   const restingTop = (await raisedBadge.boundingBox())!.y;
   const restingShadow = await raisedBadge.evaluate(element => getComputedStyle(element).boxShadow);
   expect(restingShadow).toContain("inset");
+  expect(restingShadow).not.toContain(" 0px 2px 0px 0px");
+  const badgeBounds = (await raisedBadge.boundingBox())!;
+  expect(categoryTop - badgeBounds.y - badgeBounds.height).toBeGreaterThanOrEqual(24);
+  expect(await raisedBadge.locator(".stock-direction path").evaluate(element => getComputedStyle(element).fill))
+    .not.toBe(await page.locator(".tea-paper-mark").evaluate(element => getComputedStyle(element).color));
   await raisedBadge.hover();
   await expect.poll(async () => (await raisedBadge.boundingBox())!.y).toBeLessThan(restingTop - 1);
   await expect(raisedBadge).not.toHaveCSS("box-shadow", restingShadow);
@@ -370,7 +391,7 @@ test("square glowing instrument badges keep independent arrows above news in eve
 
 for (const width of [1280, 320]) {
   test(`stock badges keep the Brief header aligned at ${width}px`, async ({ page }) => {
-    test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "Local stock metadata requires the backend origin.");
+    test.skip(!apiMode, "Local stock metadata requires the backend origin.");
     await page.setViewportSize({ width, height: 900 });
     const stocks = [
       { symbol: "TCS", name: "Tata Consultancy Services" },
@@ -654,7 +675,7 @@ test("carousel motion follows Next, Save and Previous, ignores repeated input an
     const animate = Element.prototype.animate;
     Element.prototype.animate = function(this: Element, keyframes, options) {
       const animation = animate.call(this, keyframes, options);
-      if (this.matches(".swipe-stage > *")) animation.pause();
+      if (this.matches(".swipe-story,.carousel-rotor")) animation.pause();
       return animation;
     };
   });
@@ -796,29 +817,265 @@ for (const [width, height] of [[1440, 1000], [390, 844], [320, 900]]) {
   });
 }
 
+test("tea lettering cycles 30 real local fonts every half second without shifting the reader and can pause", async ({ page }) => {
+  const fontRequests: string[] = [];
+  page.on("request", request => { if (request.resourceType() === "font") fontRequests.push(request.url()); });
+  await page.clock.install();
+  await page.goto("./");
+  const lettering = page.locator(".tea-lettering");
+  await expect(lettering).toHaveAttribute("data-font-count", "30");
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
+  const before = { brand: await page.locator(".masthead-brand").boundingBox(), stage: await page.locator(".swipe-stage").boundingBox() };
+  const fonts = new Set([await lettering.getAttribute("data-font")]);
+  for (let index = 0; index < 29; index++) {
+    await page.clock.runFor(500);
+    fonts.add(await lettering.getAttribute("data-font"));
+    expect({ brand: await page.locator(".masthead-brand").boundingBox(), stage: await page.locator(".swipe-stage").boundingBox() }).toEqual(before);
+  }
+  expect(fonts.size).toBe(30);
+  expect(fontRequests).toHaveLength(30);
+  expect(fontRequests.every(url => url.startsWith(`${new URL(page.url()).origin}${base}/fonts/tea/`))).toBe(true);
+  expect(await page.evaluate(() => Array.from(document.fonts).filter(face => face.family.startsWith("MarketTeaScript") && face.status === "loaded").length)).toBe(30);
+  await openMenu(page);
+  await page.getByRole("button", { name: "Pause tea lettering", exact: true }).click();
+  const paused = await lettering.getAttribute("data-font");
+  await page.clock.runFor(2000);
+  await expect(lettering).toHaveAttribute("data-font", paused!);
+  await page.getByRole("button", { name: "Resume tea lettering", exact: true }).click();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.runFor(2000);
+  await expect(lettering).toHaveAttribute("data-font", paused!);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect.poll(async () => {
+    await page.clock.runFor(500);
+    return lettering.getAttribute("data-font");
+  }).not.toBe(paused);
+});
+
+test("tea lettering reports local font failures without blocking reading", async ({ page }) => {
+  await page.route("**/fonts/tea/manifest.json", route => route.fulfill({ status: 503, body: "Isolated font failure" }));
+  await page.goto("./");
+  await expect(page.locator(".swipe-story")).toBeVisible();
+  await openMenu(page);
+  await expect(page.getByRole("alert").filter({ hasText: "Tea lettering is paused" })).toContainText("HTTP 503");
+  await expect(page.locator(".tea-lettering")).toHaveAttribute("data-font-count", "0");
+});
+
+test("optional 3D view preserves the current reading surface, legacy preferences and save persistence", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("market-tea.reader.v1")) localStorage.setItem("market-tea.reader.v1",
+      JSON.stringify({ saved: [], theme: "light", market: "IN", selectedFeed: "all" }));
+  });
+  await page.goto("./");
+  const toggle = page.locator(".depth-toggle");
+  const card = page.locator(".swipe-story");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  const flatWidth = (await card.boundingBox())!.width;
+  await page.locator(".reading-extra").filter({ hasText: "Explain Like I'm Five" }).locator("summary").first().click();
+  await card.evaluate(element => { element.scrollTop = 100; });
+  await openMenu(page);
+  await toggle.focus();
+  await page.keyboard.press("Space");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".reading-extra[open]")).toHaveCount(1);
+  expect(await card.evaluate(element => element.scrollTop)).toBe(100);
+  await expect(page.locator(".story-count")).toHaveText("1 / 3 stories");
+  await toggleDepth(page);
+  expect((await card.boundingBox())!.width).toBe(flatWidth);
+  expect(await card.evaluate(element => element.scrollTop)).toBe(100);
+  await toggleDepth(page);
+  await page.getByRole("button", { name: `Save ${payload.articles[0].title}`, exact: true }).click();
+  await expect(page.locator(".story-count")).toHaveText("2 / 3 stories");
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("market-tea.reader.v1")!));
+  expect(stored).toMatchObject({ depthView: true, theme: "light", saved: [payload.articles[0].url], market: "IN", selectedFeed: "all" });
+  await page.reload();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator(".story-count")).toHaveText("1 / 3 stories");
+});
+
+test("optional 3D view projects only real neighbors and respects filter and response boundaries", async ({ page }) => {
+  await page.unroute(sourceRoute);
+  const articles = [...payload.articles, ...[4, 5].map(number => ({ ...payload.articles[0],
+    title: `Isolated test company update ${number}`, url: `https://example.com/test-company-${number}` }))];
+  await page.route(sourceRoute, route => route.fulfill({ json: { ...responsePayload, articles: articles.map(article => withPreparedEditorial(article)) } }));
+  await page.goto("./");
+  await toggleDepth(page);
+  const previews = page.locator(".depth-preview");
+  await expect(previews).toHaveCount(2);
+  await expect(page.locator('.depth-preview[data-side="previous"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Next story", exact: true }).click();
+  await page.getByRole("button", { name: "Next story", exact: true }).click();
+  await expect(page.locator(".reading-deck")).toHaveAttribute("aria-busy", "false");
+  await expect(previews).toHaveCount(4);
+  expect(await previews.evaluateAll(elements => elements.every(element =>
+    element.hasAttribute("inert") && element.getAttribute("aria-hidden") === "true"
+    && (element as HTMLElement).inert))).toBe(true);
+  await expect(page.getByRole("button", { name: /^Read story / })).toHaveCount(4);
+  expect(await previews.evaluateAll(elements => elements.map(element => element.getAttribute("data-story-id"))))
+    .toEqual([articles[0].url, articles[1].url, articles[3].url, articles[4].url]);
+  await expect(page.getByRole("heading", { name: articles[0].title, exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Next story", exact: true }).click();
+  await page.getByRole("button", { name: "Next story", exact: true }).click();
+  await expect(page.locator('.depth-preview[data-side="next"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Next story", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "That's this response." })).toBeVisible();
+  await expect(previews).toHaveCount(2);
+  await page.getByLabel("Search and filter news").click();
+  await page.getByRole("searchbox").fill("RBI");
+  await expect(page.locator(".story-count")).toHaveText("1 / 1 story");
+  await expect(previews).toHaveCount(0);
+  await page.getByRole("searchbox").fill("Nothing matches this isolated request");
+  await expect(page.getByRole("heading", { name: "No matching prepared stories." })).toBeVisible();
+  await expect(previews).toHaveCount(0);
+});
+
 for (const width of [1440, 768, 390, 320]) {
-  test(`newspaper masthead stays centered and preserves reading space and controls at ${width}px`, async ({ page }) => {
+  test(`optional 3D view keeps native reading and fixed geometry at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("./");
+    await toggleDepth(page);
+    const card = page.locator(".swipe-story");
+    const stage = page.locator(".swipe-stage");
+    const actions = page.locator(".reading-actions");
+    const before = { stage: await stage.boundingBox(), actions: await actions.boundingBox() };
+    await page.locator(".reading-extra").filter({ hasText: "Investor Mode" }).locator("summary").first().click();
+    expect(await card.evaluate(element => getComputedStyle(element).touchAction)).toBe("pan-y pinch-zoom");
+    expect(await card.evaluate(element => getComputedStyle(element).scrollbarWidth)).toBe("none");
+    await card.focus();
+    await page.keyboard.press("PageDown");
+    await expect.poll(() => card.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+    await page.getByRole("button", { name: "Next story", exact: true }).click();
+    await expect(page.locator(".story-count")).toHaveText("2 / 3 stories");
+    expect(await card.evaluate(element => element.scrollTop)).toBe(0);
+    expect({ stage: await stage.boundingBox(), actions: await actions.boundingBox() }).toEqual(before);
+    await page.getByRole("button", { name: "Next story", exact: true }).click();
+    await page.getByRole("button", { name: "Next story", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "That's this response." })).toBeVisible();
+    expect({ stage: await stage.boundingBox(), actions: await actions.boundingBox() }).toEqual(before);
+    await page.getByRole("button", { name: "Previous story", exact: true }).click();
+    await expect(page.locator(".story-count")).toHaveText("3 / 3 stories");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.emulateMedia({ forcedColors: "active" });
+    await expect(page.locator(".depth-preview").first()).toBeHidden();
+    await expect(card).toBeVisible();
+    await toggleDepth(page);
+    await expect(page.locator(".depth-preview")).toHaveCount(0);
+  });
+}
+
+test("optional 3D view cancels a held swipe and settles an in-flight transition when switched", async ({ page }) => {
+  await page.goto("./");
+  const toggle = page.locator(".depth-toggle");
+  await toggleDepth(page);
+  const card = page.locator(".swipe-story");
+  const bounds = (await card.boundingBox())!;
+  await page.mouse.move(bounds.x + 8, bounds.y + 180);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + 100, bounds.y + 180, { steps: 8 });
+  await expect(card).toHaveAttribute("data-direction", "next");
+  await toggle.evaluate(element => (element as HTMLButtonElement).click());
+  await page.mouse.up();
+  await expect(page.locator(".story-count")).toHaveText("1 / 3 stories");
+  await expect(card).not.toHaveAttribute("data-direction");
+  await toggleDepth(page);
+  await page.evaluate(() => {
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function(this: Element, keyframes, options) {
+      const animation = animate.call(this, keyframes, options);
+      if (this.matches(".swipe-story,.carousel-rotor")) animation.pause();
+      return animation;
+    };
+  });
+  const wheel = page.locator(".carousel-rotor");
+  const slots = page.locator(".carousel-slot");
+  const before = await slots.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().x));
+  await page.locator(".depth-preview").first().evaluate(element => { element.dataset.preserved = "true"; });
+  await page.getByRole("button", { name: "Next story", exact: true }).click();
+  await expect(wheel).toHaveAttribute("data-motion", "rotate");
+  expect(await wheel.evaluate(element => {
+    const effect = element.getAnimations()[0].effect as KeyframeEffect;
+    return Math.abs(new DOMMatrix(String(effect.getKeyframes().at(-1)!.transform)).m13);
+  })).toBeGreaterThan(.4);
+  await wheel.evaluate(element => { element.getAnimations()[0].currentTime = 270; });
+  const during = await slots.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().x));
+  expect(during.filter((value, index) => Math.abs(value - before[index]) > 20).length).toBe(3);
+  await expect(page.locator(".story-count")).toHaveText("1 / 3 stories");
+  await page.locator(".reading-actions button").last().evaluate(element => (element as HTMLButtonElement).click());
+  expect(await wheel.evaluate(element => element.getAnimations().length)).toBe(1);
+  await wheel.evaluate(element => element.getAnimations()[0].finish());
+  await expect(page.locator(".story-count")).toHaveText("2 / 3 stories");
+  await expect(card).toHaveAttribute("data-preserved", "true");
+  await page.getByRole("button", { name: "Next story", exact: true }).click();
+  await toggleDepth(page);
+  await expect(page.locator(".story-count")).toHaveText("3 / 3 stories");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".reading-deck")).toHaveAttribute("aria-busy", "false");
+  await toggleDepth(page);
+  await page.getByRole("button", { name: "Previous story", exact: true }).click();
+  await expect(page.locator(".story-count")).toHaveText("2 / 3 stories");
+  expect(await card.evaluate(element => element.getAnimations().length)).toBe(0);
+});
+
+test("optional 3D view stays usable with an explicit unavailable-storage warning", async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.getItem = () => { throw new Error("Isolated blocked storage"); };
+  });
+  await page.goto("./");
+  await expect(page.getByRole("alert").filter({ hasText: "storage is unavailable" })).toBeVisible();
+  const toggle = page.locator(".depth-toggle");
+  await toggleDepth(page);
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: `Save ${payload.articles[0].title}`, exact: true }).click();
+  await expect(page.locator(".story-count")).toHaveText("1 / 3 stories");
+  await toggleDepth(page);
+  await expect(page.locator(".depth-preview")).toHaveCount(0);
+});
+
+for (const width of [1440, 768, 390, 320]) {
+  test(`centered newspaper masthead preserves the logo, typography, reading space and controls at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("./");
     await expect(page.locator(".swipe-story")).toBeVisible();
     const header = page.getByRole("banner");
     const brand = header.getByRole("link", { name: "The Market Tea home" });
-    await expect(brand).toHaveText("The Market Tea");
+    await expect(brand.locator(".brand-title")).toHaveText("The Market tea");
     await expect(brand).toHaveCSS("font-family", /Times New Roman/);
-    await expect(header).toHaveCSS("border-bottom-style", "double");
-    const bounds = (await brand.boundingBox())!;
-    expect(Math.abs(bounds.x + bounds.width / 2 - width / 2)).toBeLessThanOrEqual(1);
-    const primary = header.getByRole("navigation", { name: "Primary sections" });
-    if (width > 700) {
-      await expect(primary).toBeVisible();
-      await expect(primary.getByRole("link")).toHaveCount(6);
-      await expect(primary.getByRole("link", { name: "The Brief", exact: true })).toHaveAttribute("aria-current", "page");
-    } else await expect(primary).toBeHidden();
+    await expect(brand.locator(".tea-paper-mark")).toBeVisible();
+    await expect(brand.locator("em")).toHaveText("tea");
+    await expect(brand.locator("em")).toHaveCSS("font-family", /Monotype Corsiva/);
+    const typeRatio = await brand.evaluate(element => parseFloat(getComputedStyle(element.querySelector("em")!).fontSize)
+      / parseFloat(getComputedStyle(element).fontSize));
+    expect(typeRatio).toBeGreaterThanOrEqual(1);
+    expect(typeRatio).toBeLessThanOrEqual(1.3);
+    expect((await header.boundingBox())!.height).toBeLessThanOrEqual(width <= 700 ? 160 : width < 1200 ? 216 : 184);
+    await expect(brand.locator(".tea-paper-mark")).toHaveCSS("width", width <= 700 ? "68px" : "128px");
+    await expect(brand.locator(".tea-paper-mark")).toHaveCSS("height", width <= 700 ? "92px" : "160px");
+    const editionBox = (await header.locator(".masthead-edition").boundingBox())!;
+    const toolsBox = (await header.locator(".masthead-tools").boundingBox())!;
+    expect(editionBox.x).toBeLessThanOrEqual(24);
+    expect(width - toolsBox.x - toolsBox.width).toBeLessThanOrEqual(24);
+    expect(Math.max(editionBox.y, toolsBox.y)).toBeLessThanOrEqual(24);
+    if (width === 1440) await expect(brand).toHaveCSS("font-size", "104px");
+    await expect(header).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(header).toHaveCSS("box-shadow", "none");
+    const brandBox = (await brand.boundingBox())!;
+    expect(Math.abs(brandBox.x + brandBox.width / 2 - width / 2)).toBeLessThan(2);
+    await expect(header).toHaveCSS("border-top-width", "0px");
+    await expect(header).toHaveCSS("border-bottom-width", "0px");
+    await expect(header.locator(".newspaper-navigation")).toHaveCSS("border-top-width", "0px");
+    await expect(header.getByRole("navigation", { name: "Primary sections" })).toHaveCount(0);
+    await expect(header.getByRole("link", { name: "The Brief", exact: true })).toHaveCount(0);
+    await expect(header.locator(".depth-toggle")).toBeHidden();
     await header.getByRole("button", { name: "Switch to light theme" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await header.locator(".section-menu summary").click();
     await expect(header.getByRole("navigation", { name: "All sections" })).toBeVisible();
+    for (const name of ["The Brief", "Markets", "Companies", "Economy", "Learn", "Saved"])
+      await expect(header.getByRole("link", { name, exact: true })).toHaveCount(1);
+    await expect(header.getByRole("button", { name: "3D view", exact: true })).toHaveAttribute("aria-pressed", "false");
     await page.keyboard.press("Escape");
     await expect(header.locator(".section-menu summary")).toBeFocused();
     await expect(header.getByRole("navigation", { name: "All sections" })).toBeHidden();
@@ -826,6 +1083,94 @@ for (const width of [1440, 768, 390, 320]) {
     expect(bottomGap).toBeGreaterThanOrEqual(8);
     expect(bottomGap).toBeLessThanOrEqual(32);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
+
+for (const width of [1440, 390, 320]) {
+  test(`burger lists all destinations and separate full-width settings at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 568 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("./");
+    const header = page.getByRole("banner");
+    await header.locator(".section-menu summary").click();
+    const menu = header.getByRole("navigation", { name: "All sections" });
+    await expect(menu).toBeVisible();
+    const box = (await menu.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(12);
+    expect(box.x + box.width).toBeLessThanOrEqual(width - 12);
+    expect(box.y + box.height).toBeLessThanOrEqual(568 - 12);
+    for (const name of ["The Brief", "Markets", "Companies", "Economy", "Learn", "Saved", "Sources & how it works", "Behind the brew"])
+      await expect(menu.getByRole("link", { name, exact: true })).toHaveCount(1);
+    const rows = await menu.locator("a, button, select").evaluateAll(elements => elements.map(element => {
+      const rect = element.getBoundingClientRect();
+      return { top: rect.top, bottom: rect.bottom, height: rect.height, width: rect.width };
+    }));
+    expect(rows).toHaveLength(11);
+    for (let index = 0; index < rows.length; index++) {
+      expect(rows[index].height).toBeGreaterThanOrEqual(44);
+      if (index) expect(rows[index].top).toBeGreaterThanOrEqual(rows[index - 1].bottom);
+    }
+    const depth = menu.getByRole("button", { name: "3D view", exact: true });
+    await depth.click();
+    await expect(depth).toHaveAttribute("aria-pressed", "true");
+    await menu.getByRole("button", { name: "Pause tea lettering" }).click();
+    await expect(menu.getByRole("button", { name: "Resume tea lettering" })).toHaveAttribute("aria-pressed", "false");
+    const about = menu.getByRole("link", { name: "Sources & how it works" });
+    await about.scrollIntoViewIfNeeded();
+    await about.click();
+    await expect(page).toHaveURL(/\/about\/$/);
+    await expect(menu).toBeHidden();
+  });
+}
+
+for (const width of [1440, 390]) {
+  test(`scrolling content progressively blurs behind the header without a hard edge at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("./markets/");
+    await expect(page.locator(".page-intro h1")).toBeVisible();
+    const header = page.getByRole("banner");
+    for (const theme of ["dark", "light"]) {
+      if (theme === "light") await page.getByRole("button", { name: "Switch to light theme" }).click();
+      await page.evaluate(() => {
+        const title = document.querySelector(".page-intro h1")!;
+        const height = document.querySelector("header")!.getBoundingClientRect().height;
+        window.scrollTo(0, title.getBoundingClientRect().top + scrollY - height + 20);
+        const probe = document.createElement("div");
+        probe.className = "isolated-blur-probe";
+        probe.setAttribute("aria-hidden", "true");
+        probe.style.cssText = "position:fixed;inset:0 0 auto;height:calc(var(--masthead-height) + 40px);z-index:1;pointer-events:none;background:repeating-linear-gradient(90deg,#000 0 2px,#fff 2px 4px)";
+        document.querySelector(".editorial-shell")!.append(probe);
+      });
+      await expect(header).toHaveCSS("backdrop-filter", "none");
+      const height = Math.round((await header.boundingBox())!.height);
+      const image = await page.screenshot({ clip: { x: 4, y: 0, width: 16, height: height + 20 } });
+      const contrast = await page.evaluate(async ({ image, height }) => {
+        const bitmap = new Image();
+        bitmap.src = `data:image/png;base64,${image}`;
+        await bitmap.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        const context = canvas.getContext("2d")!;
+        context.drawImage(bitmap, 0, 0);
+        return [.25, .7, .98, 1.05].map(fraction => {
+          const pixels = context.getImageData(0, Math.floor(height * fraction), 16, 1).data;
+          const red = Array.from({ length: 16 }, (_, index) => pixels[index * 4]);
+          return Math.max(...red) - Math.min(...red);
+        });
+      }, { image: image.toString("base64"), height });
+      expect(contrast[1], `${theme}: blur should ease toward the lower header`).toBeGreaterThan(contrast[0] + 8);
+      expect(contrast[2], `${theme}: the bottom should approach unblurred content`).toBeGreaterThan(contrast[1] + 30);
+      expect(contrast[3] - contrast[2], `${theme}: no abrupt jump at the header boundary`).toBeLessThan(30);
+      await page.locator(".isolated-blur-probe").evaluate(element => element.remove());
+      await openMenu(page);
+      await expect(header.getByRole("navigation", { name: "All sections" })).toBeVisible();
+      await page.keyboard.press("Escape");
+    }
+    await page.emulateMedia({ forcedColors: "active" });
+    expect(await header.evaluate(element => getComputedStyle(element, "::before").display)).toBe("none");
+    expect(await header.evaluate(element => getComputedStyle(element, "::after").display)).toBe("none");
   });
 }
 
@@ -837,10 +1182,11 @@ test("fixed Brief fills a tall viewport while leaving breathing room below its a
   const geometry = () => page.evaluate(() => {
     const stage = document.querySelector(".swipe-stage")!.getBoundingClientRect();
     const actions = document.querySelector(".reading-actions")!.getBoundingClientRect();
-    return { stageHeight: stage.height, bottomPadding: innerHeight - actions.bottom, pageY: scrollY };
+    return { stageHeight: stage.height, headerHeight: document.querySelector("header")!.getBoundingClientRect().height,
+      bottomPadding: innerHeight - actions.bottom, pageY: scrollY };
   });
   const original = await geometry();
-  expect(original.stageHeight).toBeGreaterThan(960);
+  expect(original.stageHeight).toBeGreaterThan((height - original.headerHeight) * .8);
   expect(original.bottomPadding).toBeGreaterThanOrEqual(8);
   expect(original.bottomPadding).toBeLessThanOrEqual(32);
   expect(original.pageY).toBe(0);
@@ -991,7 +1337,7 @@ test("the icon menu remains usable in short viewports with and without a reading
 });
 
 test("publisher excerpts and saved archived details preserve their original evidence", async ({ page }) => {
-  test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "The local archive requires the development API.");
+  test.skip(!apiMode, "The local archive requires the development API.");
   const article = withPreparedEditorial({ ...payload.articles[0], url: "https://www.livemint.com/test-archive",
     publishedAt: current.toISOString(), publisher: "Mint", excerpt: "Isolated publisher excerpt for archive regression.",
     feedUrl: "https://www.livemint.com/rss/companies" });
@@ -1062,8 +1408,8 @@ test("the default Brief is quiet while every relocated control stays reachable",
   await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeVisible();
 });
 
-test("all RSS feeds are default; channel selection survives save/reload and never loses cross-listed stories", async ({ page }) => {
-  test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "Reviewed RSS provenance requires the local API.");
+test("RSS readiness distinguishes fetched, unavailable and unchecked feeds, preserves cross-listing and shows paused preparation", async ({ page }) => {
+  test.skip(!apiMode, "Reviewed RSS provenance requires the local API.");
   const mint = withPreparedEditorial({ ...payload.articles[0], url: "https://www.livemint.com/test-cross-list",
     publishedAt: current.toISOString(), publisher: "Mint", excerpt: "Isolated RSS channel-selection regression.",
     feedUrl: RSS_SOURCES[0].url, feedUrls: [RSS_SOURCES[0].url, RSS_SOURCES[1].url, ...RSS_SOURCES.slice(6).map(source => source.url)] });
@@ -1073,18 +1419,30 @@ test("all RSS feeds are default; channel selection survives save/reload and neve
   await page.unroute(sourceRoute);
   await page.route(sourceRoute, route => route.fulfill({ json: { articles: [mint, businessLine], receivedAt: new Date().toISOString(),
     skipped: 0, market: "IN", marketExcluded: 0, source: "Mint + BusinessLine RSS", sourceUrl: RSS_CATALOG_URL,
-    dataStatus: "publisher-rss-personal-use-not-realtime", feeds: RSS_SOURCES.map(source => ({ ...source, status: "ok", error: null })) } }));
+    dataStatus: "publisher-rss-personal-use-not-realtime",
+    preparation: { pending: 197, failed: 1, lastError: { code: "EDITORIAL_RUN_LIMIT", message: "Isolated reviewed call limit reached." } },
+    feeds: RSS_SOURCES.filter((_, index) => index !== 4).map(source => ({ ...source,
+      status: source === RSS_SOURCES[3] ? "unavailable" : "ok", error: source === RSS_SOURCES[3] ? "Isolated source HTTP 503." : null })) } }));
   await page.goto("./");
+  await expect(page.getByRole("heading", { name: mint.title })).toBeVisible();
+  const preparation = page.locator(".brief-refresh .feed-preparation-status");
+  await preparation.locator("summary").click();
+  await expect(preparation).toContainText("Isolated reviewed call limit reached.");
+  await expect(preparation).toContainText("197 pending and 1 failed");
+  await preparation.locator("summary").click();
   await page.getByLabel("Search and filter news", { exact: true }).click();
   const picker = page.getByRole("combobox", { name: "RSS feed" });
   await expect(picker).toHaveValue("all");
   await expect(picker.locator("option")).toHaveCount(RSS_SOURCES.length + 1);
+  await expect(picker.getByRole("option", { name: "Mint Economy · 0 ready", exact: true })).toBeAttached();
+  await expect(picker.getByRole("option", { name: "BusinessLine Markets · unavailable", exact: true })).toBeAttached();
+  await expect(picker.getByRole("option", { name: "BusinessLine Companies · not checked", exact: true })).toBeAttached();
   await expect(page.locator(".story-count")).toHaveText("1 / 2 stories");
   await page.getByRole("button", { name: "Next story", exact: true }).click();
   await expect(page.getByRole("heading", { name: businessLine.title })).toBeVisible();
   await expect(page.locator(".story-count")).toHaveText("2 / 2 stories");
   for (const source of RSS_SOURCES.slice(6)) {
-    await expect(picker.getByRole("option", { name: source.name, exact: true })).toBeAttached();
+    await expect(picker.getByRole("option", { name: `${source.name} · 1 ready`, exact: true })).toBeAttached();
     await picker.selectOption(source.url);
     await expect(page.getByRole("heading", { name: mint.title })).toBeVisible();
     await expect(page.locator(".story-count")).toHaveText("1 / 1 story");
@@ -1104,6 +1462,8 @@ test("all RSS feeds are default; channel selection survives save/reload and neve
   await expect(page.getByRole("heading", { name: mint.title })).toHaveCount(0);
   await picker.selectOption(RSS_SOURCES[2].url);
   await expect(page.getByRole("heading", { name: "No matching prepared stories." })).toBeVisible();
+  await expect(page.getByText("This RSS feed was retrieved successfully", { exact: false })).toBeVisible();
+  await expect(page.getByText("not a count for this selected channel.", { exact: false })).toBeVisible();
   await expect(page.locator(".story-count")).toHaveText("0 stories shown");
   await picker.selectOption("all");
   await expect(page.getByRole("heading", { name: mint.title })).toBeVisible();

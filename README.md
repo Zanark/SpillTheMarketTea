@@ -3,8 +3,9 @@
 **Finance is complicated. The tea isn't.**
 
 An Indian business, economy and markets reading app, starting local with an
-educational GitHub Pages frontend. The current candidate is a local full-stack
-Indian-market news reader; no new static deployment is part of this work.
+educational GitHub Pages frontend. The full-stack local reader prepares its
+narratives before publication; the static edition parses RSS in the browser
+without a local API or an account-backed writer.
 
 **Public prototype:** https://zanark.github.io/SpillTheMarketTea/
 
@@ -15,11 +16,13 @@ candidate, not yet published to Pages. [Design and qualification contract](docs/
 The masthead below shows the current local candidate. The full-page images
 after it show the first published desk, not the local redesign.
 
-![Current local newspaper-style masthead with section navigation and theme/menu controls](docs/images/newspaper-masthead.png)
+![Current newspaper-style masthead with original tea/newspaper mark and corner controls](docs/images/newspaper-masthead.png)
 
-*December9 local candidate: original serif masthead, print-style rules and
-desktop section navigation. Mobile keeps the title centered and all destinations
-in the accessible menu. This is the app's own header, not a publisher's artwork.*
+*December9 local candidate: centered serif newspaper name, doubled original
+tea/newspaper icon, wallpaper-blended feathered blur and corner controls.
+All destinations and separately stacked reading preferences are in the burger
+on desktop and phones. Only lowercase `tea` cycles through thirty self-hosted,
+licensed cursive fonts; pause it in the menu. This is our artwork, not a publisher's.*
 
 ![Published desktop prototype showing an actual source failure, not substitute news](docs/images/prototype-desktop.png)
 
@@ -49,16 +52,22 @@ In a separate terminal, start the Copilot-backed API if port5100 is not already
 owned:
 
 ```powershell
-.\tools\start-local-api.ps1 -MaxPreparations 12
+.\tools\start-local-api.ps1 -MaxPreparations 6 -BatchSize 4
 ```
 
 This requires installed standalone Copilot CLI and an existing signed-in account.
 The helper uses an ignored isolated profile and the OS keychain; it does not
 copy credentials or change global sign-ins. Generation runs remotely and uses
-your Copilot quota. The limit counts attempts per API run, not daily/account-wide
-spend; restarting resets it. Tea/ELI5 preparation and independent market analysis
-share one serialized Copilot call budget. Completed results are persisted and reused. Preparation
-pauses at the limit, with the reason in Investor Mode's receipts.
+your Copilot quota. The command above reuses the current durable six-call
+allowance, already fully consumed: it buys no new inference. A restart does
+not reset it. First-time initialization requires explicit reconciliation of
+previous usage; follow [the batch operations contract](docs/chapters/08-grounded-ai-and-native-host.md#83-identity-concurrency-and-failure),
+not deletion of the budget file. The ceiling counts invocations, not tokens,
+billing or daily/account-wide usage. Tea/ELI5 and independent market analysis
+share one serialized allowance. Atomic input/output files support bounded
+multi-story processing, independent validation/publication and restart reuse.
+Preparation remains explicitly paused per the owner's no-new-calls decision;
+completed results remain readable.
 **Local models are parked:** the owned llama.cpp installation and Qwen weights
 were removed. Do not download/start them; their source helper is historical.
 
@@ -85,6 +94,8 @@ The Brief opens directly on the story with a simple **Refresh** button. Its
 **Previous story** button sits outside the card, beside a visible current/total
 count. Revisit passed stories repeatedly, including from the end of the response;
 Next and Save retain their right/left directions with short carousel transitions.
+An optional **3D view** in the burger uses a common rotating finite arc of real
+neighboring stories. It is off by default and remembers the reader's choice.
 Reduced motion switches immediately. History and count belong to the current
 prepared response and selected filters, not a permanent browsing archive.
 The wider desktop card keeps comfortable text and paragraph spacing. Its height
@@ -135,9 +146,24 @@ content. Indian-market references are conservatively matched in headline/excerpt
 metadata; this is not complete coverage or **a guaranteed real-time news wire**.
 Both publishers offer RSS for personal, noncommercial newsreader use. See the
 [reviewed feed catalogue and research decisions](docs/chapters/06-rss-sources.md);
-this is not clearance to publish their feed content. The earlier
-public static desk still uses GDELT and is separate from this local candidate.
+this is not clearance to publish their feed content.
 Market prices remain unavailable without entitlement.
+
+### Browser-only RSS edition
+
+The new static build has no local API, Copilot account or hidden proxy. It tries
+the eleven configured publisher feeds directly, validates bounded XML locally,
+and shows ordinary RSS stories with deterministic educational context, not
+pretend prepared Tea. Source, publication/observation times and per-feed
+failures stay visible. Missing or malformed data is not replaced.
+
+All eleven direct fetches failed in the actual Pages-origin browser probe.
+Working server downloads do not establish browser cross-origin access. The
+explicit fallback is a personal XML-file import mapped to a selected feed,
+parsed in the browser and retained only in the current tab's session storage
+when available. Imported provenance is disclosed; choosing a feed does not
+authenticate a file's publisher. No publisher snapshots are shipped in the
+site, and automatic coverage of every feed is not promised.
 
 **Real observations only.** No fictional news or market prices. A source outage
 stays visible. Latest-published, delayed, historical and real-time are different

@@ -1,43 +1,106 @@
 # 5. One story, every feature
 
 > State: initial candidate implemented and locally hosted on port 3101;
-> production export and device qualification remain open. The public Pages
-> interface remains the original reading desk.
+> final prefixed production export is qualified; physical-device/human
+> acceptance and hosted redesign publication remain separate gates.
 > Written December 8; updated December 9, 2026. No human usability or visual acceptance is claimed.
+
+**Final December9 integration receipt:** separate API-origin and no-API static
+exports pass53 prepared-reader and10 browser-RSS cases, alongside62 units and
+lint/types. Eight prefixed routes and all thirty local font hashes/licenses
+were read back from the isolated static server;151,708 font bytes match the
+manifest. Actual1440x568 and390x568 source-panel renders were inspected:
+bounded native scrolling, no phone horizontal overflow and no loopback API
+requests/page errors. The isolated visual context intentionally blocked
+publisher transport; the separate actual Pages-origin probe established the
+eleven direct access failures. No test fixture is bundled as news.
 
 ## Candidate implementation receipt
 
-**December9 newspaper masthead:** the owner supplied a finance-newspaper
-reference and requested that visual language for the header/navbar. The
-candidate now uses an original centered Times/Georgia serif title, thin ink
-rules, a double-rule lower edge and a compact section strip. Desktop exposes
-all six destinations directly; phone widths retain them in the existing
-keyboard-accessible menu. India focus/US Coming soon reflects actual selected
-scope, not a fabricated edition, market observation or live-data claim.
-The sun/moon control stays directly accessible in both themes.
+**Latest December9 masthead corrections:** the owner kept the centered
+Times-style newspaper name but rejected its heavy rules, duplicate navigation
+and painted header strip. The header now blends into the green/blue wallpaper;
+only lowercase cursive `tea` changes style. All six destinations belong in the
+burger on desktop and phones. The sun/moon stays directly accessible.
+India/US Coming soon reflects selected scope, not an invented market observation.
+
+The original tea-and-newspaper mark is twice its preceding dimensions:
+128x160 CSS pixels above700px and68x92 on phones. Desktop title size remains
+104px; tablet type adapts around the larger icon. Edition is at the upper-left,
+theme/menu at the upper-right, not on a separate row below the desktop title.
+The shared header reservation is184px at1200px and wider,216px for701–1199px
+and160px on phones. Native article scrolling and outside action spacing use
+that same reservation rather than a second hard-coded header estimate.
 
 ![Local candidate's original newspaper masthead](../images/newspaper-masthead.png)
 
-*Actual December9 local light-theme banner. Only the app's original branding
+*Actual December9 local dark-theme banner after the doubled-icon/corner-control
+correction. Only the app's original branding
 and controls are included; the supplied publisher reference and report bodies
 are not redistributed. The same hierarchy also supports the dark palette.*
 
-The masthead and Brief stage now share `--masthead-height`:148px above the
-phone breakpoint,116px at700px and narrower. Increasing a header without
-changing the remaining viewport reservation would push the previously fixed
-actions below the window. Subtract the same header token plus the existing
-toolbar/action allowance; retain the360px short-window minimum, uncapped tall
-card and hidden native scrollbar. The dropdown's available height likewise
-accounts for the masthead and, on other routes, the reading dock.
+The menu is a vertically stacked, viewport-bounded native scroller: destinations,
+Reading preferences, then sources/repository. Market selection,3D view and
+lettering motion have separate full-width44px rows; state sits at the right,
+and the font explanation is a separate note. Previously the two buttons were
+inline siblings and visually collided. A legacy small-screen offset also
+positioned the panel unnecessarily far below its trigger. The new panel starts
+8px below the trigger and retains keyboard Escape/focus and route-close behavior.
 
-Four new layout cases cover1440/768/390/320px, alongside native reading,
-theme animation/system colors, short-window menu/dock, quiet Brief and blocked
-storage navigation. Fourteen affected browser cases plus lint/types pass.
-Actual light/dark desktop and light phone reading retain exact stage/action
-geometry through Next, with no overflow, writer POSTs or page errors. Sample
-bottom gaps are17px desktop and23px phone; these are observations, not universal
-safe-area dimensions. The header contact sheet and actual phone view were
-inspected. Device/Safari/screen-reader/human acceptance remains separate.
+Nine focused browser cases cover the enlarged mark/corners at1440/768/390/320px,
+all eight menu links and three distinct setting rows at1440/390/320px, and
+progressive blur in both themes. The first320px attempt exposed an intrinsic
+grid track growing wider than its available space; `minmax(0,1fr)` restores
+centering without shrinking phone lettering. Actual menu and original header
+pixels were inspected. Physical devices, Safari, screen readers and human
+aesthetic acceptance remain separate.
+
+### Depth and motion have distinct owners
+
+The optional, remembered, default-off3D view rotates one common rotor, rather
+than translating the active card while drawing unrelated flat previews.
+Each real neighbor has a stable key and sits on a finite28-degree arc. At most
+five faces are mounted; inactive articles are inert and hidden from assistive
+technology, while separate labelled preview buttons navigate actual neighbors.
+There is no wrapped first/last story or automatic story advancement.
+
+For card width `w` and angular step `a`, tangent faces require radius
+`r = w / (2 * tan(a / 2))`. At660px and28degrees that is approximately1323.56px.
+A guessed smaller radius made adjacent planes intersect and their navigation
+overlays intercept active Investor controls. Measure untransformed `clientWidth`,
+not the perspective-transformed bounding box. Keep preserve-3d on rotor/slots;
+overflow and frosting belong to leaf article faces, or CSS can flatten the scene.
+The bounded neighborhood uses constant mounted-face space; replacing a response
+still has the ordinary cost of processing its story list.
+
+**Prediction:** what breaks if an expanded explanation changes stage height?
+The outside Next target moves and adjacent geometry no longer shares a frame.
+The answer is not shorter text: retain fixed viewport-adaptive stage dimensions
+and native internal reading. Reduced motion completes rotor transitions without
+animated travel; resizing or changing modes settles an in-progress operation.
+
+### Blur must disappear before its layer ends
+
+Making the header transparent did not remove the old whole-header16px
+backdrop blur. That left a horizontal seam when the Markets heading passed
+under its edge. The header itself now has no backdrop filter. Two noninteractive,
+negative-z pseudo-elements apply4px and16px blur through independently fading
+masks, both reaching transparency before their lower boundary. Text and controls
+remain crisp. Reduced-transparency uses solid theme chrome; forced colors removes
+the decoration. Rendered striped probes check recovering contrast and absence of
+an abrupt boundary; actual dark/light desktop/phone heading captures were inspected.
+
+### Changing handwriting without changing layout
+
+Thirty licensed, same-origin `tea` font subsets load through a strict manifest.
+Each has its OFL license and upstream revision receipt. The wordmark normalizes
+measured ink inside a fixed SVG slot, cycling every500ms only after loading.
+Pause/resume, hidden tabs and reduced motion stop cycling; a font failure is
+visible rather than silently pretending thirty styles loaded. Native font
+dimensions cannot be allowed to move the brand or reading card twice a second.
+The full earlier qualification covered all thirty distinct loaded fonts and
+the production base path; it is not evidence that every physical device has
+been visually reviewed.
 
 **Later December9 scrollbar correction:** the owner explicitly requested no
 visible scrollbar. Brief now hides both standard and WebKit scrollbar chrome

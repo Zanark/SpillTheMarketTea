@@ -49,6 +49,41 @@ the existing conservative Indian-reference rule runs before inclusion.
 
 ## 6.2 Other candidates and the evidence boundary
 
+**Later December9 catalogue check supersedes individual historical403 results
+below:** Mint's current official directory offered16 endpoints,13 with an item
+inside72hours. BusinessLine offered70,39 current by that same criterion.
+All86 returned supported RSS XML in the bounded server-side catalogue probe.
+Mint Economy works but is not listed on the current Mint directory; do not
+describe it as a currently directory-listed link. The older403 samples remain
+history, not proof of permanent blocking or permission to bypass restrictions.
+
+Five other current feeds were directly verified: CNBC-TV18 Markets and
+[Economy](https://www.cnbctv18.com/commonfeeds/v1/cne/rss/economy.xml),
+The Hindu Business (`https://www.thehindu.com/business/feeder/default.rss`),
+Indian Express Business (`https://indianexpress.com/section/business/feed/`)
+and Hindustan Times Business
+(`https://www.hindustantimes.com/feeds/rss/business/rssfeed.xml`).
+Hindustan Times Your Money returned valid but empty RSS. The separate Economy
+probe returned HTTP200,200 RSS rows and a December9 publication at22:19:04+05:30;
+its full72-hour item count was not calculated. These are five verified
+candidate feeds, not five newly enabled sources. Indian Express/HT describe
+personal/noncommercial use; complete reuse review for additional publishers
+remains open. None was silently added to the eleven-source allowlist.
+
+The [complete dated URL catalogue](../research/rss-feed-catalogue-2026-12-09.csv)
+contains92 endpoints: the16 Mint and70 BusinessLine directory offers plus six
+other candidates, one of which is the empty HT Your Money feed. It publishes
+URLs and transport/count/date receipts, not headlines or article bodies.
+Blank counts are unknown, not zero. This is every offer found on those
+directory snapshots, not proof that no additional unlisted endpoint exists.
+
+**Browser access is a separate gate:** from the actual Pages origin, direct
+browser fetches of all eleven enabled feeds failed with `TypeError: Failed to
+fetch`. This proves that browser could not read them, not an upstream HTTP
+status or that those feeds do not exist. Static mode must display those failures
+and offer browser XML-file import, not a hidden public proxy, `no-cors` opaque
+response, local API dependency or a publisher-content snapshot in the bundle.
+
 | Candidate | Direct research result | Decision for this slice |
 | --- | --- | --- |
 | Economic Times | [Official RSS page](https://economictimes.indiatimes.com/rss.cms) includes restrictions on aggregation/hosting/distribution without express consent; earlier direct XML access worked. | Not enabled: technical access does not settle permission for this implementation. |

@@ -3,9 +3,21 @@
 import { useState } from "react";
 import { type Story } from "../lib/news";
 import { reportedMovement } from "../lib/ai-editorial";
+import { buildEditorial } from "../lib/editorial";
 
 export function TeaWriter({ story }: { story: Story }) {
   const draft = story.editorial?.editorial?.draft;
+  if (story.browserRss) {
+    const context = buildEditorial(story);
+    return <section className="story-explanation tea-narrative" aria-label="Spill the Tea">
+      <h3>Spill the Tea</h3>
+      <p className="reading-disclosure">Ordinary publisher RSS headline · original deterministic educational context, not a prepared AI narrative.</p>
+      <p className="tea-hook">{story.title}</p>
+      <p className="tea-story">{context.hook}</p>
+      <p className="reading-disclosure">{story.browserRss.input === "xml-import" ? "User-supplied XML; publisher origin not authenticated." : "Direct browser RSS observation."}
+        {story.browserRss.stored && " Personal tab copy; not fetched again. The original observation time is unchanged."}</p>
+    </section>;
+  }
   if (!draft) return <p role="alert">This story has no published Tea. Your saved original report remains available.</p>;
   return <section className="story-explanation tea-narrative" aria-label="Spill the Tea">
     <h3>Spill the Tea</h3>
@@ -56,6 +68,10 @@ export function StockBadges({ story }: { story: Story }) {
 export function AiReceipt({ story }: { story: Story }) {
   const state = story.editorial;
   const entry = state?.editorial;
+  if (story.browserRss) return <section className="ai-receipt">
+    <h4>Browser RSS context, not prepared AI</h4>
+    <p>No AI writer or market-impact service is requested in this static mode. Tea retains the publisher headline and separate deterministic educational framing; ELI5 uses original illustrative analogies. These are not verified article summaries or stock assessments.</p>
+  </section>;
   return <section className="ai-receipt">
     <MarketAnalysisReceipt story={story} />
     <h4>Story writer &amp; stock impact</h4>

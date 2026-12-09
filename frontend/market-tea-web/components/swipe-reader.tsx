@@ -12,11 +12,14 @@ import { InvestorContext, SimpleExplanation, TeaNarrative } from "./story-conten
 import { StockBadges } from "./editorial-session";
 
 type Gesture = { id: number; x: number; y: number; intent: SwipeIntent };
+const CAROUSEL_STEP = 28;
+const STATIC_MOTION = "(prefers-reduced-motion: reduce), (forced-colors: active)";
 
-function StoryDeck({ stories }: { stories: Story[] }) {
+function StoryDeck({ stories, depthView }: { stories: Story[]; depthView: boolean }) {
   const { saved, saveForLater, feed } = useTea();
   const [order] = useState(() => stories.map(story => story.id));
   const [position, setPosition] = useState(0);
+  const animatedPosition = useRef(position);
   const [previous, setPrevious] = useState<number | null>(null);
   const [notice, setNotice] = useState("");
   const [transitioning, setTransitioning] = useState(false);
@@ -26,22 +29,37 @@ function StoryDeck({ stories }: { stories: Story[] }) {
   const direction = useRef(1);
   const focusHeading = useRef(true);
   const animation = useRef<Animation | null>(null);
+  const rotating = useRef(false);
+  const rotor = useRef<HTMLDivElement>(null);
   const navigation = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const surface = useRef<HTMLElement>(null);
   const story = stories.find(item => item.id === order[position]);
+  const cards = (depthView ? [-2, -1, 0, 1, 2] : [0]).flatMap(offset => {
+    const item = stories.find(item => item.id === order[position + offset]);
+    return item ? [{ story: item, offset, index: position + offset }] : [];
+  });
 
   useLayoutEffect(() => {
+    if (animatedPosition.current === position) return;
+    animatedPosition.current = position;
     if (animation.current) {
       animation.current.onfinish = null;
       animation.current.cancel();
       animation.current = null;
     }
+    if (rotor.current) delete rotor.current.dataset.motion;
     if (!moved.current) return;
     if (focusHeading.current) heading.current?.focus({ preventScroll: true });
     navigation.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+    if (rotating.current || depthView) {
+      rotating.current = false;
+      locked.current = false;
+      setTransitioning(false);
+      return;
+    }
     const element = surface.current;
-    if (!element || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !element.animate) return;
+    if (!element || window.matchMedia(STATIC_MOTION).matches || !element.animate) return;
     element.dataset.motion = "enter";
     const entering = element.animate([
       { transform: `translate3d(${-direction.current * Math.min(element.clientWidth * .4, 240)}px,0,0) rotate(${-direction.current}deg) scale(.985)`, opacity: 0 },
@@ -54,14 +72,17 @@ function StoryDeck({ stories }: { stories: Story[] }) {
       locked.current = false;
       setTransitioning(false);
     };
-  }, [position]);
+  }, [position, depthView]);
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const media = window.matchMedia(STATIC_MOTION);
     const finish = () => { if (media.matches) animation.current?.finish(); };
+    const resize = () => animation.current?.finish();
     media.addEventListener("change", finish);
+    window.addEventListener("resize", resize);
     return () => {
       media.removeEventListener("change", finish);
+      window.removeEventListener("resize", resize);
       if (animation.current) {
         animation.current.onfinish = null;
         animation.current.cancel();
@@ -75,6 +96,26 @@ function StoryDeck({ stories }: { stories: Story[] }) {
     element.removeAttribute("data-direction");
     if (current && element.hasPointerCapture(current.id)) element.releasePointerCapture(current.id);
   }, []);
+  useLayoutEffect(() => {
+    if (surface.current) cancel(surface.current);
+    animation.current?.finish();
+  }, [depthView, cancel]);
+  useLayoutEffect(() => {
+    const wheel = rotor.current;
+    if (!wheel || !depthView) return;
+    const measure = () => {
+      animation.current?.finish();
+      const radius = wheel.clientWidth / (2 * Math.tan(CAROUSEL_STEP * Math.PI / 360));
+      wheel.style.setProperty("--carousel-radius", `${radius}px`);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(wheel);
+    return () => {
+      observer.disconnect();
+      wheel.style.removeProperty("--carousel-radius");
+    };
+  }, [depthView]);
   useEffect(() => {
     const stop = () => { if (surface.current) cancel(surface.current); };
     window.addEventListener("blur", stop);
@@ -86,23 +127,37 @@ function StoryDeck({ stories }: { stories: Story[] }) {
     direction.current = toward === "right" ? 1 : -1;
     focusHeading.current = focus;
     if (element) {
-      element.dataset.motion = "exit";
       cancel(element);
     }
     const commit = () => {
       moved.current = true;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !element?.animate) {
+      if (window.matchMedia(STATIC_MOTION).matches || !element?.animate) {
         locked.current = false;
         setTransitioning(false);
       }
       setNotice(`${message} ${target < order.length ? `Story ${target + 1} of ${order.length}.` : `End of ${order.length} stories.`}`);
       setPosition(target);
     };
-    if (!element?.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!element?.animate || window.matchMedia(STATIC_MOTION).matches) {
       commit();
       return;
     }
     setTransitioning(true);
+    if (depthView && rotor.current) {
+      const wheel = rotor.current;
+      const transform = getComputedStyle(wheel).transform;
+      const radius = -new DOMMatrix(transform).m43;
+      rotating.current = true;
+      wheel.dataset.motion = "rotate";
+      const rotation = wheel.animate([
+        { transform },
+        { transform: `translateZ(${-radius}px) rotateY(${(target - position) * CAROUSEL_STEP}deg)` },
+      ], { duration: 540, easing: "cubic-bezier(.22,.68,0,1)", fill: "forwards" });
+      animation.current = rotation;
+      rotation.onfinish = commit;
+      return;
+    }
+    element.dataset.motion = "exit";
     const leaving = element.animate([
       { transform: start, opacity: 1 },
       { transform: `translate3d(${direction.current * element.clientWidth}px,0,0) rotate(${direction.current * 2}deg) scale(.97)`, opacity: 0 },
@@ -151,7 +206,7 @@ function StoryDeck({ stories }: { stories: Story[] }) {
     else cancel(event.currentTarget);
   };
 
-  return <section className="reading-deck" aria-label="One-story reader" aria-roledescription="carousel" aria-busy={transitioning}>
+  return <section className="reading-deck" data-depth={depthView} aria-label="One-story reader" aria-roledescription="carousel" aria-busy={transitioning}>
     <div className="carousel-navigation" ref={navigation}>
       <button className="carousel-previous" disabled={position === 0} aria-disabled={transitioning || undefined} onClick={() => {
         if (position === 0 || locked.current) return;
@@ -163,18 +218,35 @@ function StoryDeck({ stories }: { stories: Story[] }) {
     </div>
     <div className="sr-only">Left to save · right for next</div>
     <div className="swipe-stage">
-      {story ? <article key={story.id} ref={surface} className="swipe-story" data-story-id={story.id}
-        tabIndex={0} aria-label="Scrollable news story"
-        onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
+      <div className="carousel-rotor" ref={rotor}>
+      {cards.map(({ story: item, offset, index }) => <div className="carousel-slot" key={item.id}
+        data-active={offset === 0} data-offset={offset}
+        style={{ transform: `rotateY(${-offset * CAROUSEL_STEP}deg) translateZ(var(--carousel-radius))` }}>
+      <article ref={offset === 0 ? surface : undefined} className={`carousel-face ${offset === 0 ? "swipe-story" : "depth-preview"}`}
+        data-side={offset < 0 ? "previous" : offset > 0 ? "next" : undefined} data-distance={Math.abs(offset)}
+        data-story-id={item.id} tabIndex={offset === 0 ? 0 : undefined}
+        aria-label={offset === 0 ? "Scrollable news story" : undefined} aria-hidden={offset !== 0 || undefined} inert={offset !== 0}
+        onPointerDown={offset === 0 ? pointerDown : undefined} onPointerMove={offset === 0 ? pointerMove : undefined}
+        onPointerUp={offset === 0 ? pointerUp : undefined}
         onPointerCancel={event => cancel(event.currentTarget)} onLostPointerCapture={event => cancel(event.currentTarget)}>
-        <header className="story-opening"><StockBadges story={story} /><p className="topic-label">{story.topic}</p>
-          <h2 ref={heading} tabIndex={-1}><Link href={`/stories/?id=${encodeURIComponent(story.id)}`}>{story.title}</Link></h2>
-          <p className="reading-byline">{story.publisher ?? story.domain}<span>{storyTime(story)}</span></p>
+        <header className="story-opening"><StockBadges story={item} /><p className="topic-label">{item.topic}</p>
+          <h2 ref={offset === 0 ? heading : undefined} tabIndex={offset === 0 ? -1 : undefined}><Link href={`/stories/?id=${encodeURIComponent(item.id)}`}>{item.title}</Link></h2>
+          <p className="reading-byline">{item.publisher ?? item.domain}<span>{storyTime(item)}</span></p>
         </header>
-        <TeaNarrative story={story} />
-        <details className="reading-extra"><summary>Explain Like I&apos;m Five</summary><SimpleExplanation story={story} /></details>
-        <details className="reading-extra"><summary>Investor Mode</summary><InvestorContext story={story} feed={feed} /></details>
-      </article> : <section ref={surface} className="deck-empty"><h2 ref={heading} tabIndex={-1}>That&apos;s this response.</h2><p>Use Previous story to revisit this response. No looping old headlines as new. Refresh when available, revisit a saved link, or explore another section.</p><Link href="/saved/">Open Saved <ArrowUpRight size={16} /></Link></section>}
+        <TeaNarrative story={item} />
+        {offset === 0 && <><details className="reading-extra"><summary>Explain Like I&apos;m Five</summary><SimpleExplanation story={item} /></details>
+          <details className="reading-extra"><summary>Investor Mode</summary><InvestorContext story={item} feed={feed} /></details></>}
+      </article>
+      {offset !== 0 && <button className="carousel-preview-open" aria-label={`Read story ${index + 1}: ${item.title}`}
+        aria-disabled={transitioning || undefined} onClick={() => {
+          if (locked.current) return;
+          locked.current = true;
+          setPrevious(position);
+          move(index, offset > 0 ? "right" : "left", `Opened story ${index + 1}.`);
+        }}><span>{String(index + 1).padStart(2, "0")} <ArrowUpRight size={15} /></span></button>}
+      </div>)}
+      {!story && <div className="carousel-slot" data-active="true"><section ref={surface} className="deck-empty carousel-face"><h2 ref={heading} tabIndex={-1}>That&apos;s this response.</h2><p>Use Previous story to revisit this response. No looping old headlines as new. Refresh when available, revisit a saved link, or explore another section.</p><Link href="/saved/">Open Saved <ArrowUpRight size={16} /></Link></section></div>}
+      </div>
     </div>
     <div className="reading-actions">
       <button onClick={() => act("save")} disabled={!story} aria-disabled={transitioning || undefined} aria-label={story ? `${saved.includes(story.id) ? "Keep saved and next" : "Save"} ${story.title}` : "Save story"}><ArrowLeft size={16} /><Bookmark size={18} /><span>{story && saved.includes(story.id) ? "Saved · next" : "Save & next"}</span></button>
@@ -191,14 +263,21 @@ function StoryDeck({ stories }: { stories: Story[] }) {
 }
 
 export function SwipeReader() {
-  const { feed, loading, error, selectedFeed, setSelectedFeed } = useTea();
+  const { feed, loading, error, selectedFeed, setSelectedFeed, readyByFeed, depthView, browserOnly } = useTea();
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState<Topic | undefined>();
   const stories = filterStories(feed?.stories ?? [], query, topic);
-  return <main id="main-content" className="reader-main swipe-main">
+  const selectedReceipt = feed?.feeds?.find(receipt => receipt.url === selectedFeed);
+  return <main id="main-content" className="reader-main swipe-main" data-depth={depthView}>
     <h1 className="sr-only">The Brief</h1>
-    <div className="brief-tools"><SourceStatus compact /><details className="reader-options"><summary aria-label="Search and filter news"><SlidersHorizontal size={18} /></summary><div className="reader-search"><label className="feed-picker">RSS feed<select value={selectedFeed} onChange={event => setSelectedFeed(event.target.value)}><option value="all">All feeds</option>{RSS_SOURCES.map(source => <option key={source.url} value={source.url}>{source.name}{feed?.feeds?.find(receipt => receipt.url === source.url)?.status === "unavailable" ? " · unavailable" : ""}</option>)}</select></label><label className="search-field"><Search size={17} /><span className="sr-only">Search current headlines</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search this response" /></label><div className="topic-filters" aria-label="Filter current headlines">{([undefined, "Markets", "Companies", "Economy"] as const).map(item => <button key={item ?? "all"} className={topic === item ? "chip selected" : "chip"} aria-pressed={topic === item} onClick={() => setTopic(item)}>{item ?? "All"}</button>)}</div></div></details></div>
+    <div className="brief-tools"><SourceStatus compact /><details className="reader-options"><summary aria-label="Search and filter news"><SlidersHorizontal size={18} /></summary><div className="reader-search"><label className="feed-picker">RSS feed<select value={selectedFeed} onChange={event => setSelectedFeed(event.target.value)}><option value="all">All feeds</option>{RSS_SOURCES.map(source => {
+      const receipt = feed?.feeds?.find(item => item.url === source.url);
+      return <option key={source.url} value={source.url}>{source.name}{receipt?.status === "unavailable"
+        ? ` · unavailable${readyByFeed[source.url] ? " · personal copy" : ""}` : receipt ? ` · ${readyByFeed[source.url]} ${browserOnly ? "RSS records" : "ready"}` : " · not checked"}</option>;
+    })}</select></label><label className="search-field"><Search size={17} /><span className="sr-only">Search current headlines</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search this response" /></label><div className="topic-filters" aria-label="Filter current headlines">{([undefined, "Markets", "Companies", "Economy"] as const).map(item => <button key={item ?? "all"} className={topic === item ? "chip selected" : "chip"} aria-pressed={topic === item} onClick={() => setTopic(item)}>{item ?? "All"}</button>)}</div></div></details></div>
     <h2 className="sr-only">What&apos;s brewing</h2>
-    {loading ? <div className="deck-empty"><h2>Opening the reading desk.</h2><p>Loading completed stories and their source receipts.</p></div> : stories.length > 0 ? <StoryDeck key={`${feed!.receivedAt}:${selectedFeed}:${query}:${topic ?? ""}`} stories={stories} /> : <div className="deck-empty"><p className="story-count">0 stories shown</p><h2>{error ? "No news available right now." : "No matching prepared stories."}</h2><p>{error ? "The source request failed. We will not fill this space with fictional stories or old observations labelled live." : "Only stories with completed Tea appear here. Try another feed, search or topic; new stories are prepared before publication."}</p>{feed?.preparation?.lastError && <p role="alert">{feed.preparation.lastError.message}</p>}<Link href="/learn/">Read a concept in Learn <ArrowUpRight size={16} /></Link><Link href="/markets/">Market data status <ArrowUpRight size={16} /></Link></div>}
+    {loading ? <div className="deck-empty"><h2>Opening the reading desk.</h2><p>{browserOnly ? "Requesting reviewed RSS feeds directly in this browser." : "Loading completed stories and their source receipts."}</p></div> : stories.length > 0 ? <StoryDeck key={`${feed!.receivedAt}:${selectedFeed}:${query}:${topic ?? ""}`} stories={stories} depthView={depthView} /> : <div className="deck-empty"><p className="story-count">0 stories shown</p><h2>{error ? "No news available right now." : browserOnly ? "No matching browser RSS stories." : "No matching prepared stories."}</h2><p>{browserOnly ? "Direct browser requests may be blocked by publisher CORS or network restrictions. Open Browser RSS sources & XML import for individual errors and a manual file alternative. No invented or replacement stories are shown. Try another feed, search or topic if records were admitted." : error ? "The source request failed. We will not fill this space with fictional stories or old observations labelled live." : selectedReceipt?.status === "ok"
+      ? "This RSS feed was retrieved successfully, but no completed Tea matches this channel and your current filters. Feed availability and story readiness are different checks."
+      : "Only stories with completed Tea appear here. Try another feed, search or topic; new stories are prepared before publication."}</p>{feed?.preparation && <p>{feed.preparation.pending} pending and {feed.preparation.failed} failed in the current source window across all feeds, not a count for this selected channel.</p>}{feed?.preparation?.lastError && <p role="alert">{feed.preparation.lastError.message}</p>}<Link href="/learn/">Read a concept in Learn <ArrowUpRight size={16} /></Link><Link href="/markets/">Market data status <ArrowUpRight size={16} /></Link></div>}
   </main>;
 }

@@ -13,10 +13,10 @@ MT-06 06_MARKET_DATA_ENTITLEMENT.todo    BLOCKED      M03  Authorized real-time 
 MT-07 07_POSTGRES_AND_INGESTION.todo     NOT_STARTED  M02  Durable ingestion, rights, policy and audit
 MT-08 08_READER_PERSISTENCE.todo         IN_PROGRESS  M04  Local saved items, preferences and future identity
 MT-09 09_QUALITY_AND_ACCESSIBILITY.todo  DONE         M01  Unit, browser, accessibility and build gates
-MT-10 10_STATIC_DELIVERY.todo            DONE         M01  Educational GitHub Pages prototype
+MT-10 10_STATIC_DELIVERY.todo            IN_PROGRESS  M01  Redesign publication and browser-only RSS/XML-import reader
 MT-11 11_EDITIONS_AND_NEWSLETTERS.todo   NOT_STARTED  M05  Reproducible editions and consent
 MT-12 12_ENGINEERING_DOCUMENTATION.todo DONE         M00  Source-backed baseline chapters, journal and review
-MT-13 13_SWIPE_READER_AND_EDITORIAL_DESIGN.todo IN_PROGRESS M01 Newspaper masthead, comfortable fixed-height carousel and stationary actions
+MT-13 13_SWIPE_READER_AND_EDITORIAL_DESIGN.todo IN_PROGRESS M01 Feathered newspaper masthead, grouped burger and optional real3D fixed-height reader
 MT-14 14_MARKET_SELECTION.todo           DONE         M01  Default Indian market and site-wide US coming soon
 MT-15 15_REVIEWED_RSS_SELECTION.todo      DONE         M01  Eleven reviewed RSS channels and persistent selection
 MT-16 16_EDITORIAL_READING_MODES.todo      DONE         M01  Source-grounded Tea, playful ELI5 and detailed Investor Mode

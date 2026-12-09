@@ -7,6 +7,7 @@ import { filterStories, formatTime, isStale, SOURCE_URL, storyTime, Story, Topic
 import { useTea } from "./tea-provider";
 import { buildEditorial } from "../lib/editorial";
 import { StockBadges } from "./editorial-session";
+import { BrowserRssControls } from "./browser-rss-controls";
 
 type Section = "brief" | "markets" | "companies" | "economy" | "saved";
 const headings: Record<Section, { eyebrow: string; title: string; accent: string; description: string }> = {
@@ -18,19 +19,27 @@ const headings: Record<Section, { eyebrow: string; title: string; accent: string
 };
 
 export function SourceStatus({ compact = false }: { compact?: boolean }) {
-  const { feed, loading, error, now, refresh, canRefresh } = useTea();
+  const { feed, loading, error, now, refresh, canRefresh, browserOnly } = useTea();
   const stale = feed && now ? isStale(feed.receivedAt, now) : false;
+  const preparation = feed?.preparation?.lastError && <details className="feed-preparation-status">
+    <summary>{feed.preparation.lastError.code === "EDITORIAL_RUN_LIMIT" ? "Preparation paused" : "Preparation issue"}</summary>
+    <div><p>{feed.preparation.lastError.message}</p><p>{feed.preparation.pending} pending and {feed.preparation.failed} failed in the current source window across all feeds. A successful RSS fetch does not mean a completed story is ready.</p></div>
+  </details>;
   if (compact) return <div className="brief-refresh">
     <button className="text-button" onClick={refresh} disabled={!canRefresh} title={loading ? "Refreshing news" : canRefresh ? "Refresh news" : "Refresh is available once per minute"} aria-busy={loading}><RefreshCw size={15} className={loading ? "spin" : ""} />Refresh</button>
+    {preparation}
+    <BrowserRssControls />
     {error && <p className="source-error-detail" role="alert">{error}</p>}
-    {feed?.feeds?.filter(item => item.status === "unavailable").map(item => <p key={item.url} className="source-error-detail" role="alert">{item.error} Choose another feed in filters if needed.</p>)}
+    {!browserOnly && feed?.feeds?.filter(item => item.status === "unavailable").map(item => <p key={item.url} className="source-error-detail" role="alert">{item.error} Choose another feed in filters if needed.</p>)}
   </div>;
   return <section className={`source-status ${error ? "source-error" : ""}`} aria-label="News source status">
     <div className="source-status-copy"><span className={`status-dot ${loading ? "pulse" : ""}`} /><span>{loading ? "Requesting current news metadata" : error ? "News feed unavailable" : stale ? "News response is stale" : "Current source request"}<small>{feed ? `Received ${formatTime(feed.receivedAt)} · ${feed.source} · not a guaranteed real-time wire` : "No preloaded stories. No fictional fallback. No real-time guarantee."}</small></span></div>
     <button className="text-button" onClick={refresh} disabled={!canRefresh} title="Requests are limited to once per minute"><RefreshCw size={14} className={loading ? "spin" : ""} />{loading ? "Refreshing" : canRefresh ? "Refresh" : "Refresh in <1m"}</button>
+    {feed?.preparation?.lastError && <p className="source-error-detail">{feed.preparation.lastError.message} {feed.preparation.pending} pending and {feed.preparation.failed} failed across all feeds in the current source window.</p>}
     {error && <p className="source-error-detail" role="alert">{error} Refresh requests are limited to once per minute.</p>}
+    <BrowserRssControls />
     {feed && feed.skipped > 0 && <p className="source-error-detail">{feed.skipped} metadata record(s) were excluded by source, language, timestamp or freshness validation. None were repaired.</p>}
-    {feed?.feeds?.filter(item => item.status === "unavailable").map(item => <p key={item.url} className="source-error-detail" role="alert">{item.error} Other available publisher feeds are shown.</p>)}
+    {!browserOnly && feed?.feeds?.filter(item => item.status === "unavailable").map(item => <p key={item.url} className="source-error-detail" role="alert">{item.error} Other available publisher feeds are shown.</p>)}
     {!!feed?.marketExcluded && <p className="source-error-detail">Indian-market scope: {feed.marketExcluded} feed record(s) without a recognized Indian-market reference were excluded. Headline/excerpt rules are conservative, not complete coverage.</p>}
   </section>;
 }
