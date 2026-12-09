@@ -36,6 +36,7 @@ public sealed class SnapshotPreparationTests
     [InlineData("budget")]
     [InlineData("limit")]
     [InlineData("profile")]
+    [InlineData("review-marker")]
     [InlineData("source")]
     public async Task Resume_never_reinitializes_missing_budget_or_accepts_changed_frozen_source(string mutation)
     {
@@ -47,6 +48,7 @@ public sealed class SnapshotPreparationTests
         if (mutation == "budget") File.Delete(budget);
         else if (mutation == "limit") await File.WriteAllTextAsync(budget, """{"Limit":200,"Calls":0}""");
         else if (mutation == "profile") File.Delete(Path.Combine(fixture.Job, "home", "settings.json"));
+        else if (mutation == "review-marker") await File.WriteAllTextAsync(Path.Combine(fixture.Job, "review-incomplete.json"), "{}");
         else await File.AppendAllTextAsync(Path.Combine(fixture.Job, "news-archive.json"), "\n");
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             job.RunAsync(fixture.Options with { Resume = true }, default));

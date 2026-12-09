@@ -30,6 +30,8 @@ public sealed class SnapshotPreparation(TimeProvider clock, ICopilotCommand comm
         Directory.CreateDirectory(job);
         using var ownership = new FileStream(Path.Combine(job, "job.lock"), FileMode.OpenOrCreate,
             FileAccess.ReadWrite, FileShare.None);
+        if (File.Exists(Path.Combine(job, "review-incomplete.json")))
+            throw new InvalidOperationException("An interrupted editorial review requires recovery before preparation can resume.");
         var manifestPath = Path.Combine(job, "manifest.json");
         var archivePath = Path.Combine(job, "news-archive.json");
         var cachePath = Path.Combine(job, "editorial-cache.json");

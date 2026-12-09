@@ -495,6 +495,46 @@ the run, not inferred from those early samples. Seven new isolated runner cases
 and the combined26-case batch/runner suite pass; their synthetic inputs do not
 qualify real-model factual quality or human writing approval.
 
+### A quote match is not an entailment check
+
+The first broad frozen-edition review caught failures that the schema and exact
+anchor checks are not designed to prove away. A source may quote an annual
+comparison while a generated sentence calls it monthly. A percentage of company
+equity is not a percentage of one shareholder's holding. An intraday high and a
+headline's later reading are not necessarily contradictory. A joke must not
+silently invent the earlier state of a product, a weekday or a financial cause.
+
+Treat the isolated report's `ready` count as contract admission, not editorial
+approval. Keep a separate source-to-draft review receipt. At the first 102-pair
+review checkpoint, 21 drafts were held for correction; none of this new job had
+been activated in the running reader. This is agent review against supplied
+RSS metadata, not independent verification of publisher reporting or human
+acceptance of tone.
+
+For an identified rejection, maintenance must first obtain exclusive job
+ownership and preserve the original cache, attempt journal, allowance and review
+reasons. Remove only those cached entries and their completed journal drafts;
+retain `Attempts`, `TriedAt`, original source/seed identities and spent calls.
+Mark the journal error `EDITORIAL_REVIEW_REJECTED` with the actual review reason.
+`CopilotBatchStore.Context` then includes that bounded reason beside the
+unchanged source, explicitly as a correction note rather than news evidence.
+Ordinary batches retain their existing context shape. The same three-attempt
+ceiling, backoff and finite job allowance still apply; a corrected draft must
+be reviewed again rather than automatically promoted.
+
+`SnapshotPreparation.RunAsync` refuses a `review-incomplete.json` marker before
+inference. It is the stop sign for interrupted multi-file maintenance, not a
+transaction engine or a reason to reset state. Preserve its backups and inspect
+the partial operation before completing recovery. This is an operator workflow,
+not a new public generation or rejection endpoint.
+
+The focused regression seeds an already-spent rejected attempt, checks the
+actual next model-visible correction and unchanged excerpt, and verifies that
+the attempt count advances to two rather than restarting at one. The companion
+resume case checks the interruption marker without spending another call.
+Together with existing batch/runner behavior, 28 cases and solution formatting
+pass. These tests use isolated synthetic inputs, not qualified news content.
+
 ### Copilot's text output was not a machine protocol
 
 The first CLI transport assumed ordinary `--prompt` would incorporate piped

@@ -5,6 +5,44 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-10 - A correct quote can still support a wrong story
+
+The batch writer was filling its isolated folder successfully, but a completed
+JSON file was not the outcome the owner asked for. They wanted the right Tea.
+Reading the generated paragraphs beside their exact source excerpts exposed a
+different failure boundary: an annual comparison became month-to-month, an
+optional feature acquired a mandatory opt-in, and a percentage stake in a
+company became a percentage of the seller's own holding. The quotes were real;
+the sentences attached to them did not always follow.
+
+The first 102 new source/draft pairs have now been read across Tea, ELI5 and
+Investor notes. Twenty-one drafts are held for correction, not approved for
+the reader. These include smaller but consequential shifts: a future offer
+described as opening "today," a positive opening invented from a later intraday
+high, and an apparent numerical contradiction manufactured from two readings
+that might describe different moments. Keeping the conversational voice does
+not permit those changes to the underlying facts.
+
+The repair must not become a hidden clean slate. Original batch files remain
+evidence. An exclusive, backed-up job review can remove only identified cached
+drafts, clear their completed journal payloads and retain their spent attempts,
+timestamps and original allowance. The next batch carries a bounded correction
+note beside the unchanged source; the note is not additional reporting.
+An interrupted-review marker blocks resume before inference until the partial
+maintenance operation has been recovered. The first new test was accidentally
+placed inside an anonymous response object; the compiler caught that placement,
+and moving it to the class boundary restored the intended regression. All 28
+focused batch/runner cases and solution formatting now pass.
+
+At 02:07 IST the independent mechanical report showed 135 contract-admitted
+stories, 64 pending and one invalid-output result withheld, with 57 of 200 calls
+reserved. Those are not semantic acceptance counts. The original API allowance
+remains separate; no job cache has been activated and the running reader has
+not been restarted. Preparation and review continue. Verona narration is
+unavailable: the local endpoint is unreachable and its recorded owner exited.
+No shared manager, audio process or replacement head was restarted to conceal
+that failure.
+
 ## 2026-12-10 - A folder the writer can finish
 
 After the showcase work, the owner asked for the collected stories to become

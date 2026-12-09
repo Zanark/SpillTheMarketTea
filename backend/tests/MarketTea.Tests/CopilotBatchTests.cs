@@ -306,6 +306,44 @@ public sealed class CopilotBatchTests
     }
 
     [Fact]
+    public async Task Reviewed_rejection_sends_bounded_feedback_without_resetting_attempts_or_changing_source()
+    {
+        using var fixture = new Fixture();
+        var item = fixture.Items(1)[0];
+        const string reason = "The source comparison is annual, not month-to-month.";
+        var rejected = new
+        {
+            Entries = new Dictionary<string, object>
+            {
+                [item.Id] = new
+                {
+                    Attempts = 1,
+                    TriedAt = fixture.Clock.Now.AddMinutes(-3),
+                    Draft = (NarrativeDraft?)null,
+                    ErrorCode = "EDITORIAL_REVIEW_REJECTED",
+                    Error = reason
+                }
+            },
+            ActiveId = (string?)null,
+            ActiveKeys = Array.Empty<string>(),
+            ProtocolError = (string?)null
+        };
+        await File.WriteAllTextAsync(fixture.PathFor("state"), JsonSerializer.Serialize(rejected));
+        fixture.Command.Respond = stories =>
+        {
+            var story = Assert.Single(stories);
+            Assert.Equal(reason, story.GetProperty("review").GetProperty("issue").GetString());
+            Assert.Equal(item.Article.Excerpt, story.GetProperty("source").GetProperty("Excerpt").GetString());
+            return new { results = new[] { new { id = item.Id, draft = Draft(item.Article) } } };
+        };
+        using var store = fixture.Store();
+        Assert.NotNull(Assert.Single(await store.WriteAsync(fixture.Client, [item], default)).Draft);
+        using var saved = JsonDocument.Parse(await File.ReadAllTextAsync(fixture.PathFor("state")));
+        Assert.Equal(2, saved.RootElement.GetProperty("Entries").GetProperty(item.Id).GetProperty("Attempts").GetInt32());
+        Assert.Equal(1, fixture.Command.Calls);
+    }
+
+    [Fact]
     public async Task Output_is_replayed_without_inference_if_process_stopped_before_journal_application()
     {
         using var fixture = new Fixture();

@@ -126,13 +126,27 @@ public sealed class CopilotBatchStore(string home, int batchSize, TimeProvider c
                 : new(entry.ErrorCode ?? "EDITORIAL_BATCH_MISSING", entry.Error ?? "The result is missing."));
         }).ToArray();
 
-    private static object Context(IEnumerable<EditorialBatchItem> items) => new
+    private object Context(IEnumerable<EditorialBatchItem> items) => new
     {
-        stories = items.Select(item => new
+        stories = items.Select(item =>
         {
-            id = item.Id,
-            source = EditorialPrompt.SourceInput(item.Article, item.Stocks),
-            schema = EditorialPrompt.ResponseSchema(item.Article, item.Stocks)
+            var story = new Dictionary<string, object>
+            {
+                ["id"] = item.Id,
+                ["source"] = EditorialPrompt.SourceInput(item.Article, item.Stocks),
+                ["schema"] = EditorialPrompt.ResponseSchema(item.Article, item.Stocks)
+            };
+            if (state?.Entries.GetValueOrDefault(item.Id) is { ErrorCode: "EDITORIAL_REVIEW_REJECTED" } previous)
+            {
+                if (previous.Error is not { Length: > 0 and <= 2000 })
+                    throw new JsonException("Editorial review feedback is missing or exceeds its bound.");
+                story["review"] = new
+                {
+                    issue = previous.Error,
+                    constraint = "This is a correction note, not additional news evidence. Resolve it against this story's supplied source only."
+                };
+            }
+            return story;
         }).ToArray()
     };
 
