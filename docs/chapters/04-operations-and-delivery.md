@@ -297,7 +297,7 @@ HTTP/CORS cause.
 
 ## GitHub Pages
 
-### December10 automatic RSS candidate
+### December10 automatic RSS publication
 
 Static reading now tries direct publisher access, then a clearly disclosed
 rss2json Atom conversion only for browser network failures/own timeouts.
@@ -326,8 +326,21 @@ and no local API, writer or page error. A first read-only-request assertion
 incorrectly rejected the app's same-origin HEAD navigation checks; the corrected
 classification permits GET/HEAD but still rejects mutation and API calls.
 Both actual captures were inspected privately. The separate Pages-origin probe
-also returned eleven matching HTTP200 Atom feeds. Public application deployment
-and actual target readback remain a separate gate.
+also returned eleven matching HTTP200 Atom feeds.
+
+The exact application source is
+`c5c53b23e21f9c00f62166e98f2c3d5021024eaa`, verified by
+[run48421567608](https://github.com/Zanark/SpillTheMarketTea/actions/runs/48421567608)
+and successful Pages deployment8425015172. Linux gates passed131 backend cases/
+formatting,62 units/lint/types,55 prepared-reader and13 RSS browser cases.
+Fresh anonymous public1440px/390px contexts then repeated the eleven automatic
+converted sources,54 admitted stories, all feed choices/modes/receipts/save/
+reload/theme, with no local API, modifying request or page error. Eight public
+routes returned200; both target captures were inspected privately. A separate
+actual local3101 regression passes at both widths with196 current prepared cards
+and unchanged six-call exhaustion. The frozen198-story archive edition is not
+the current response count. Service age, quotas and ten-entry coverage remain
+visible limitations, not a promise of future availability.
 
 The workflow builds for `/SpillTheMarketTea` in two independent jobs.
 `verify` checks .NET, frontend units and the prepared reader using an API-origin

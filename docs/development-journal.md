@@ -49,9 +49,19 @@ phone-emulated browsers. All eleven sources succeeded; ten had India-admitted
 stories and one honestly remained empty. Every feed choice, all three reading
 modes, receipts, Save/reload and theme worked, and navigation did not spend
 another conversion request inside the tab window. Both actual renders were
-inspected privately. The public deployment still has to earn that same claim
-at its own address. The local reader and its198 reviewed stories remain in place,
-with no renewed inference allowance or promise that future arrivals are prepared.
+inspected privately.
+
+The public deployment then earned the same claim at its own address.
+Sourcec5c53b2 passed run48421567608, including131 backend cases,55 prepared-reader
+and13 static-reader browser cases, before deployment8425015172 succeeded.
+Fresh public desktop and phone-emulated browsers collected the same54 admitted
+stories automatically, kept all feed choices/modes/receipts and saved/reloaded
+without another conversion inside the tab window. Eight public routes returned200;
+both target renders were inspected privately. A separate actual local-reader
+regression still passed at both widths with196 current prepared cards.
+The198 reviewed archived stories remain in place, with no renewed inference
+allowance or promise that future arrivals are prepared. The converter's age,
+coverage and availability limits remain part of the reader, not hidden debt.
 
 ## 2026-12-10 - The edition reaches the reader without losing its history
 

@@ -165,7 +165,7 @@ reviewed actual-call ceiling; source polling continues after it pauses.
 
 ## 6.4 Actual observations versus test evidence
 
-### December10: automatic conversion, before publication
+### December10: automatic conversion and the actual public reader
 
 The owner asked for automatic static RSS, including another publisher or a
 legitimate workaround rather than leaving Mint unavailable. Direct browser
@@ -190,8 +190,18 @@ Tea/ELI5/Investor, original receipts, Save/reload and theme worked without an AP
 or writer request. Navigation/reload made no additional converter request inside
 the five-minute tab window. Both actual renders were inspected privately.
 Publisher XML, titles and captures were not added to the public repository.
-These are local-artifact and actual-origin transport observations; the changed
-public application still requires exact deployment and target verification.
+Source `c5c53b23e21f9c00f62166e98f2c3d5021024eaa` then passed
+[run48421567608](https://github.com/Zanark/SpillTheMarketTea/actions/runs/48421567608):
+131 backend cases/formatting,62 frontend units/lint/types,55 prepared-reader
+and13 browser-RSS cases. Deployment8425015172 read back success at the actual
+Pages URL. Fresh public1440px/390px browsers repeated the automatic eleven-feed
+path,54-story observation, all choices/modes/receipts/save/reload/theme and
+eleven-only converter requests across navigation, without page errors or a local
+API. Eight public routes returned200 and About contained the new disclosure.
+Both target renders were inspected privately. The still-running local reader
+also passed its actual separate-browser regression at both widths with196
+current prepared cards and unchanged exhausted six-call receipt. The198 frozen
+accepted stories remain the earlier archived edition, not a current-feed count.
 
 ### December 10: hosted personal-file reading
 

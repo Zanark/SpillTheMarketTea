@@ -29,9 +29,16 @@ The candidate passes the13 browser-RSS cases plus62 units/lint/types. Actual
 desktop/phone-emulated static browsers read54 admitted stories from eleven
 successful converted feeds; one channel has no India-admitted records. Both
 private renders were inspected. That is not independent publisher verification,
-human approval, a public deployment or guaranteed future converter availability.
+human approval or guaranteed future converter availability.
 The live prepared reader,198 reviewed archive stories and exhausted allowances
 remain separate resources and were not regenerated.
+
+The subsequent exact sourcec5c53b2/run48421567608/deployment8425015172 now
+qualifies publication separately:131 backend/55 prepared-reader/13 RSS browser
+cases pass in Linux, and fresh public desktop/phone-emulated browsers repeat
+the eleven-feed automatic reading/modes/save/reload/receipts path without a
+local API or page error. Public and local renders/behavior are separate evidence;
+neither converts a service cache into real-time or independently verified news.
 
 ## 2026-12-10 - Qualify the boundary, not a convenient observation
 

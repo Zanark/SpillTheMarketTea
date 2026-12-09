@@ -25,7 +25,7 @@
 
 **Honest sources**
 
-![Actual failed browser RSS requests and personal XML-import controls, without fictional headlines](docs/images/showcase/05-honest-sources.gif)
+![Earlier browser RSS failure states and personal XML-import controls, without fictional headlines](docs/images/showcase/05-honest-sources.gif)
 
 **Pocket edition**
 
@@ -33,4 +33,4 @@
   <img src="docs/images/showcase/06-pocket-edition.gif" width="390" alt="Phone-sized desktop Edge emulation: menu, empty Saved shelf and Learn">
 </p>
 
-*[Actual UI](docs/images/showcase/manifest.json). Browser RSS may need personal XML import.*
+*[Recorded UI](docs/images/showcase/manifest.json). Cached RSS · XML import.*
