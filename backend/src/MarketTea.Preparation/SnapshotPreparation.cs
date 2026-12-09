@@ -7,11 +7,12 @@ using MarketTea.Infrastructure;
 namespace MarketTea.Preparation;
 
 public sealed record SnapshotJobOptions(string JobPath, string SourceDataPath, string ExistingHome,
-    string Executable, string Revision, bool Resume = false);
+    string Executable, string Revision, bool Resume = false, bool InspectOnly = false);
 public sealed record SnapshotJobManifest(string JobId, DateTimeOffset CreatedAt, DateTimeOffset SourceReceivedAt,
     string SourceDataPath, string ArchiveHash, string SeedCacheHash, string Executable, string Revision,
     int StoryCount, int MaxCalls);
-public sealed record SnapshotStoryResult(string Url, string Key, string Status, string? ErrorCode, string? Error);
+public sealed record SnapshotStoryResult(string Url, string Key, string Status, string? ErrorCode, string? Error,
+    string? CacheKey = null);
 public sealed record SnapshotJobReport(string JobId, DateTimeOffset ObservedAt, string Status, int Calls,
     int Limit, int Ready, int Pending, int Failed, string? LastError, SnapshotStoryResult[] Stories);
 
@@ -22,6 +23,8 @@ public sealed class SnapshotPreparation(TimeProvider clock, ICopilotCommand comm
 
     public async Task<SnapshotJobReport> RunAsync(SnapshotJobOptions options, CancellationToken token)
     {
+        if (options.InspectOnly && !options.Resume)
+            throw new InvalidOperationException("Inspection requires an existing frozen job and --resume.");
         var job = Path.GetFullPath(options.JobPath);
         var source = Path.GetFullPath(options.SourceDataPath);
         if (string.Equals(job, source, StringComparison.OrdinalIgnoreCase)
@@ -97,10 +100,11 @@ public sealed class SnapshotPreparation(TimeProvider clock, ICopilotCommand comm
         {
             var existing = await editorial.ReadAsync(url, false, token);
             var ready = existing?.Editorial is { } entry && editorial.Matches(stored.Article, entry);
-            stories[url] = new(url, editorial.KeyFor(stored.Article), ready ? "ready" : "pending", null, null);
+            stories[url] = new(url, editorial.KeyFor(stored.Article), ready ? "ready" : "pending", null, null,
+                ready ? existing!.Editorial!.Key : null);
             if (!ready) remaining.Add(url, stored.Article);
         }
-        var status = "running";
+        var status = options.InspectOnly ? "inspected" : "running";
         string? lastError = null;
         async Task<SnapshotJobReport> SaveReportAsync()
         {
@@ -109,11 +113,13 @@ public sealed class SnapshotPreparation(TimeProvider clock, ICopilotCommand comm
                 stories.Values.Count(story => story.Status == "ready"),
                 stories.Values.Count(story => story.Status == "pending"),
                 stories.Values.Count(story => story.Status == "failed"), lastError, [.. stories.Values]);
-            await AtomicJson.WriteAsync(Path.Combine(job, "report.json"), report, CancellationToken.None, 1_000_000);
+            await AtomicJson.WriteAsync(Path.Combine(job, options.InspectOnly ? "inspection.json" : "report.json"),
+                report, CancellationToken.None, 1_000_000);
             Console.WriteLine($"{report.ObservedAt:O} {status}: {report.Ready}/{stories.Count} ready; {report.Pending} pending; {report.Failed} failed; calls {report.Calls}/{report.Limit}");
             return report;
         }
-        await SaveReportAsync();
+        var initial = await SaveReportAsync();
+        if (options.InspectOnly) return initial;
         while (remaining.Count > 0)
         {
             token.ThrowIfCancellationRequested();
@@ -143,7 +149,7 @@ public sealed class SnapshotPreparation(TimeProvider clock, ICopilotCommand comm
                 var url = result.Article.Url.AbsoluteUri;
                 if (result.State?.Editorial is { } entry && editorial.Matches(result.Article, entry))
                 {
-                    stories[url] = stories[url] with { Status = "ready", ErrorCode = null, Error = null };
+                    stories[url] = stories[url] with { Status = "ready", ErrorCode = null, Error = null, CacheKey = entry.Key };
                     remaining.Remove(url);
                 }
                 else if (result.Error is { } error)

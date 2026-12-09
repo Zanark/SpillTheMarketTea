@@ -1,5 +1,10 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-10 | Inspection is not a new inference attempt
+Action: After the original job stops on storage, add resume-only/no-inference inspection with separate report and actual compatible cache identities; prohibit concurrent mutable-cache review. Review all177initial drafts and exclusively quarantine31 identified failures before resuming the same job.
+Evidence: Actual stop177ready/19pending/4failed at82/200calls. Cache-only inspection177ready/23absent at unchanged82calls preserves preceding report.30focused batch/runner tests and format pass. Isolated maintenance fixture checks lock/interruption refusal, exact backups, original attempt/timestamp/sibling retention and unchanged budget bytes. Actual31-entry quarantine readback succeeds; samejob resumes146cached/54missing at82/200. Prior33edcd9Actions48402061445success verified.
+Limits: Original storage root cause remains unproven; ordinary-reader replacement failure reproduced, failed delete-sharing experiment removed. Completed journal draft retained for replay. Corrected/new outputs still need review and no new cache is live. Old API budget6/6, original seed/raw artifacts and reader remain preserved. No renewed allowance, completed-edition, independent publisher verification, human acceptance or reviewed PDF/offline claim.
+
 2026-12-10 | Quote-valid is not necessarily fact-preserving
 Action: Read actual source/Tea/ELI5/Investor pairs before activation. Retain identified rejected originals and precise reasons; provide bounded correction feedback beside unchanged source, preserve attempt counts/backoff/allowance and refuse interrupted-review resume.
 Evidence: First102new pairs read;21held for correction, including comparison period, denominator, timing, permission and invented-before-state errors.28focused batch/runner regressions and format pass.02:07IST mechanical report135ready/64pending/1invalid-output withheld,57/200reserved.

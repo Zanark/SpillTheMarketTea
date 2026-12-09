@@ -5,6 +5,49 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-10 - Stop the writer before opening its notebook
+
+The isolated writer eventually stopped rather than finishing the edition.
+At02:18 IST its report held177 ready,19 pending and four failed results, with
+82 of its200 calls reserved. Three failures were invalid model outputs; the
+fourth was a cache-storage error. That fourth story already had a completed
+draft in the recovery journal. Throwing it away and asking the model again
+would pay twice for work we still possessed.
+
+The cache was nowhere near its byte or entry limits. A Windows fixture showed
+how an ordinary reader could block replacement of a file, making the review
+process itself a plausible source of interference. That was not proof of this
+particular failure: the original error did not preserve its underlying OS code.
+A delete-sharing reader experiment failed too, so it was removed rather than
+described as a fix. The simpler rule is now explicit: take the job's ownership
+lock before inspecting its mutable cache, and do that review only after the
+writer exits.
+
+Inspection exposed a second, quieter trap. The six reused stories were ready,
+yet their current request keys did not appear in the seed cache. They had been
+written by a permitted older CLI revision. A new no-inference inspection reports
+the actual compatible cache key separately, leaving the preceding attempt's
+failure report and allowance alone. Its177-ready/23-absent result does not make
+the four earlier failures disappear; it answers a different question.
+Thirty focused regression cases and formatting pass.
+
+Reading all177 initially completed source/draft pairs brought the held set
+to31. One of the six reused drafts asserted that an announcement was still
+ahead of the reader, when its source supported only a reporting-time
+expectation. The other five preserved their qualifications. The maintenance
+helper was first exercised on isolated synthetic files, including locked and
+interrupted cases, then used under exclusive ownership on the real stopped job.
+It retained exact originals and reasons, removed only the31 held drafts, and
+kept the82-call usage and every existing retry count. The rejected seed's
+current request had zero attempts in this job; its older provenance remains
+preserved rather than relabelled.
+
+The same job resumed with146 cached stories and54 missing. That is the next
+leg of preparation, not a finished reader: corrections need another source
+review and the active API still has not received this cache. The older API
+allowance remains6/6. Verona is still unavailable, and no shared audio manager
+or replacement head has been started.
+
 ## 2026-12-10 - A correct quote can still support a wrong story
 
 The batch writer was filling its isolated folder successfully, but a completed

@@ -1,10 +1,12 @@
 param(
     [Parameter(Mandatory)]
     [string]$JobPath,
-    [switch]$Resume
+    [switch]$Resume,
+    [switch]$Inspect
 )
 
 $ErrorActionPreference = 'Stop'
+if ($Inspect -and -not $Resume) { throw 'Inspection requires -Resume; it never creates a new job.' }
 $root = Split-Path $PSScriptRoot -Parent
 $job = [IO.Path]::GetFullPath($JobPath, $root)
 $source = Join-Path $root 'backend\src\MarketTea.Api\.local'
@@ -25,6 +27,12 @@ if ($LASTEXITCODE -ne 0) { throw 'Preparation tool build failed; no model was in
 $assembly = Join-Path $artifacts 'bin\MarketTea.Preparation\debug\MarketTea.Preparation.dll'
 $arguments = @($assembly, $job, $source, $profileRoot, $copilot, $revision)
 if ($Resume) { $arguments += '--resume' }
-Write-Host 'This explicitly starts/resumes a separately authorized finite snapshot job, not the exhausted API run. It uses Copilot quota, preserves existing Tea and never writes active API state. See the job report before publication.'
+if ($Inspect) { $arguments += '--inspect' }
+if ($Inspect) {
+    Write-Host 'Inspection reads validated cache results only: no inference or additional quota use. It writes inspection.json, preserving the original job report and budget.'
+}
+else {
+    Write-Host 'This explicitly starts/resumes a separately authorized finite snapshot job, not the exhausted API run. It uses Copilot quota, preserves existing Tea and never writes active API state. See the job report before publication.'
+}
 dotnet @arguments
-if ($LASTEXITCODE -ne 0) { throw 'Preparation did not complete every collected story. Inspect report.json and batch artifacts; nothing incomplete was published to the running reader.' }
+if ($LASTEXITCODE -ne 0) { throw 'Preparation or inspection did not complete. Inspect retained reports and batch artifacts; nothing incomplete was published to the running reader.' }

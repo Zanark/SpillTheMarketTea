@@ -32,6 +32,52 @@ public sealed class SnapshotPreparationTests
         Assert.Equal(1, fixture.Command.Calls);
     }
 
+    [Fact]
+    public async Task Inspection_keeps_failure_report_and_budget_unchanged_without_inference()
+    {
+        using var fixture = new Fixture();
+        await fixture.SeedAsync();
+        fixture.Command.Fail = true;
+        var job = new SnapshotPreparation(TimeProvider.System, fixture.Command);
+        await job.RunAsync(fixture.Options, default);
+        var reportPath = Path.Combine(fixture.Job, "report.json");
+        var budgetPath = Path.Combine(fixture.Job, "call-budget.json");
+        var report = await File.ReadAllTextAsync(reportPath);
+        var budget = await File.ReadAllTextAsync(budgetPath);
+        var inspection = await job.RunAsync(fixture.Options with { Resume = true, InspectOnly = true }, default);
+        Assert.Equal("inspected", inspection.Status);
+        Assert.Equal(0, inspection.Ready);
+        Assert.Equal(3, inspection.Pending);
+        Assert.Equal(report, await File.ReadAllTextAsync(reportPath));
+        Assert.Equal(budget, await File.ReadAllTextAsync(budgetPath));
+        Assert.Equal(1, fixture.Command.Calls);
+    }
+
+    [Fact]
+    public async Task Compatible_seed_cache_reports_its_actual_identity_without_another_call()
+    {
+        using var fixture = new Fixture();
+        await fixture.SeedAsync();
+        var job = new SnapshotPreparation(TimeProvider.System, fixture.Command);
+        var seedOptions = fixture.Options with
+        {
+            JobPath = fixture.Job + "-seed",
+            Revision = "copilot-cli-1.0.123-auto-balance-v1"
+        };
+        var seed = await job.RunAsync(seedOptions, default);
+        File.Copy(Path.Combine(seedOptions.JobPath, "editorial-cache.json"),
+            Path.Combine(fixture.Source, "editorial-cache.json"), overwrite: true);
+        var report = await job.RunAsync(fixture.Options, default);
+        Assert.Equal(3, report.Ready);
+        Assert.Equal(0, report.Calls);
+        Assert.All(report.Stories, story =>
+        {
+            Assert.NotEqual(story.Key, story.CacheKey);
+            Assert.Contains(seed.Stories, original => original.CacheKey == story.CacheKey && original.Url == story.Url);
+        });
+        Assert.Equal(1, fixture.Command.Calls);
+    }
+
     [Theory]
     [InlineData("budget")]
     [InlineData("limit")]

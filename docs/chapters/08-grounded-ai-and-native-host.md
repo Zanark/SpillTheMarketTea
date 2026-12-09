@@ -535,6 +535,66 @@ resume case checks the interruption marker without spending another call.
 Together with existing batch/runner behavior, 28 cases and solution formatting
 pass. These tests use isolated synthetic inputs, not qualified news content.
 
+### Inspect the cache without rewriting the attempt's history
+
+The first frozen job stopped on a cache-storage error after177 mechanically
+ready results,19 pending and four failed results, with82/200 calls reserved.
+One failed cache publication already had a valid completed draft in the batch
+journal. Its recovery is a replay, not a reason to buy the same draft again.
+The cache was below both its entry and byte bounds. An ordinary Windows reader
+can block atomic replacement; a local fixture reproduced that failure, but the
+original exception did not retain an OS error code. Contention remains a
+suspected cause, not a proven diagnosis. A delete-sharing reader experiment also
+failed and was removed. Offline review now opens the existing job ownership lock
+before reading mutable cache state; it must not overlap a running job.
+
+Use the existing job, never a new allowance, for a cache-only inspection:
+
+```powershell
+.\tools\prepare-local-stories.ps1 -JobPath .local\preparation-jobs\<existing-job> -Resume -Inspect
+```
+
+`--inspect` requires resume and the ordinary frozen identity, profile and budget
+checks. It invokes no inference and writes `inspection.json`, not `report.json`.
+Its statuses answer which frozen stories have a complete compatible cache entry;
+they do not replay, erase or reclassify the preceding attempt's failures.
+The actual stopped job inspected as177 ready and23 absent at the same82 calls.
+Those are cache-presence counts, not a claim that four historical failures
+never occurred.
+
+A report's `Key` identifies the current request; its nullable `CacheKey`
+identifies the actual validated entry. These can differ when a permitted older
+CLI revision produced the source-compatible draft. Six reused entries exposed
+that distinction: searching the seed by current request keys found none of
+them. The correct answer was to resolve cache identity through
+`StoryEditorial`, not reconstruct a hash in another language or regenerate
+good text. Two focused regressions check unchanged budget/original failure
+report, no inference and exact compatible cache identity. The combined
+batch/runner suite now passes30 cases, with solution formatting unchanged.
+
+### A rejection is attached to content, not a ready count
+
+All177 initially cached source/draft pairs were subsequently read across every
+visible mode;31 were held, including one reused seed draft that treated a
+report-time expectation as a still-future event. Review is against the supplied
+title/excerpt, not independent publisher verification. Five other reused
+entries preserved their source qualifications. The resulting146 acceptable
+pairs are not automatically an accepted future version of those same keys.
+Bind the reviewed visible content to the exact full cached draft before
+activation, and review regenerated content again.
+
+The exclusive maintenance operation retained cache/journal/budget backups,
+inspection-to-cache mappings and precise reasons before removing31 identified
+entries. Existing attempt counts and timestamps stayed unchanged; the durable
+allowance stayed82/200. For the rejected compatible seed, the old entry and
+immutable seed remain evidence, while feedback belongs to the current request.
+That request had never been attempted in this job, so its journal starts at
+zero job attempts, not a fabricated old attempt or a reset of existing history.
+An isolated maintenance fixture checked exclusive locking, interrupted-review
+refusal, exact original backups, untouched siblings and unchanged budget bytes.
+The same real job resumed from146 cached results and54 missing entries. No
+reviewed-job cache had yet been activated at this checkpoint.
+
 ### Copilot's text output was not a machine protocol
 
 The first CLI transport assumed ordinary `--prompt` would incorporate piped
