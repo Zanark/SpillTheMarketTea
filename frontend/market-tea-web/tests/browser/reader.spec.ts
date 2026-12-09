@@ -701,7 +701,7 @@ test("carousel motion follows Next, Save and Previous, ignores repeated input an
 });
 
 for (const [width, height] of [[1440, 1000], [390, 844], [320, 900]]) {
-  test(`comfortable Brief preserves the complete narrative with bounded reading travel at ${width}px`, async ({ page }) => {
+  test(`fixed Brief keeps comfortable complete text and stationary actions at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     const article = { ...payload.articles[0],
       title: "Isolated test company publishes quarterly earnings while readers await the board's next update" };
@@ -716,16 +716,29 @@ for (const [width, height] of [[1440, 1000], [390, 844], [320, 900]]) {
     await page.route(sourceRoute, route => route.fulfill({ json: { ...responsePayload, articles: [
       withPreparedEditorial(article, { happened: { ...beat(0), basis: "reported", evidenceQuotes: [article.title] },
         why: beat(1), shareholder: beat(2), watchNext: beat(3), impacts: [] }),
+      withPreparedEditorial({ ...payload.articles[1], title: "Short isolated policy update" }),
     ] } }));
     await page.goto("./");
     const card = page.locator(".swipe-story");
     const paragraphs = card.locator(".tea-narrative > p");
     await expect(paragraphs).toHaveText(text);
+    const stage = page.locator(".swipe-stage");
+    const geometry = async () => {
+      await expect(page.locator(".reading-deck")).toHaveAttribute("aria-busy", "false");
+      return page.evaluate(() => {
+        const card = document.querySelector(".swipe-stage")!.getBoundingClientRect();
+        const actions = document.querySelector(".reading-actions")!.getBoundingClientRect();
+        return { cardY: card.y, cardHeight: card.height, actionsY: actions.y, actionsBottom: actions.bottom, pageY: scrollY };
+      });
+    };
+    const original = await geometry();
+    expect(original.actionsBottom).toBeLessThanOrEqual(height - 8);
     const layout = await card.evaluate(element => {
       const paragraphs = element.querySelectorAll(".tea-narrative > p");
       const body = getComputedStyle(paragraphs[1]);
       return {
         height: element.getBoundingClientRect().height,
+        scrollable: getComputedStyle(element).overflowY === "auto" && element.scrollHeight > element.clientHeight,
         bodySize: parseFloat(body.fontSize), lineHeight: parseFloat(body.lineHeight),
         overflow: document.documentElement.scrollWidth > innerWidth,
         nestedScroller: Array.from(element.querySelectorAll("*")).some(child => {
@@ -738,14 +751,69 @@ for (const [width, height] of [[1440, 1000], [390, 844], [320, 900]]) {
     expect(layout.lineHeight).toBeGreaterThanOrEqual(layout.bodySize * 1.6);
     expect(layout.overflow).toBe(false);
     expect(layout.nestedScroller).toBe(false);
-    expect(layout.height).toBeLessThan(height * (width === 1440 ? 1.2 : 2.2));
+    expect(layout.scrollable).toBe(true);
+    expect(layout.height).toBeLessThan(height);
+    await card.hover();
+    await page.mouse.wheel(0, 250);
+    await expect.poll(() => card.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+    expect(await geometry()).toEqual(original);
     await card.locator("summary", { hasText: /^Explain Like I'm Five$/ }).click();
     await expect(card.getByRole("region", { name: "Explain Like I'm Five", exact: true })).toBeVisible();
     await card.locator("summary", { hasText: /^Investor Mode$/ }).click();
     await expect(card.getByRole("link", { name: "Read the original report", exact: true })).toBeVisible();
     await expect(paragraphs).toHaveText(text);
+    expect(await geometry()).toEqual(original);
+    await card.focus();
+    await page.keyboard.press("Control+End");
+    await expect.poll(() => card.evaluate(element => element.scrollTop + element.clientHeight >= element.scrollHeight - 1)).toBe(true);
+    expect(await geometry()).toEqual(original);
+    await expect(card).toBeFocused();
+    await page.getByRole("button", { name: "Next story", exact: true }).click();
+    await expect(card.locator("h2")).toHaveText("Short isolated policy update");
+    expect(await geometry()).toEqual(original);
+    expect(await card.evaluate(element => element.scrollTop)).toBe(0);
+    await page.getByRole("button", { name: "Previous story", exact: true }).click();
+    await expect(card.locator("h2")).toHaveText(article.title);
+    expect(await geometry()).toEqual(original);
+    expect(await card.evaluate(element => element.scrollTop)).toBe(0);
+    await expect(card.locator(".reading-extra[open]")).toHaveCount(0);
+    await page.getByRole("button", { name: `Save ${article.title}`, exact: true }).click();
+    await expect(card.locator("h2")).toHaveText("Short isolated policy update");
+    expect(await geometry()).toEqual(original);
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(card.locator("h2")).toHaveText(article.title);
+    expect(await geometry()).toEqual(original);
+    await page.getByRole("button", { name: "Next story", exact: true }).click();
+    await page.getByRole("button", { name: "Next story", exact: true }).click();
+    await expect(stage.getByRole("heading", { name: "That's this response." })).toBeVisible();
+    expect(await geometry()).toEqual(original);
+    await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+    await page.getByRole("button", { name: "Previous story", exact: true }).click();
+    expect(await geometry()).toEqual(original);
+    await expect(card).toHaveCSS("scrollbar-color", "auto");
   });
 }
+
+test("fixed Brief remains keyboard-readable in a short viewport with enlarged text", async ({ page }) => {
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+  const card = page.getByRole("article", { name: "Scrollable news story" });
+  await expect(card).toBeVisible();
+  await page.addStyleTag({ content: ".swipe-story p,.swipe-story summary{font-size:200%!important}" });
+  await card.focus();
+  await page.keyboard.press("Control+End");
+  await expect.poll(() => card.evaluate(element => element.scrollTop + element.clientHeight >= element.scrollHeight - 1)).toBe(true);
+  await expect(page.locator(".story-count")).toHaveText("1 / 3 stories");
+  await expect(card).toHaveCSS("touch-action", "pan-y pinch-zoom");
+  const next = page.getByRole("button", { name: "Next story", exact: true });
+  await next.focus();
+  await expect(next).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(card.locator("h2")).toHaveText(payload.articles[1].title);
+  expect(await card.evaluate(element => element.scrollTop)).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
 
 test("filtering cancels an outgoing card and resets response-local history and count", async ({ page }) => {
   await page.goto("./");

@@ -80,9 +80,12 @@ count. Revisit passed stories repeatedly, including from the end of the response
 Next and Save retain their right/left directions with short carousel transitions.
 Reduced motion switches immediately. History and count belong to the current
 prepared response and selected filters, not a permanent browsing archive.
-The wider desktop card reduces excess scrolling while keeping comfortable text
-and paragraph spacing. Tea stays complete; long stories still scroll naturally,
-without a cramped fixed-height card or an inner scrollbar. The
+The wider desktop card keeps comfortable text and paragraph spacing. Its height
+is consistent across stories at each viewport size, with longer content scrolling
+inside a keyboard-focusable reading pane. A slim theme-matched gradient thumb
+replaces bulky scrollbar chrome where supported; system colors retain a native
+fallback. Next/Save/Undo stay below the card instead of jumping with story length.
+Tea stays complete and every newly opened/revisited story starts at the top. The
 writer now gives **Spill the Tea its own personality**: funny Gen-Z storytelling,
 everyday analogies, natural emojis and connected paragraphs, not an analyst
 checklist with slang added. Shareholder notes and research questions belong in

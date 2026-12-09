@@ -7,6 +7,33 @@
 
 ## Candidate implementation receipt
 
+**December9 fixed-card correction:** the owner's paired screenshots showed a
+long story making a taller card and moving Next below the next, shorter story.
+The Brief now gives the carousel stage a viewport-adaptive but story-independent
+height. Content scrolls natively inside the article; the outside action bar is
+normal flow directly beneath the stage rather than sticky over the prose.
+The end-of-response panel uses the same stage. Short stories do not shrink it;
+long stories and expanded explanations do not enlarge it.
+
+The reserved scrollbar gutter avoids text rewrapping where classic scrollbars
+consume width. Chromium/WebKit use a narrow rounded theme-accent gradient thumb,
+transparent track and no arrow buttons; standards-only browsers get a thin
+theme-colored native bar. Forced colors restores native system styling.
+The article is a labelled keyboard focus target with an inset visible outline,
+and retains pan-y/pinch-zoom plus the existing text-selection/gesture guards.
+New keyed articles start at scrollTop zero on Next, Previous, Save and Undo.
+
+Fourteen focused browser cases and lint/types pass, including exact card/action/
+page geometry across long/short stories, disclosures, exhaustion and recovery;
+wheel/keyboard reading; comfortable full text;320px; enlarged text at a short
+landscape height; reduced motion; and forced colors. The first run exposed the
+new gutter taking enough width to clip ETERNAL at320px; a smaller badge gap
+within that width fixes it without shrinking narrative type or weakening the
+existing fit check. Unintercepted four-story desktop/phone reading retains
+identical action positions and complete text with zero page errors/writer
+requests. Actual dark-desktop/light-phone comparison inspected privately.
+Physical touch, Safari, screen readers and human visual approval remain open.
+
 **December9 writing correction:** Tea now renders its own 3-5 connected
 paragraphs rather than the four event/cause/holder/watch notes. Those notes
 remain in Investor Mode; ELI5 and source access stay separate. The owner wants
@@ -17,13 +44,15 @@ from the earlier writer; four is not a permanent narrative-length requirement.
 Unintercepted desktop/390px checks now compare every rendered paragraph with
 the actual v8 response, including the previously rejected saved HPE story.
 
-**December 9 comfort correction:** the owner asked for less scrolling, then
+**Earlier December 9 comfort correction:** the owner asked for less scrolling, then
 explicitly rejected the first dense version as cramped. The final candidate
 keeps a wider desktop surface and wrapping single-line byline where space
 allows, but restores 18px narrative text, generous leading, paragraph gaps and
 comfortable controls. Complete Tea remains readable in the native page flow;
-long stories and phones still require scrolling. No clamp, truncation,
-fixed-height article or nested reading scroller is introduced.
+long stories and phones still required page scrolling. That earlier milestone
+did not introduce a fixed-height article or inner scroller. The later explicit
+fixed-card request above supersedes its scroll ownership, not its comfortable
+typography or complete text.
 
 An isolated A/B comparison applies the original committed stylesheet from
 `ed5f9d7` and the current stylesheet to each identical actual story. For three
@@ -266,7 +295,7 @@ Compact masthead       Sunrise/sunset theme | Icon menu: all routes / Market
 Refresh                Filter icon: RSS / Search / Topics
 Previous story         Current / total prepared stories
 ------------------------------------------------
-One story
+Fixed-height story viewport, native internal vertical scrolling
   Topic, original headline, source and index time
   Spill the Tea
   Evidence boundary and original source
@@ -328,10 +357,10 @@ a row with its timestamp, but wraps normally when it cannot. These are current
 Market Tea design choices, not universal typography guidance or human approval.
 
 The fixed 52px badge track stays intact across zero/one/many badges; saving
-space must not reintroduce the previous headline jump. All four Tea paragraphs
+space must not reintroduce the previous headline jump. All prepared Tea paragraphs
 remain in order. ELI5, Investor Mode, provenance, Previous, count and the
-original-sized action controls remain reachable. A long story is allowed to
-grow rather than being squeezed into a screenshot.
+original-sized action controls remain reachable. Long content grows inside the
+reading pane rather than shrinking the text or moving the outside actions.
 
 The layout also exposed a real browser interaction: a padding-started mouse
 drag selected the nearby category as the card moved. The existing text-selection
@@ -342,11 +371,31 @@ every content child. The guard itself is not weakened. The regression first
 double-clicks a Tea word and verifies selection prevents navigation, then
 clears selection and exercises deliberate right/left and cancelled drags.
 
-The comfortable-content fixture checks full text, type/leading, bounded
-reading travel and both detail modes at 1440px, 390px and 320px. It does not impose
-one-screen fit at the expense of reading comfort. Actual-news A/B qualification
-compares the same mounted story under both stylesheets; it is separate from
-fixture coverage and owner acceptance.
+The fixed-card fixture checks full text, type/leading and exact stage/action/page
+geometry at1440px,390px and320px. It scrolls the actual pane with wheel/keyboard,
+opens both explanation modes, moves between a long and short story, revisits,
+saves/undoes and reaches the end without moving the actions. Each newly mounted
+story starts at the top. A separate short-height case enlarges text and reaches
+the next action by keyboard. None imposes one-screen prose fit. The earlier
+actual-news A/B qualification remains historical, not proof of the new scroll
+ownership or owner acceptance.
+
+The stage uses `clamp(360px, calc(100svh - 290px - safe-area), 960px)` with a `vh`
+fallback. These are local layout parameters, not a universal card size. Small
+viewport units avoid resizing whenever mobile browser chrome retracts; an
+orientation/window-size change can resize the card. The minimum keeps short
+landscape reading usable, so those screens can still require outer page movement
+to reach the controls. That is distinct from content-dependent jumping between
+stories at the same viewport.
+
+For example, the actual1440x1000 reading lane has a710px stage and the action bar
+starts at y914. Copra's1005px and AKSI's967px content both scroll within the708px
+inner viewport without changing those positions. At390x844, the stage is554px
+and actions start at y758 for all four current stories, including exhaustion.
+The actual browser also drags the native thumb without triggering a swipe.
+The first headless screenshots hid native scrollbars; the isolated visual
+launcher removes its hide-scrollbars flag before reviewing their real pixels.
+Computed pseudo-element colors alone are not visual proof.
 
 ### Sunrise/sunset theme: reference and adaptation
 
@@ -378,11 +427,12 @@ unintercepted actual-news Edge view and private light/mobile/navbar captures
 were inspected without page errors. This is not a measured frame-rate guarantee,
 physical-device qualification or human approval.
 
-The diagram is hierarchy, not a rigid pixel-height specification. Normal text
-zoom and short landscape screens must still allow all content to be reached.
-Prefer one native vertical reading scroller over nested page/card scroll traps.
-Use safe-area padding for bottom actions and viewport-aware sizing with fallback;
-do not clip article content to make it appear to fit a screenshot.
+The diagram is hierarchy, not a universal pixel-height specification. Normal
+text enlargement and short landscape screens must still allow all content to
+be reached. The Brief article owns its native vertical reading; other routes
+retain their existing page flow. Tab can leave the labelled pane, and short
+screens retain outer page access rather than a globally locked body. Safe-area
+sizing does not truncate content or require a JavaScript scrollbar replacement.
 Dynamic viewport units account for retracting browser toolbars, not automatically
 the on-screen keyboard. Their updates are throttled and are not an animation
 clock. Avoid `100vw` for a full-width shell when scrollbar width can cause overflow.
@@ -583,6 +633,13 @@ These are platform/standard evidence, not proof this app has passed them:
     automatically changing slides; consulted December9. This app retains
     article semantics and its reader-specific heading focus, not a claim of
     complete APG or screen-reader conformance.
+11. [MDN scrollbar-gutter](https://developer.mozilla.org/en-US/docs/Web/CSS/scrollbar-gutter):
+    reserving classic-scrollbar space versus overlay scrollbars; consulted December9.
+12. [MDN ::-webkit-scrollbar](https://developer.mozilla.org/en-US/docs/Web/CSS/::-webkit-scrollbar):
+    nonstandard thumb/track/button styling, the overriding standard properties,
+    and usability cautions. The local decorative enhancement retains native
+    keyboard/wheel/drag behavior and system-color fallbacks; it is not a general
+    recommendation or a WCAG conformance claim.
 
 Public documentation copies only original project prose and links to sources.
 Private cross-project discussions and their screenshots are not redistributed.

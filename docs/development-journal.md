@@ -5,6 +5,44 @@
 December9 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-09 - The next button should not chase the story
+
+The owner's paired screenshots made the problem concrete. A long copra story
+filled a tall card; the following, shorter HPE story pulled the card's bottom
+and Next button upward. Keeping the type comfortable had solved the earlier
+density complaint, but natural content height made the controls a moving target.
+The new request deliberately changes that earlier page-flow choice: keep the
+card size steady and scroll inside it when necessary.
+
+I separated the carousel stage from the amount of prose it contains. The stage
+now takes a viewport-adaptive height, and the article inside owns native vertical
+scrolling. Expanded ELI5, Investor Mode and source receipts stay in that same
+pane; the action bar remains outside and beneath it. The end screen uses the
+same space. There is no text clamp, smaller body type or duplicate story copy.
+Newly opened and revisited cards begin at the top.
+
+The scrollbar is a quiet rounded accent gradient with a transparent track,
+rather than a bulky rail and arrow buttons. It remains a native scrollbar,
+with keyboard focus, wheel and thumb dragging; system colors use native styling.
+The first geometry run found a cost of reserving its width: ETERNAL extended
+about two pixels beyond the320px badge rail. A slightly smaller badge gap fixes
+that without squeezing the prose or relaxing the existing fit assertion.
+
+Fourteen focused browser cases plus lint/types pass. They cover long/short
+stories, all navigation/save/undo/end transitions, expanded modes, native
+reading, enlarged text in a short landscape viewport, text selection, swipe
+guards, reduced motion and system colors. Actual four-story reading also keeps
+the action bar at the same position throughout desktop and phone responses,
+with complete text and no page errors or writer calls.
+
+There was a separate visual-testing trap: the first headless captures hid the
+native scrollbar even though its computed styles were present. Removing the
+test launcher's hide-scrollbars flag let me inspect the actual themed thumb
+and drag it without advancing the story. The final dark-desktop/light-phone
+comparison was inspected privately. Physical touch, Safari, screen readers and
+the owner's aesthetic approval remain separate gates; no backend generation,
+service restart or public deployment was needed.
+
 ## 2026-12-09 - Let the badges stand away from the page
 
 After correcting arrow colors, the owner wanted the badges to feel as though

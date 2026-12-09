@@ -164,6 +164,7 @@ function StoryDeck({ stories }: { stories: Story[] }) {
     <div className="sr-only">Left to save · right for next</div>
     <div className="swipe-stage">
       {story ? <article key={story.id} ref={surface} className="swipe-story" data-story-id={story.id}
+        tabIndex={0} aria-label="Scrollable news story"
         onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
         onPointerCancel={event => cancel(event.currentTarget)} onLostPointerCapture={event => cancel(event.currentTarget)}>
         <header className="story-opening"><StockBadges story={story} /><p className="topic-label">{story.topic}</p>

@@ -1,5 +1,12 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-09 | Fixed reading frame, stationary actions
+Action: Give the Brief stage a viewport-adaptive/story-independent height and its labelled article native internal scrolling; keep the outside action bar below it and the end panel in the same frame. Add a slim theme-accent gradient scrollbar with native/system-color fallbacks, without changing type or content.
+Effect: Fourteen related browser cases and lint/types pass. Exact geometry through all actions, disclosures/end/recovery, comfortable text,320px, enlarged short-height keyboard reading and gesture/selection/accessibility guards checked. Actual four-story desktop/phone response preserves stage/action coordinates and full text; native thumb drag does not swipe. Final visible-scrollbar comparison inspected, zero page errors/writer calls.
+Reason: Owner's long/short screenshots exposed shrinking cards and a moving Next target; explicitly supersedes earlier natural page-height behavior. Reserved gutter initially clipped ETERNAL by about2px at320px; smaller badge gap fixes it. Initial headless captures hid native scrollbars, so visual qualification removes that launch flag instead of treating computed CSS as pixel evidence.
+Limits: Responsive viewport changes may resize the stage; short landscape can require outer page movement. No physical-touch/Safari/screen-reader/human approval, backend generation/restart or Pages promotion. PDF/offline gates remain open.
+Evidence: MT-13; chapter5; causal journal; SwipeReader/globals.css and reader.spec.ts; actual unintercepted3101reader.
+
 2026-12-09 | Depth without a jumping headline
 Action: Added static beveled badge relief, cast shadow and restrained hover/keyboard lift/press feedback. Reduced motion removes transforms; forced colors removes decorative depth.
 Effect: Three focused browser cases and lint/types pass; actual AKSI light/dark rest/hover phone comparison inspected, zero writer calls/page errors. Fixed header layout, bright arrows and square corners preserved.
