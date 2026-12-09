@@ -152,6 +152,17 @@ describe("source metadata boundary", () => {
       expect(() => parseFeed({ ...payload, articles: [{ ...publisherArticle, ...invalid }] }, now, true)).toThrow("No returned stories");
     }
   });
+  it.each(RSS_SOURCES.slice(6))("accepts $name provenance and preserves its cross-listed membership", source => {
+    const publisherArticle = { ...article, url: "https://www.livemint.com/test-expanded-channel",
+      publishedAt: "2026-12-08T06:00:00Z", publisher: source.publisher, excerpt: "Isolated expanded-channel regression.",
+      feedUrl: source.url, feedUrls: [source.url, RSS_SOURCES[0].url] };
+    const payload = { articles: [publisherArticle], receivedAt: "2026-12-08T07:58:00Z", skipped: 0,
+      source: "Mint + BusinessLine RSS", sourceUrl: RSS_CATALOG_URL,
+      dataStatus: "publisher-rss-personal-use-not-realtime", market: "IN", marketExcluded: 0, feeds: [] };
+    expect(parseFeed(payload, now, true).stories[0]).toMatchObject({
+      publisher: "Mint", feedUrls: [source.url, RSS_SOURCES[0].url],
+    });
+  });
   it("fails explicitly on rate limits and malformed JSON without success-shaped fallbacks", async () => {
     const mock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("", { status: 429 }));
     try {

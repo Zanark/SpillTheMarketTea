@@ -5,6 +5,44 @@
 December9 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-09 - More channels, without pretending a feed is a finished story
+
+The owner asked for at least five more RSS feeds. Simply collecting URLs would
+have been easy; the useful change was finding offered feeds that were both
+working and current within the existing personal-use boundary. Mint Money,
+Industry and Technology worked immediately. Three proposed BusinessLine
+additions returned403, so I left them alone rather than trying another identity
+or scraping their pages. Mint Insurance returned XML but its newest sampled
+item was too old for this reader's current-news window. Mint AI and News supplied
+the remaining two current channels.
+
+I added those five to both the compiled backend and browser catalogue. News
+already had a legacy archive allowance; promoting that same URL preserves old
+saves rather than introducing a second identity. Cross-listed stories keep all
+their feed memberships, and choosing a channel still filters the existing
+response rather than making another provider request.
+
+The operating change mattered too. Editing the picker alone would have left
+the running API fetching six channels. After qualifying an isolated build, I
+stopped only the identified owned API, backed up its archive and two caches,
+and replaced it with the eleven-feed build using the same state. A reviewed
+shared six-call allowance bounds additional Copilot preparation and analysis.
+No native model, public deployment or publisher-rights expansion is involved.
+
+The first actual receipt reported all eleven feeds available and200 eligible
+stories, the existing cap. Only one cached story was immediately ready; the
+other199 still needed complete Tea and ELI5. More incoming news can push older
+stories out of the current window without deleting their archive. That is why
+working source coverage and readable-card count are separate claims, and why
+an empty new selection must stay honest instead of showing invented content.
+
+The later real-browser check found four ready cards, including a new Money
+story whose original link matched the receipt. The other four new choices
+correctly showed no matching prepared stories, and the chosen News filter
+survived reload. Reading and filtering made no writer requests or page errors.
+The shared six-call allowance is exhausted now; the remaining queue is paused,
+not quietly promised to finish. Source refresh continues independently.
+
 ## 2026-12-09 - Keep the scroll, lose the scrollbar
 
 The owner followed the fixed-card change with a simpler direction: do not show

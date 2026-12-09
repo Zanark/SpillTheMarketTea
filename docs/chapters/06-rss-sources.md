@@ -1,6 +1,6 @@
 # 6. RSS sources: useful coverage without invented news
 
-> Researched and locally observed December 8, 2026. This is a personal,
+> Researched December8 and expanded/locally observed December9, 2026. This is a personal,
 > noncommercial local newsreader, not a licensed public aggregation service.
 > A working endpoint establishes transport access, not redistribution rights
 > or a guaranteed real-time wire. Publisher permissions can change.
@@ -21,6 +21,11 @@ originals. It does not retrieve full reports, images or paywalled bodies.
 | BusinessLine Markets | https://www.thehindubusinessline.com/markets/feeder/default.rss |
 | BusinessLine Companies | https://www.thehindubusinessline.com/companies/feeder/default.rss |
 | BusinessLine Economy | https://www.thehindubusinessline.com/economy/feeder/default.rss |
+| Mint Money | https://www.livemint.com/rss/money |
+| Mint Industry | https://www.livemint.com/rss/industry |
+| Mint Technology | https://www.livemint.com/rss/technology |
+| Mint AI | https://www.livemint.com/rss/AI |
+| Mint News | https://www.livemint.com/rss/news |
 
 Primary directories and usage evidence:
 
@@ -34,8 +39,11 @@ Primary directories and usage evidence:
   or commercial service.
 
 Mint adds business/markets coverage and BusinessLine adds an independent
-publisher's reporting. Markets/Companies/Economy mirror the requested financial
-scope rather than collecting unrelated sports, entertainment or politics feeds.
+publisher's reporting. The December9 additions broaden personal-finance,
+industry, technology, AI and general-news inputs without adding an unreviewed
+publisher. These are five additional channels, not five additional publishers.
+Mint News was previously accepted only for legacy archive provenance; it is now
+also fetched and selectable. Its original URL remains valid for saved stories.
 Publisher/channel scope is still not proof every item concerns Indian markets:
 the existing conservative Indian-reference rule runs before inclusion.
 
@@ -51,6 +59,8 @@ the existing conservative Indian-reference rule runs before inclusion.
 | Google News | Earlier sample was indirect and older, rather than a clear direct-publisher feed. | Not selected over offered first-party feeds. No implication of publisher-content rights. |
 | Zee Business | The tested `/rss` page did not return a usable feed directory/XML. | Not enabled; no claim that all of the publisher's possible feeds are unavailable. |
 | RBI | The tested `Scripts/BS_ViewRss.aspx` path redirected to an official file-not-found page. | No verified RSS endpoint was selected. RBI remains a primary concept/policy reference, not a fabricated live channel. |
+| BusinessLine Money & Banking, Commodities and Info-tech | Offered in its official directory, but all three proposed additional endpoints returned403 in the December9 direct probe. | Not enabled; no access bypass or user-agent rotation. Existing working BusinessLine channels remain unchanged. |
+| Mint Insurance | Officially offered XML returned200, but its first sampled item was dated December4, outside the unchanged72-hour admission window on December9. | Not selected for this current-coverage expansion; dates were not repaired or relabelled. |
 
 These are dated, environment-specific observations, not a permanent source
 ranking. Revisit an excluded publisher only with a verified official endpoint,
@@ -68,7 +78,7 @@ Changing channel resets the response-local swipe queue, not saved links.
 The selection also applies to current-news section lists; explicit saved-detail
 lookup may still reopen the original archived story.
 
-All six fixed channels are requested together, subject to the existing shared
+All eleven fixed channels are requested together, subject to the existing shared
 one-minute cache. Selection is a display filter, not an additional provider
 request or promise of exhaustive historical search. Failed-channel receipts
 remain explicit; the chooser marks an unavailable channel. Failure is never
@@ -76,7 +86,7 @@ replaced with test data.
 
 ```mermaid
 flowchart TD
-  A[Six fixed offered publisher feeds] --> B[Bounded parallel fetch and strict XML parsing]
+  A[Eleven fixed offered publisher feeds] --> B[Bounded parallel fetch and strict XML parsing]
   B --> C[Validate publisher host, date and freshness]
   C --> D[Conservative Indian-market inclusion]
   D --> E[Group by canonical exact source URL]
@@ -103,7 +113,56 @@ TypeScript boundary: additions require both allowlists, rights review and tests,
 not an unreviewed dynamic client URL. A database-backed rights registry is a
 future workstream, not a reason to introduce an unrestricted feed proxy now.
 
+Expansion does not remove ingestion or inference bounds. Each channel retains
+its eight-second deadline,1MB limit and250-row ceiling; the combined response
+still returns at most200 distinct eligible stories. At eleven fixed channels
+the worst-case input is bounded by11MB and2,750 inspected rows before validation
+and deduplication. No unbounded catalogue or per-selection request is introduced.
+More recent inputs can displace an older already-prepared story from that
+current200-story window; its original archived record is not deleted.
+
+Only complete, source-grounded Tea and ELI5 qualify a card for publication.
+Consequently an available new feed can initially have no prepared cards.
+The chooser never substitutes another channel or displays raw inputs as
+finished explanations. Copilot preparation and stock analysis share the
+reviewed actual-call ceiling; source polling continues after it pauses.
+
 ## 6.4 Actual observations versus test evidence
+
+### December9: five additional channels
+
+The five chosen endpoints each returned200 and35 XML items in bounded direct
+probes. First sampled publisher dates were December9 for all five; individual
+rows still pass the normal72-hour and Indian-reference checks. The Mint RSS
+directory and its personal/noncommercial terms were revisited before enabling
+the additions. The uppercase `AI` path is the officially offered endpoint.
+XML access does not enlarge those rights or make every fetched item current,
+Indian-scoped or ready to read.
+
+An isolated backend build passed14 RSS/archive cases and formatting;31
+frontend news-parser cases, lint/types and the channel-selection browser
+regression passed. The browser fixture checks each new choice, complete
+cross-listed membership, empty-channel behavior and persistence. Those
+synthetic inputs stay inside automated tests.
+
+After the controlled owned-API switch, the actual19:35 IST compiled-adapter
+receipt reported all eleven channels available,161 out-of-scope rows,54
+invalid/old exclusions and the unchanged200 eligible-story cap. One compatible
+cached card was initially ready and199 stories awaited preparation. This is
+a dated source/readiness observation, not a claim that eleven full channels
+are already readable or that200 means exhaustive coverage.
+
+The subsequent unintercepted disposable-browser check found all five new
+choices beside All feeds and the original six, with matching successful
+receipts. It verified a prepared Money story against its canonical original
+link, honest empty states for the other four new choices, and News selection
+surviving reload. No browser POST or page error occurred. At that19:38 IST
+snapshot four cards were ready,195 pending and one attempt recorded the shared
+six-call limit. Preparation/analysis are now paused at that reviewed ceiling;
+source refresh and compatible cached reading continue. This is not a promise
+that queued stories will finish without another reviewed allowance.
+
+### Earlier December8: six-channel milestone
 
 The initial BusinessLine probes returned60 rows each, roughly48–50KB, with
 current December8 publisher dates. The first combined local API receipt
@@ -128,7 +187,7 @@ it is not counted as a pass. Browser transport fixtures independently cover
 cross-listed membership, persistence through save/reload and empty-channel
 behavior; no fixture enters the running preview or its archive.
 
-Current gates for this milestone:39 backend cases and formatting;24 frontend
+Gates for that earlier milestone:39 backend cases and formatting;24 frontend
 unit cases, lint/types;17 development-browser cases, with the production-only
 case explicitly skipped. Physical-device gestures, Safari, screen readers,
 licensed market prices, public feed redistribution and human acceptance remain

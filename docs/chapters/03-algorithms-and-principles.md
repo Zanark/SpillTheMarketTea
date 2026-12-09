@@ -35,7 +35,7 @@ deduplicate by title or merge articles that might be different reports.
 The current RSS adapter instead groups fully validated records by that URL and
 unions their originating `FeedUrls`, retaining the first representative title,
 excerpt and publisher record. Otherwise a Companies story first observed in
-Markets would disappear when Companies is selected. With six bounded channels,
+Markets would disappear when Companies is selected. With eleven bounded channels,
 membership union has bounded work per record; the grouped response is sorted and
 capped at200. Selection is a projection over the retained snapshot, not another
 network call or permission to mix publisher evidence. Chapter6 records actual

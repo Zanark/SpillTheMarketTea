@@ -10,7 +10,7 @@ flowchart TD
   C -->|Development default or explicit origin| E[Loopback-only ASP.NET API]
   E --> F[GetCurrentNews application use case]
   F --> G[INewsSource port]
-  G --> H[Six fixed Mint and BusinessLine RSS channels]
+  G --> H[Eleven fixed Mint and BusinessLine RSS channels]
   H --> I[Bounded XML, source/date validation and Indian-market rules]
   D --> I
   I --> J[Original headline and link]
@@ -40,9 +40,10 @@ provider dependency leaks into Domain/Application.
 ### Current local reader: official publisher RSS
 
 The local API uses the offered Markets, Companies and Economy channels from
-Mint and BusinessLine. [Mint's RSS terms](https://www.livemint.com/rss) and
+Mint and BusinessLine, plus Mint Money, Industry, Technology, AI and News.
+[Mint's RSS terms](https://www.livemint.com/rss) and
 [BusinessLine's official directory/terms](https://www.thehindubusinessline.com/rssfeeds/),
-checked December8, offer personal, noncommercial newsreader use, not public or
+checked December8 and revisited December9, offer personal, noncommercial newsreader use, not public or
 commercial redistribution clearance. See [the source research catalogue](06-rss-sources.md)
 for exact enabled URLs, current probes and candidates not enabled. No paywall
 or access block is bypassed; full article bodies/images are not fetched.
@@ -67,7 +68,7 @@ and never displays Indian news, prices or educational pages as US content.
 Returning to India retains its saved links and theme. Existing preferences
 without a market field hydrate as India; invalid fields fail visibly.
 
-RSS selection defaults to all six reviewed feeds. It filters by complete
+RSS selection defaults to all eleven reviewed feeds. It filters by complete
 observed feed membership, composes with topics/search and resets the swipe queue.
 It does not issue arbitrary source URLs or hide an unavailable channel's error.
 

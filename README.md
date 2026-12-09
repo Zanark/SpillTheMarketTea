@@ -114,7 +114,9 @@ Prepared results use the new prompt identity; old analyst-style entries are not
 silently reused. This is source-limited AI interpretation, not verified reporting
 or a claim that every future story will meet the owner's tone standard. The
 filter icon opens search, topics and **RSS feed**: **All feeds** by default,
-or one of six Markets/Companies/Economy channels from the two publishers.
+or one of eleven reviewed channels from the two publishers. The latest additions
+are Mint Money, Industry, Technology, AI and News, alongside the existing
+Mint/BusinessLine Markets, Companies and Economy feeds.
 The choice persists across reloads and applies to current-news sections.
 All destinations, market controls and source information remain in the icon
 menu; per-story evidence is in **Investor Mode → Show me the receipts**. The light/dark

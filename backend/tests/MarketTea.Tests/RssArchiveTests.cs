@@ -32,15 +32,15 @@ public sealed class RssArchiveTests
         Assert.Equal(Now.AddMinutes(-90), article.PublishedAt);
         Assert.Equal("An isolated publisher excerpt & evidence.", article.Excerpt);
         Assert.Equal("Mint", article.Publisher);
-        Assert.Equal(3, article.FeedUrls.Count);
+        Assert.Equal(RssNewsSource.Feeds.Where(feed => feed.Publisher == "Mint").Select(feed => feed.Url), article.FeedUrls);
         Assert.Contains(new Uri("https://www.livemint.com/rss/companies"), article.FeedUrls);
         var businessLine = Assert.Single(snapshot.Articles, item => item.Publisher == "BusinessLine");
         Assert.Equal("www.thehindubusinessline.com", businessLine.Url.Host);
-        Assert.Equal(3, businessLine.FeedUrls.Count);
+        Assert.Equal(RssNewsSource.Feeds.Where(feed => feed.Publisher == "BusinessLine").Select(feed => feed.Url), businessLine.FeedUrls);
         Assert.Equal(RssNewsSource.SourceName, snapshot.Source);
         Assert.All(snapshot.Feeds, receipt => Assert.Equal("ok", receipt.Status));
         Assert.Same(snapshot, await source.FetchAsync(CancellationToken.None));
-        Assert.Equal(6, handler.Requests);
+        Assert.Equal(RssNewsSource.Feeds.Count, handler.Requests);
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public sealed class RssArchiveTests
         var result = await new RssNewsSource(client, new FixedClock(), cache).FetchAsync(CancellationToken.None);
         Assert.Empty(result.Articles);
         Assert.Equal("IN", result.Market);
-        Assert.Equal(6, result.MarketExcluded);
+        Assert.Equal(RssNewsSource.Feeds.Count, result.MarketExcluded);
         Assert.Equal(0, result.Skipped);
         Assert.All(result.Feeds, receipt => Assert.Equal("ok", receipt.Status));
     }

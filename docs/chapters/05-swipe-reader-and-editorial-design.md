@@ -183,12 +183,17 @@ and Sources page. All destinations plus India/US are inside the menu. Following
 the owner's next correction, the sun/moon theme control is directly on the
 navbar, not hidden in that menu. Brief has no duplicate footer/navigation dock.
 
-All six reviewed Mint/BusinessLine Markets/Companies/Economy feeds are included
+At that December8 milestone, all six reviewed Mint/BusinessLine Markets/Companies/Economy feeds were included
 by default. The filter panel offers one-channel selection, search and topics;
 selection persists and preserves cross-listed membership after deduplication.
 An actual unintercepted check exercised all six choices, actual saving/detail/
 reload and320px containment. Private captures were inspected; this is not
 human visual acceptance or permission to publish publisher content.
+
+December9 expands the same selector to eleven channels with Mint Money,
+Industry, Technology, AI and News. This changes neither the quiet default Brief
+nor the publication requirement: source availability is not prepared-story
+availability. The source catalogue and actual receipts are in chapter6.
 
 Current gates:39 backend cases/format,24 frontend unit cases/lint/types and17
 local-browser cases passed, with production-only export skipped. The short-height

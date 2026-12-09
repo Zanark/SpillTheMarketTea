@@ -29,7 +29,12 @@ public sealed class RssNewsSource(HttpClient client, TimeProvider clock, RssFeed
         new("Mint Economy", new("https://www.livemint.com/rss/economy"), "Mint"),
         new("BusinessLine Markets", new("https://www.thehindubusinessline.com/markets/feeder/default.rss"), "BusinessLine"),
         new("BusinessLine Companies", new("https://www.thehindubusinessline.com/companies/feeder/default.rss"), "BusinessLine"),
-        new("BusinessLine Economy", new("https://www.thehindubusinessline.com/economy/feeder/default.rss"), "BusinessLine")
+        new("BusinessLine Economy", new("https://www.thehindubusinessline.com/economy/feeder/default.rss"), "BusinessLine"),
+        new("Mint Money", new("https://www.livemint.com/rss/money"), "Mint"),
+        new("Mint Industry", new("https://www.livemint.com/rss/industry"), "Mint"),
+        new("Mint Technology", new("https://www.livemint.com/rss/technology"), "Mint"),
+        new("Mint AI", new("https://www.livemint.com/rss/AI"), "Mint"),
+        new("Mint News", new("https://www.livemint.com/rss/news"), "Mint")
     ];
 
     public async Task<NewsSnapshot> FetchAsync(CancellationToken cancellationToken)

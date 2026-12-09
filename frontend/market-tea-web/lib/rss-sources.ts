@@ -7,9 +7,13 @@ export const RSS_SOURCES = [
   { name: "BusinessLine Markets", url: "https://www.thehindubusinessline.com/markets/feeder/default.rss", publisher: "BusinessLine", host: "www.thehindubusinessline.com", terms: "https://www.thehindubusinessline.com/rssfeeds/" },
   { name: "BusinessLine Companies", url: "https://www.thehindubusinessline.com/companies/feeder/default.rss", publisher: "BusinessLine", host: "www.thehindubusinessline.com", terms: "https://www.thehindubusinessline.com/rssfeeds/" },
   { name: "BusinessLine Economy", url: "https://www.thehindubusinessline.com/economy/feeder/default.rss", publisher: "BusinessLine", host: "www.thehindubusinessline.com", terms: "https://www.thehindubusinessline.com/rssfeeds/" },
+  { name: "Mint Money", url: "https://www.livemint.com/rss/money", publisher: "Mint", host: "www.livemint.com", terms: "https://www.livemint.com/rss" },
+  { name: "Mint Industry", url: "https://www.livemint.com/rss/industry", publisher: "Mint", host: "www.livemint.com", terms: "https://www.livemint.com/rss" },
+  { name: "Mint Technology", url: "https://www.livemint.com/rss/technology", publisher: "Mint", host: "www.livemint.com", terms: "https://www.livemint.com/rss" },
+  { name: "Mint AI", url: "https://www.livemint.com/rss/AI", publisher: "Mint", host: "www.livemint.com", terms: "https://www.livemint.com/rss" },
+  { name: "Mint News", url: "https://www.livemint.com/rss/news", publisher: "Mint", host: "www.livemint.com", terms: "https://www.livemint.com/rss" },
 ];
 
-const legacyMintNews = { name: "Mint News", url: "https://www.livemint.com/rss/news", publisher: "Mint", host: "www.livemint.com", terms: "https://www.livemint.com/rss" };
 export function rssSource(url: unknown) {
-  return [...RSS_SOURCES, legacyMintNews].find(source => source.url === url);
+  return RSS_SOURCES.find(source => source.url === url);
 }

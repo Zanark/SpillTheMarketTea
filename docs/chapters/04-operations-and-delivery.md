@@ -192,7 +192,17 @@ This is not a full WCAG/assistive-technology audit or user design approval.
 
 ## Actual source check, separately recorded
 
-**Current local source expansion:** all six Mint/BusinessLine channels returned
+**December9 expansion:** eleven fixed feeds are enabled after adding Mint Money,
+Industry, Technology, AI and News. The qualified isolated API build replaces
+only the identified owned5100 process, after stopping it and backing up its
+three state files. It retains the original content root, archive, caches and
+compatible recovery build. A reviewed shared six-call Copilot allowance bounds
+this new run; a restart resets that per-run ceiling, not the account's usage.
+The first actual compiled-adapter receipt reports all eleven feeds available
+and the unchanged200-story source cap. New raw stories still require complete
+Tea/ELI5 before publication. Chapter6 records the source and readiness distinction.
+
+**Earlier December8 source expansion:** all six Mint/BusinessLine channels returned
 available, with151 distinct Indian-scoped stories,30 invalid/old row exclusions
 and90 out-of-scope feed rows. A separate unintercepted Edge context selected every
 channel by canonical source-URL membership, exercised actual save/Saved/reload/detail

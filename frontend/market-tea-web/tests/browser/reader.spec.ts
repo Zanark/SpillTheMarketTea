@@ -1033,7 +1033,7 @@ test("all RSS feeds are default; channel selection survives save/reload and neve
   test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "Reviewed RSS provenance requires the local API.");
   const mint = withPreparedEditorial({ ...payload.articles[0], url: "https://www.livemint.com/test-cross-list",
     publishedAt: current.toISOString(), publisher: "Mint", excerpt: "Isolated RSS channel-selection regression.",
-    feedUrl: RSS_SOURCES[0].url, feedUrls: [RSS_SOURCES[0].url, RSS_SOURCES[1].url] });
+    feedUrl: RSS_SOURCES[0].url, feedUrls: [RSS_SOURCES[0].url, RSS_SOURCES[1].url, ...RSS_SOURCES.slice(6).map(source => source.url)] });
   const businessLine = withPreparedEditorial({ ...payload.articles[1], url: "https://www.thehindubusinessline.com/test-policy",
     publishedAt: current.toISOString(), publisher: "BusinessLine", excerpt: "Isolated second-publisher regression.",
     feedUrl: RSS_SOURCES[5].url, feedUrls: [RSS_SOURCES[5].url] });
@@ -1045,11 +1045,17 @@ test("all RSS feeds are default; channel selection survives save/reload and neve
   await page.getByLabel("Search and filter news", { exact: true }).click();
   const picker = page.getByRole("combobox", { name: "RSS feed" });
   await expect(picker).toHaveValue("all");
-  await expect(picker.locator("option")).toHaveCount(7);
+  await expect(picker.locator("option")).toHaveCount(RSS_SOURCES.length + 1);
   await expect(page.locator(".story-count")).toHaveText("1 / 2 stories");
   await page.getByRole("button", { name: "Next story", exact: true }).click();
   await expect(page.getByRole("heading", { name: businessLine.title })).toBeVisible();
   await expect(page.locator(".story-count")).toHaveText("2 / 2 stories");
+  for (const source of RSS_SOURCES.slice(6)) {
+    await expect(picker.getByRole("option", { name: source.name, exact: true })).toBeAttached();
+    await picker.selectOption(source.url);
+    await expect(page.getByRole("heading", { name: mint.title })).toBeVisible();
+    await expect(page.locator(".story-count")).toHaveText("1 / 1 story");
+  }
   await picker.selectOption(RSS_SOURCES[1].url);
   await expect(page.getByRole("heading", { name: mint.title })).toBeVisible();
   await expect(page.locator(".story-count")).toHaveText("1 / 1 story");
