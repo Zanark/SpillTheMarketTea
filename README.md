@@ -2,43 +2,91 @@
 
 **Finance is complicated. The tea isn't.**
 
-An Indian business, economy and markets reading app, starting local with an
-educational GitHub Pages frontend. The full-stack local reader prepares its
-narratives before publication; the static edition parses RSS in the browser
-without a local API or an account-backed writer.
+![The original newspaper masthead with lowercase tea cycling through handwritten styles](docs/images/showcase/01-newspaper.gif)
 
-**Public prototype:** https://zanark.github.io/SpillTheMarketTea/
+**[Open the browser edition](https://zanark.github.io/SpillTheMarketTea/)** ·
+[The engineering book](docs/README.md) ·
+[What's being built](TODO/00_INDEX.todo)
 
-**Live local redesign:** http://127.0.0.1:3101/ — the active development preview,
-with automatic updates as source changes. The single-story reader and compact
-feature-preserving navigation are also published in the browser-only Pages
-edition. [Verified release](https://github.com/Zanark/SpillTheMarketTea/actions/runs/48378667716)
-from `1a25500`; [design and qualification contract](docs/chapters/05-swipe-reader-and-editorial-design.md).
-The masthead below shows the current local candidate. The full-page images
-after it show the first published desk, not the current redesign.
+Indian business, economy and markets, with a newspaper soul and less jargon.
+The local edition prepares **Spill the Tea**, **Explain Like I'm Five** and
+**Investor Mode** before you open a story. The static edition is a browser-only
+RSS reader: no local server, inference account or hidden proxy.
 
-![Current newspaper-style masthead with original tea/newspaper mark and corner controls](docs/images/newspaper-masthead.png)
+*Real interface recordings, December 10, 2026. The clips show our original
+artwork, educational notes and actual unavailable-source states. No fictional
+headlines or publisher stories were added for the demo. Six loops, about 1.7MB
+combined.*
 
-*December9 local candidate: centered serif newspaper name, doubled original
-tea/newspaper icon, wallpaper-blended feathered blur and corner controls.
-All destinations and separately stacked reading preferences are in the burger
-on desktop and phones. Only lowercase `tea` cycles through thirty self-hosted,
-licensed cursive fonts; pause it in the menu. This is our artwork, not a publisher's.*
+## A newspaper that changes its handwriting
 
-![Published desktop prototype showing an actual source failure, not substitute news](docs/images/prototype-desktop.png)
+Thirty licensed, self-hosted cursive styles. Two per second. Only `tea` changes;
+the newspaper name stays put. Pause the lettering in the menu, or let your
+reduced-motion preference stop it.
 
-*First published desktop view, December 8, 2026. The actual browser source request
-failed; the news desk stays empty and unentitled prices remain unavailable.*
+## Day desk. Night desk.
+
+![The sun and moon orbit while the actual Learn page fades between light and dark themes](docs/images/showcase/02-day-night.gif)
+
+*A sun/moon control, a gradual palette change and the same reading layout.
+Reduced motion switches immediately.*
+
+## Less chrome. Every destination.
+
+![The desktop burger opens all six destinations and toggles the optional 3D preference on and off](docs/images/showcase/03-every-destination.gif)
+
+*The Brief, Markets, Companies, Economy, Learn and Saved stay reachable.
+Reading preferences have their own rows. The optional 3D view is off by default;
+this clip shows its switch, not a populated story carousel.*
+
+## Less jargon. More clarity.
+
+![Original inflation and interest-rate lessons expand and collapse on the Learn page](docs/images/showcase/04-less-jargon.gif)
+
+*Original educational explainers, deeper context and primary references.
+These are learning notes, not claims about today's market.*
+
+## No source? No fiction.
+
+![The actual browser RSS panel discloses failed direct requests and reveals the personal XML-file import controls](docs/images/showcase/05-honest-sources.gif)
+
+*Eleven reviewed Mint and BusinessLine channels, explicit per-feed errors and
+personal XML import. Direct fetches failed in this capture browser; a working
+server download does not prove browser CORS access. Nothing invented fills
+the gap, and publisher snapshots are not bundled in the website.*
+
+## The pocket edition
+
+<p align="center">
+  <img src="docs/images/showcase/06-pocket-edition.gif" width="390" alt="The actual 390px touch-enabled interface opens its menu, visits an empty Saved shelf and returns to an expanded Learn lesson">
+</p>
+
+*The same destinations on a phone-sized screen, with native scrolling and
+bottom reading shortcuts. Recorded in touch-enabled desktop Edge emulation,
+not presented as physical-device testing.*
+
+## Open your own edition
+
+**No installation:** [try GitHub Pages](https://zanark.github.io/SpillTheMarketTea/).
+For feeds blocked by browser networking, open **Browser RSS sources & XML
+import**, wait for pending requests to finish, choose the reviewed feed and
+import your own saved XML. Imported origin is disclosed, not authenticated.
+
+**Frontend from your checkout:**
+
+```powershell
+npm ci
+npm run dev
+```
+
+Open **http://127.0.0.1:3100/**. Do not start a second server on an occupied port.
+The existing live development preview is **http://127.0.0.1:3101/**.
+Local prepared Tea needs the separately configured .NET/Copilot backend;
+the browser-only edition does not. No licensed prices, personalized advice,
+broker orders or guaranteed real-time wire.
 
 <details>
-<summary>Mobile view</summary>
-
-![Published 390px mobile prototype with explicit source and entitlement gaps](docs/images/prototype-mobile.png)
-
-*The same actual-source failure at 390px, with contained navigation and stacked
-reading panels. This is not a screenshot of successful live-data retrieval.*
-
-</details>
+<summary><strong>Local setup, prepared stories and the data boundaries</strong></summary>
 
 ## Run locally
 
@@ -211,6 +259,10 @@ The resulting app runs with .NET 10 without a Node development server.
 It does not include or download a model, start services or grant public RSS
 redistribution rights. Keep the existing review app running separately.
 
+</details>
+
+## Behind the brew
+
 - [Engineering book and research](docs/README.md)
 - [Numbered workstreams](TODO/00_INDEX.todo)
 - [Development journal](docs/development-journal.md)
@@ -220,3 +272,22 @@ redistribution rights. Keep the existing review app running separately.
 The supplied handbook is the design input, not a claim of completed features.
 Public real-time prices remain gated on licensed display/redistribution rights.
 StonksSniper's personal-research daily data is not reused as a public live feed.
+
+[Verified application release](https://github.com/Zanark/SpillTheMarketTea/actions/runs/48378667716)
+from `1a25500` · [GIF source and byte manifest](docs/images/showcase/manifest.json) ·
+[Design and qualification contract](docs/chapters/05-swipe-reader-and-editorial-design.md)
+
+<details>
+<summary>How the first published desk looked</summary>
+
+![The first published desktop desk with an actual source failure](docs/images/prototype-desktop.png)
+
+*December 8, 2026, historical desktop interface. The source request actually
+failed; there is no replacement news. This is not the current redesign.*
+
+![The first published mobile desk with the same explicit data gaps](docs/images/prototype-mobile.png)
+
+*The historical 390px interface, preserved for the development story rather
+than presented as the current product.*
+
+</details>

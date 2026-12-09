@@ -5,6 +5,39 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-10 - Let the README move
+
+The owner asked for every change to be pushed and the README to become
+"completely GIF heavy." The old front page was still mostly setup instructions,
+with screenshots of the first desk. I moved a six-loop visual tour to the front:
+the handwritten newspaper name, day/night palette, complete burger, expandable
+learning notes, honest source failures and the phone-sized reading routes.
+Detailed local preparation instructions remain available, folded rather than
+deleted. The old desk images remain explicitly historical.
+
+A prettier demo could not justify publishing someone else's feed stories or
+inventing a headline. These are fresh recordings of the actual public interface
+at source `1a25500`, using original artwork/educational notes, an empty Saved
+shelf and the browser's real unavailable-feed states. There is no transport
+interception, imported publisher content or local API. The carousel clip shows
+the preference switch, not a fictional populated carousel. The phone recording
+is touch-enabled Edge emulation, not a physical-device claim.
+
+The first opening frames caught a low-contrast transient, so I retook only the
+masthead and phone clips after allowing the actual interface to settle. Shared
+palettes and unchanged-frame coalescing keep six real loops to 1,679,667 bytes.
+All encoded frames decode, every README image reference resolves locally and
+GitHub's GFM renderer accepts the document. Sampled decoded contact sheets were
+visually inspected; this is not exhaustive frame-by-frame or human acceptance.
+The source/hash/duration manifest travels with the GIFs.
+
+The original running checkout also held two unpublished December 8 diary/review
+entries. They are preserved below with their actual dates instead of being
+silently left behind. Next's generated development-route declarations stay local;
+the running checkout and its app processes were not rewritten for this task.
+No new inference, app implementation change or fresh application deployment is
+implied by this documentation showcase.
+
 ## 2026-12-10 - A public page could read a personal feed
 
 The replacement hosted run passed, then the static artifact actually reached
@@ -1100,6 +1133,26 @@ than treating a development server as static-hosting qualification. No physical
 touch/Safari/screen-reader qualification or human acceptance is implied.
 Fresh Verona jobs0006 and0007 completed;0005 remains a separate recorded failure.
 The redesign is locally reviewable, not yet a new Pages deployment.
+
+## 2026-12-08, 12:31 IST - Published design contract and delta-aware review
+
+Committed and pushed the coherent publication/design documentation milestone as
+5e328da5e54e71c80efe14ee032917478116becc. Independent GitHub ref readback matched.
+The new MT-13 maps to issue13 and its Project item; all thirteen mappings/statuses
+were read back. Application source was not changed; Next's generated development
+declarations remain outside the commit.
+
+At the recurring review, the full 48-file first-party tracked inventory had zero
+committed source/configuration/test changes from the reviewed c67d84d baseline.
+Re-examined the interaction's provider/storage/navigation boundaries rather than
+pretending another full suite had run. Recorded the idempotent-save, response
+invalidation, navigation parity and explanation-evidence requirements that must
+be satisfied before shipping the new home. No new baseline code fix was
+established. Research and a review schedule are not a completed swipe interface.
+
+The requested scheduled Verona update reached completed playback with the
+design progress and feature-preservation state. No listening acceptance is
+implied.
 
 ## 2026-12-08, 12:14 IST - Editorial swipe direction without feature removal
 

@@ -1,0 +1,115 @@
+{
+  "capturedInterface": "https://zanark.github.io/SpillTheMarketTea/",
+  "sourceCommit": "1a255000f8a05d6208cfa5da34967d8c68d8ab9a",
+  "browser": "158.0.4370.61",
+  "syntheticData": false,
+  "publisherStoriesIncluded": false,
+  "scope": "Actual original UI, educational notes, empty Saved and actual unavailable browser RSS; no transport interception or imported publisher content.",
+  "pageErrors": [],
+  "localApiRequests": [],
+  "encoding": "Pillow; shared 128-color palette per clip, no dithering; actual capture intervals rounded to GIF centiseconds.",
+  "visualReview": {
+    "date": "2026-12-10 (Asia/Kolkata)",
+    "scope": "Six sampled decoded positions per final clip, including first/last; all encoded frames mechanically decoded. Original masthead and phone openings were retaken after a low-contrast transient. This is agent review, not exhaustive frame-by-frame or human acceptance.",
+    "sampleIndices": {
+      "01-newspaper.gif": [0, 3, 6, 9, 12, 15],
+      "02-day-night.gif": [0, 8, 17, 25, 34, 42],
+      "03-every-destination.gif": [0, 2, 3, 5, 6, 8],
+      "04-less-jargon.gif": [0, 1, 1, 2, 2, 3],
+      "05-honest-sources.gif": [0, 0, 1, 1, 2, 2],
+      "06-pocket-edition.gif": [0, 2, 4, 5, 7, 9]
+    }
+  },
+  "clips": [
+    {
+      "file": "01-newspaper.gif",
+      "sha256": "66e3366a65acc7eb3ff0676bfced4fbd404aef47bbfa43704dc70104f0c1eb56",
+      "bytes": 63649,
+      "width": 1000,
+      "height": 188,
+      "frames": 16,
+      "durationMs": 7990,
+      "capturedAt": "2026-12-09T19:28:55.829Z",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "sourceCommit": "1a255000f8a05d6208cfa5da34967d8c68d8ab9a"
+    },
+    {
+      "file": "02-day-night.gif",
+      "sha256": "70ba344c608b327d81bbe628cb0e82ee0b6f8c181d4c73a3c2a244e26dfaa924",
+      "bytes": 1085895,
+      "width": 1000,
+      "height": 703,
+      "frames": 43,
+      "durationMs": 7020,
+      "capturedAt": "2026-12-09T19:24:20.154Z",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "sourceCommit": "1a255000f8a05d6208cfa5da34967d8c68d8ab9a"
+    },
+    {
+      "file": "03-every-destination.gif",
+      "sha256": "bcc3b157a0e47c385c1c79d445327dbc23175a4618c65129f960694b6142f4ec",
+      "bytes": 117106,
+      "width": 1000,
+      "height": 703,
+      "frames": 9,
+      "durationMs": 6990,
+      "capturedAt": "2026-12-09T19:24:27.104Z",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "sourceCommit": "1a255000f8a05d6208cfa5da34967d8c68d8ab9a"
+    },
+    {
+      "file": "04-less-jargon.gif",
+      "sha256": "09321824986c83854b861ba7504e569de15495940912fe211c1531a69a353e8e",
+      "bytes": 95040,
+      "width": 1000,
+      "height": 703,
+      "frames": 4,
+      "durationMs": 6990,
+      "capturedAt": "2026-12-09T19:24:33.986Z",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "sourceCommit": "1a255000f8a05d6208cfa5da34967d8c68d8ab9a"
+    },
+    {
+      "file": "05-honest-sources.gif",
+      "sha256": "93612b97a8e3fbb41cff2bc4d66a2e573f8b2cc572648df09d5706db3c727f6d",
+      "bytes": 128983,
+      "width": 1000,
+      "height": 703,
+      "frames": 3,
+      "durationMs": 8000,
+      "capturedAt": "2026-12-09T19:24:40.954Z",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "sourceCommit": "1a255000f8a05d6208cfa5da34967d8c68d8ab9a"
+    },
+    {
+      "file": "06-pocket-edition.gif",
+      "sha256": "db15d2d2a48d29a69a59a3ab6beb9e42c379064de1d4a38fbded2d93c45c535e",
+      "bytes": 188994,
+      "width": 390,
+      "height": 844,
+      "frames": 10,
+      "durationMs": 8980,
+      "capturedAt": "2026-12-09T19:29:09.805Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "sourceCommit": "1a255000f8a05d6208cfa5da34967d8c68d8ab9a"
+    }
+  ]
+}

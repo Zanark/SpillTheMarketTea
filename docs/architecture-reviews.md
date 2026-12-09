@@ -364,6 +364,41 @@ Nine behavior cases and22 pure cases passed, with lint/types. Physical touch,
 Safari, assistive technology, reduced-transparency/forced-color visual review,
 new production/base-path export and human acceptance remain open.
 
+## 2026-12-08, 12:30 IST - Recurring review after the design pivot
+
+This is a delta-aware review against the complete first executable review below,
+not a claim to have re-read unchanged source or rerun its suites. The inventory
+contains 48 tracked first-party files under frontend, backend, tools and workflow
+roots. Their committed source/configuration/test delta from reviewed c67d84d to
+5e328da is zero. The only working-tree application-file change is Next's generated
+development route declarations, kept out of the documentation commit.
+
+Re-examined the source-validation/streaming client, provider/storage lifecycle,
+navigation, reader, API boundary and static-preview handling against the new
+chapter5 contract. No newly established baseline defect justified a code change.
+Previous executed test evidence retains its original source identity; no fresh
+native-touch, assistive-technology or successful live-feed claim is made.
+
+The priority architecture findings apply to the pending redesign:
+
+- The current toggle-save command is not safe as a left-swipe command: an already
+  saved story would be removed. Add idempotent save semantics and explicit
+  capacity/persistence outcomes before advancing the deck.
+- Provider refresh clears its response. A retained card reference would bypass
+  that failure/freshness policy. Cancel a gesture when its feed generation is
+  invalidated; any future pinned-story policy needs explicit disclosure/tests.
+- The six-link mobile scrolling strip is a baseline implementation, not a match
+  for the new no-horizontal-scroll direction. Replace its presentation with
+  feature-complete navigation/menu access, not deletion of destinations.
+- Keep all three explanation modes and their headline-only evidence boundary.
+  Stacking concepts must not relabel them verified article-specific summaries.
+- A new view does not resolve source availability, exchange entitlement, detail
+  API or durable ingestion. Preserve those gates and their roadmap access.
+
+MT-13 remains IN_PROGRESS. The public interface is still the original desk.
+The first-party code was not modified or retested solely to manufacture a
+scheduled-review result.
+
 ## 2026-12-08, 12:00 IST - First executable slice
 
 Scope: all current first-party frontend routes/components/data rules, .NET
