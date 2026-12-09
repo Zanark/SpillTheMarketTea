@@ -30,7 +30,7 @@ public sealed class PreparedNews(StoryEditorial editorial, TimeProvider clock)
                 var url = result.Article.Url.AbsoluteUri;
                 var key = editorial.KeyFor(result.Article);
                 if (current?.Articles.Any(item => item.Url == result.Article.Url && editorial.KeyFor(item) == key) != true) continue;
-                if (result.State?.Editorial?.Key == key)
+                if (result.State?.Editorial is { } entry && editorial.Matches(result.Article, entry))
                 {
                     completed[url] = result.State;
                     attempts.Remove(url);
@@ -62,7 +62,7 @@ public sealed class PreparedNews(StoryEditorial editorial, TimeProvider clock)
             foreach (var article in snapshot.Articles)
             {
                 var state = await editorial.ReadAsync(article.Url.AbsoluteUri, false, token);
-                if (state?.Editorial?.Key == editorial.KeyFor(article)) ready.Add(article.Url.AbsoluteUri, state);
+                if (state?.Editorial is { } entry && editorial.Matches(article, entry)) ready.Add(article.Url.AbsoluteUri, state);
             }
         }
         catch (EditorialException error)
@@ -135,7 +135,7 @@ public sealed class PreparedNews(StoryEditorial editorial, TimeProvider clock)
         try
         {
             var state = await editorial.ReadAsync(article.Url.AbsoluteUri, true, token);
-            if (state?.Editorial?.Key != key)
+            if (state?.Editorial is not { } entry || !editorial.Matches(article, entry))
                 throw new EditorialException("EDITORIAL_SOURCE_CHANGED",
                     "The source changed before its Tea was completed. No mismatched story was published.");
             lock (gate)

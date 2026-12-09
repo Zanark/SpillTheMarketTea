@@ -4,11 +4,12 @@ using MarketTea.Domain;
 
 namespace MarketTea.Infrastructure;
 
-public sealed class CopilotMarketAnalyzer(CopilotJsonClient client) : IMarketAnalyzer
+public sealed class CopilotMarketAnalyzer(CopilotJsonClient client) : IMarketAnalyzer, IEditorialCacheRevisions
 {
     public bool IsConfigured => client.IsConfigured;
     public string Model => client.Model;
     public string Revision => client.Revision;
+    public IReadOnlyList<string> CacheReadRevisions => client.CacheReadRevisions;
 
     public async Task<MarketAnalysisDraft> AnalyzeAsync(SourceArticle article, CancellationToken token)
     {

@@ -315,6 +315,50 @@ and reviewed-stock version. Observation/receipt time is excluded: refreshing
 an unchanged source is not a reason to pay for another narrative. A changed
 excerpt or model revision is a different result.
 
+The controlled batch-helper upgrade exposed a cache-identity regression: its
+installed CLI selected `copilot-cli-1.0.124-auto-balance-v1`, whereas existing
+v10 narratives were keyed with the reviewed1.0.122/1.0.123 revisions. Identical
+cache bytes alone therefore did not make their keys reachable. Read compatibility
+now checks the active revision first, then the explicit bounded auto/balance
+allowlist1.0.123 and1.0.122. It recomputes each original fingerprint using the
+unchanged source, provider, model and current prompt/stock versions, then validates
+the complete narrative. Prepared publication uses that same compatibility check
+instead of requiring every returned entry's key to equal the new-generation key.
+The stock-analysis reader applies the same reviewed revision policy to its own
+independent keys and validation.
+
+No entry is rekeyed, copied, rewritten or relabelled: Investor receipts retain
+their original model revision, and any newly generated result still records the
+actual configured revision. Other models/providers, unreviewed historical
+revisions, changed source metadata, old prompt contracts and invalid drafts do not
+become compatible. This is a reviewed read policy, not a claim that different CLI
+builds or auto-routed models are identical.
+
+Read-only inspection of the actual459-record archive found seven exact valid
+v10 source/cache matches under those reviewed revisions, including AKSI, copra
+and HPE's `hpe-to-double-down-on-make-in-india-portfolio` URL. The two other
+archived HPE URL variants did not match a v10 source fingerprint; they were not
+silently aliased by article number or assigned another URL's draft. Three other
+v10 cache entries likewise lacked an exact source match in both the current and
+recovery archives. The remaining older-contract entries are retained bytes, not
+newly admitted v10 narratives. Both actual cache and six-of-six budget hashes
+remained unchanged during verification.
+
+The migration fix passed all118backend tests in the separate
+`.local\cache-compat-validation-20261209` artifacts directory, plus solution-wide
+formatting verification. Regression cases cover unchanged
+persisted bytes/receipts, cache-only prepared publication across the CLI upgrade,
+no budget access or generation on reuse, unchanged new-output revision labelling,
+and rejection of changed sources/models, unreviewed revisions and invalid contracts.
+Those automated checks did not restart the running API. A subsequent controlled
+activation used the same content root and exhausted allowance. Live readback
+returned six completed current stories; each exact returned URL also passed a
+cache-only lookup. Archived AKSI, copra and the matching HPE URL returned200,
+with HPE retaining `copilot-cli-1.0.122-auto-balance-v1`. Both cache files and the
+six-of-six budget remained byte-identical to their stopped-state recovery copies.
+The nonmatching HPE variants remain unavailable; compatibility does not alias
+different source identities or buy replacement narratives.
+
 The worker refreshes source metadata/cache independently of readers and prepares
 missing narratives in bounded batches through `IEditorialBatchWriter`. The parked
 HTTP writer retains its single-story path. Published feed/archive entries embed completed

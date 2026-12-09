@@ -16,6 +16,23 @@ public sealed class MarketAnalysisTests
     private static MarketAnalysisDraft Draft(MarketCandidate? candidate = null) => new("Conditional peer competition, not a confirmed commercial link.", [candidate ?? Candidate]);
 
     [Fact]
+    public async Task Reviewed_analysis_revision_reads_preserve_original_identity_without_regeneration()
+    {
+        var analyzer = new Analyzer(Draft()) { Revision = "copilot-cli-1.0.123-auto-balance-v1" };
+        var cache = new Cache();
+        using var service = new MarketAnalysis(new Archive(), analyzer, new Directory(), cache, TimeProvider.System);
+        var original = (await service.ReadAsync(Article.Url.AbsoluteUri, true, default)).Analysis;
+        analyzer.Revision = "copilot-cli-1.0.124-auto-balance-v1";
+        Assert.Equal("pending", (await service.ReadAsync(Article.Url.AbsoluteUri, false, default)).Status);
+        analyzer.CacheReadRevisions = ["copilot-cli-1.0.123-auto-balance-v1"];
+        var compatible = await service.ReadAsync(Article.Url.AbsoluteUri, false, default);
+        Assert.Equal(original, compatible.Analysis);
+        Assert.Equal("ready", compatible.Status);
+        Assert.Equal(1, analyzer.Calls);
+        Assert.Equal(original, cache.Entry);
+    }
+
+    [Fact]
     public async Task Unmentioned_equity_can_be_analysed_but_reading_never_generates()
     {
         var analyzer = new Analyzer(Draft());
@@ -108,11 +125,12 @@ public sealed class MarketAnalysisTests
         Assert.Throws<ArgumentException>(() => NseInstrumentDirectory.Parse(header + row + row, DateTimeOffset.UtcNow));
     }
 
-    private sealed class Analyzer(MarketAnalysisDraft draft) : IMarketAnalyzer
+    private sealed class Analyzer(MarketAnalysisDraft draft) : IMarketAnalyzer, IEditorialCacheRevisions
     {
         public bool IsConfigured => true;
         public string Model => "isolated-test";
-        public string Revision => "isolated-revision";
+        public string Revision { get; set; } = "isolated-revision";
+        public IReadOnlyList<string> CacheReadRevisions { get; set; } = [];
         public int Calls { get; private set; }
         public Task<MarketAnalysisDraft> AnalyzeAsync(SourceArticle article, CancellationToken token)
         { Calls++; return Task.FromResult(draft); }
@@ -134,7 +152,7 @@ public sealed class MarketAnalysisTests
     private sealed class Cache : IMarketAnalysisCache
     {
         public MarketAnalysisEntry? Entry { get; private set; }
-        public Task<MarketAnalysisEntry?> FindAsync(string key, CancellationToken token) => Task.FromResult(Entry);
+        public Task<MarketAnalysisEntry?> FindAsync(string key, CancellationToken token) => Task.FromResult(Entry?.Key == key ? Entry : null);
         public Task SaveAsync(MarketAnalysisEntry entry, CancellationToken token) { Entry = entry; return Task.CompletedTask; }
     }
 }

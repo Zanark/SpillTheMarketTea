@@ -44,6 +44,9 @@ public sealed class CopilotJsonClient : IDisposable
     public string Model => "github-copilot/" + options.Model;
     public string Revision => options.Revision;
     public string ProviderIdentity => "github-copilot-cli/jsonl-v1";
+    // Reviewed persisted auto/balance identities; new output still records the actual CLI revision.
+    public IReadOnlyList<string> CacheReadRevisions => Model == "github-copilot/auto"
+        ? ["copilot-cli-1.0.123-auto-balance-v1", "copilot-cli-1.0.122-auto-balance-v1"] : [];
 
     public async Task CheckAllowanceAsync(CancellationToken token)
     {
@@ -235,7 +238,7 @@ public sealed class CopilotJsonClient : IDisposable
     }
 }
 
-public sealed class CopilotEditorialWriter : IEditorialWriter, IEditorialBatchWriter, IDisposable
+public sealed class CopilotEditorialWriter : IEditorialWriter, IEditorialBatchWriter, IEditorialCacheRevisions, IDisposable
 {
     private readonly CopilotJsonClient client;
     private readonly bool ownsClient;
@@ -255,6 +258,7 @@ public sealed class CopilotEditorialWriter : IEditorialWriter, IEditorialBatchWr
     public string Model => client.Model;
     public string Revision => client.Revision;
     public string ProviderIdentity => client.ProviderIdentity;
+    public IReadOnlyList<string> CacheReadRevisions => client.CacheReadRevisions;
     public async Task<NarrativeDraft> WriteAsync(SourceArticle article, IReadOnlyList<ListedStock> stocks, CancellationToken token)
     {
         var output = await client.CompleteAsync(EditorialPrompt.Instructions, new

@@ -26,6 +26,11 @@ public interface IEditorialWriter
     Task<NarrativeDraft> WriteAsync(SourceArticle article, IReadOnlyList<ListedStock> stocks, CancellationToken token);
 }
 
+public interface IEditorialCacheRevisions
+{
+    IReadOnlyList<string> CacheReadRevisions { get; }
+}
+
 public interface IEditorialCache
 {
     Task<EditorialEntry?> FindAsync(string key, CancellationToken token);
@@ -56,6 +61,27 @@ public sealed class StoryEditorial(IStoryArchive archive, IEditorialWriter write
     public bool IsConfigured => writer.IsConfigured;
     public string KeyFor(SourceArticle article) => Fingerprint(article, writer.ProviderIdentity, writer.Model, writer.Revision);
     public bool SupportsBatches => writer is IEditorialBatchWriter;
+    private IEnumerable<string> ReadRevisions => new[] { writer.Revision }
+        .Concat(writer is IEditorialCacheRevisions policy ? policy.CacheReadRevisions : []).Distinct(StringComparer.Ordinal);
+
+    public bool Matches(SourceArticle article, EditorialEntry entry) =>
+        entry.Model == writer.Model && entry.PromptVersion == PromptVersion
+        && ReadRevisions.Contains(entry.ModelRevision, StringComparer.Ordinal)
+        && entry.Key == Fingerprint(article, writer.ProviderIdentity, writer.Model, entry.ModelRevision);
+
+    private async Task<EditorialEntry?> FindCachedAsync(SourceArticle article, IReadOnlyList<ListedStock> stocks, CancellationToken token)
+    {
+        foreach (var revision in ReadRevisions)
+        {
+            var entry = await cache.FindAsync(Fingerprint(article, writer.ProviderIdentity, writer.Model, revision), token);
+            if (entry is null) continue;
+            if (!Matches(article, entry))
+                throw new EditorialException("EDITORIAL_INVALID_OUTPUT", "The cached narrative does not match its source/model/version identity.");
+            EditorialValidation.Validate(entry.Draft, article, stocks);
+            return entry;
+        }
+        return null;
+    }
 
     public async Task<IReadOnlyList<EditorialPreparationResult>> PrepareBatchAsync(
         IReadOnlyList<SourceArticle> articles, CancellationToken token)
@@ -71,7 +97,7 @@ public sealed class StoryEditorial(IStoryArchive archive, IEditorialWriter write
                 try
                 {
                     var existing = await ReadAsync(article.Url.AbsoluteUri, false, token);
-                    if (existing?.Editorial?.Key == KeyFor(article))
+                    if (existing?.Editorial is { } cached && Matches(article, cached))
                         results.Add(new(article, existing, null));
                     else if (string.IsNullOrWhiteSpace(article.Excerpt) || article.Publisher is null || article.FeedUrl is null)
                         results.Add(new(article, null, new("EDITORIAL_INSUFFICIENT_SOURCE", "No usable publisher excerpt.")));
@@ -124,10 +150,9 @@ public sealed class StoryEditorial(IStoryArchive archive, IEditorialWriter write
             return new("not-configured", false, stocks, null);
         }
         var key = KeyFor(article);
-        var cached = await cache.FindAsync(key, token);
+        var cached = await FindCachedAsync(article, stocks, token);
         if (cached is not null)
         {
-            EditorialValidation.Validate(cached.Draft, article, stocks);
             return new("ready", true, stocks, cached);
         }
         if (!generate) return new("not-generated", true, stocks, null);
@@ -139,7 +164,7 @@ public sealed class StoryEditorial(IStoryArchive archive, IEditorialWriter write
         try
         {
             // Recheck after acquiring the slot: overlapping requests must not pay twice.
-            cached = await cache.FindAsync(key, token);
+            cached = await FindCachedAsync(article, stocks, token);
             if (cached is not null) return new("ready", true, stocks, cached);
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
             deadline.CancelAfter(TimeSpan.FromSeconds(120));

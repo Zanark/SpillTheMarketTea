@@ -45,7 +45,8 @@ public sealed class MarketAnalysis(IStoryArchive archive, IMarketAnalyzer analyz
     private PreparationIssue? paused;
     public void Pause(PreparationIssue? reason = null) => paused = reason ?? new("MARKET_ANALYSIS_RUN_LIMIT",
         "Backend market analysis is paused at this run's call limit. Completed Tea and cached analyses remain readable.");
-    public string KeyFor(SourceArticle article) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
+    public string KeyFor(SourceArticle article) => KeyFor(article, analyzer.Revision);
+    private string KeyFor(SourceArticle article, string revision) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
         JsonSerializer.Serialize(new
         {
             article.Title,
@@ -55,9 +56,24 @@ public sealed class MarketAnalysis(IStoryArchive archive, IMarketAnalyzer analyz
             article.Publisher,
             article.FeedUrl,
             analyzer.Model,
-            analyzer.Revision,
+            Revision = revision,
             PromptVersion
         }))));
+
+    private async Task<MarketAnalysisEntry?> FindCachedAsync(SourceArticle article, CancellationToken token)
+    {
+        var revisions = new[] { analyzer.Revision }
+            .Concat(analyzer is IEditorialCacheRevisions policy ? policy.CacheReadRevisions : []).Distinct(StringComparer.Ordinal);
+        foreach (var revision in revisions)
+        {
+            var key = KeyFor(article, revision);
+            var entry = await cache.FindAsync(key, token);
+            if (entry is null) continue;
+            if (entry.Key != key || entry.Model != analyzer.Model || entry.ModelRevision != revision) throw Invalid();
+            return entry;
+        }
+        return null;
+    }
 
     public async Task<MarketAnalysisState> ReadAsync(string url, bool generate, CancellationToken token)
     {
@@ -69,7 +85,7 @@ public sealed class MarketAnalysis(IStoryArchive archive, IMarketAnalyzer analyz
         var key = KeyFor(article);
         try
         {
-            var cached = await cache.FindAsync(key, token);
+            var cached = await FindCachedAsync(article, token);
             if (cached is not null)
             {
                 ValidateEntry(cached, article);
@@ -82,7 +98,7 @@ public sealed class MarketAnalysis(IStoryArchive archive, IMarketAnalyzer analyz
             await generation.WaitAsync(token);
             try
             {
-                cached = await cache.FindAsync(key, token);
+                cached = await FindCachedAsync(article, token);
                 if (cached is not null)
                 {
                     ValidateEntry(cached, article);

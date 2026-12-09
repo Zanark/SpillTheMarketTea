@@ -1473,6 +1473,8 @@ test("RSS readiness distinguishes fetched, unavailable and unchecked feeds, pres
   await page.getByRole("button", { name: "Next story", exact: true }).click();
   await expect(page.getByRole("heading", { name: businessLine.title })).toBeVisible();
   await expect(page.locator(".story-count")).toHaveText("2 / 2 stories");
+  await expect(page.locator(".reader-options")).not.toHaveAttribute("open", "");
+  await page.getByLabel("Search and filter news", { exact: true }).click();
   for (const source of RSS_SOURCES.slice(6)) {
     await expect(picker.getByRole("option", { name: `${source.name} · 1 ready`, exact: true })).toBeAttached();
     await picker.selectOption(source.url);

@@ -8,6 +8,91 @@ namespace MarketTea.Tests;
 
 public sealed class CopilotBatchTests
 {
+    [Theory]
+    [InlineData("copilot-cli-1.0.122-auto-balance-v1")]
+    [InlineData("copilot-cli-1.0.123-auto-balance-v1")]
+    public async Task Cli_upgrade_reads_reviewed_v10_cache_without_rekeying_relabelling_budget_access_or_generation(string revision)
+    {
+        using var fixture = new Fixture();
+        var article = fixture.Items(1)[0].Article;
+        var cachePath = Path.Combine(fixture.Root, "cache.json");
+        var budgetPath = Path.Combine(fixture.Root, "must-not-be-accessed-budget.json");
+        var options = fixture.Options with { Revision = "copilot-cli-1.0.124-auto-balance-v1", BudgetPath = budgetPath };
+        using var archive = new JsonStoryArchive(Path.Combine(fixture.Root, "archive.json"));
+        using var cache = new JsonEditorialCache(cachePath);
+        using var client = new CopilotJsonClient(options, fixture.Command);
+        using var store = fixture.Store();
+        using var writer = new CopilotEditorialWriter(options, fixture.Command, client, store);
+        using var editorial = new StoryEditorial(archive, writer, cache, fixture.Clock);
+        var snapshot = new NewsSnapshot([article], fixture.Clock.Now, 0);
+        await archive.SaveAsync(snapshot, default);
+        var key = StoryEditorial.Fingerprint(article, writer.ProviderIdentity, writer.Model, revision);
+        var entry = new EditorialEntry(key, writer.Model, revision, StoryEditorial.PromptVersion, fixture.Clock.Now, Draft(article));
+        await cache.SaveAsync(entry, default);
+        var bytes = await File.ReadAllBytesAsync(cachePath);
+        Assert.NotEqual(key, editorial.KeyFor(article));
+        Assert.Equal(entry, (await editorial.ReadAsync(article.Url.AbsoluteUri, true, default))!.Editorial);
+        var prepared = new PreparedNews(editorial, fixture.Clock);
+        await prepared.RefreshAsync(snapshot, default);
+        var published = await prepared.ReadAsync(default);
+        Assert.Single(published.Source.Articles);
+        Assert.Equal(entry, published.Editorials[article.Url.AbsoluteUri].Editorial);
+        Assert.False(await prepared.PrepareBatchAsync(default));
+        Assert.Equal(entry, Assert.Single(await editorial.PrepareBatchAsync([article], default)).State!.Editorial);
+        Assert.Equal(bytes, await File.ReadAllBytesAsync(cachePath));
+        Assert.False(File.Exists(budgetPath));
+        Assert.Equal(0, fixture.Command.Calls);
+    }
+
+    [Theory]
+    [InlineData("source")]
+    [InlineData("model")]
+    [InlineData("unreviewed-revision")]
+    public async Task Cli_cache_compatibility_does_not_ignore_source_model_or_revision_identity(string mutation)
+    {
+        using var fixture = new Fixture();
+        var article = fixture.Items(1)[0].Article;
+        var options = fixture.Options with { Revision = "copilot-cli-1.0.124-auto-balance-v1" };
+        using var archive = new JsonStoryArchive(Path.Combine(fixture.Root, "archive.json"));
+        using var cache = new JsonEditorialCache(Path.Combine(fixture.Root, "cache.json"));
+        using var client = new CopilotJsonClient(options, fixture.Command);
+        using var writer = new CopilotEditorialWriter(options, fixture.Command, client);
+        using var editorial = new StoryEditorial(archive, writer, cache, fixture.Clock);
+        var revision = mutation == "unreviewed-revision" ? "copilot-cli-1.0.121-auto-balance-v1" : "copilot-cli-1.0.122-auto-balance-v1";
+        var model = mutation == "model" ? "github-copilot/another-model" : writer.Model;
+        var key = StoryEditorial.Fingerprint(article, writer.ProviderIdentity, model, revision);
+        await cache.SaveAsync(new(key, model, revision, StoryEditorial.PromptVersion, fixture.Clock.Now, Draft(article)), default);
+        if (mutation == "source") article = article with { Excerpt = article.Excerpt + " The source was corrected." };
+        await archive.SaveAsync(new([article], fixture.Clock.Now, 0), default);
+        Assert.Null((await editorial.ReadAsync(article.Url.AbsoluteUri, false, default))!.Editorial);
+        Assert.Equal(0, fixture.Command.Calls);
+    }
+
+    [Theory]
+    [InlineData("contract")]
+    [InlineData("metadata")]
+    public async Task Compatible_cache_still_validates_complete_drafts_and_stored_identity(string mutation)
+    {
+        using var fixture = new Fixture();
+        var article = fixture.Items(1)[0].Article;
+        var options = fixture.Options with { Revision = "copilot-cli-1.0.124-auto-balance-v1" };
+        using var archive = new JsonStoryArchive(Path.Combine(fixture.Root, "archive.json"));
+        using var cache = new JsonEditorialCache(Path.Combine(fixture.Root, "cache.json"));
+        using var client = new CopilotJsonClient(options, fixture.Command);
+        using var writer = new CopilotEditorialWriter(options, fixture.Command, client);
+        using var editorial = new StoryEditorial(archive, writer, cache, fixture.Clock);
+        await archive.SaveAsync(new([article], fixture.Clock.Now, 0), default);
+        const string revision = "copilot-cli-1.0.122-auto-balance-v1";
+        var key = StoryEditorial.Fingerprint(article, writer.ProviderIdentity, writer.Model, revision);
+        await cache.SaveAsync(new(key, writer.Model,
+            mutation == "metadata" ? "copilot-cli-1.0.123-auto-balance-v1" : revision,
+            StoryEditorial.PromptVersion, fixture.Clock.Now,
+            mutation == "contract" ? Draft(article) with { Eli5 = null } : Draft(article)), default);
+        var error = await Assert.ThrowsAsync<EditorialException>(() => editorial.ReadAsync(article.Url.AbsoluteUri, false, default));
+        Assert.Equal("EDITORIAL_INVALID_OUTPUT", error.Code);
+        Assert.Equal(0, fixture.Command.Calls);
+    }
+
     [Fact]
     public async Task Exhausted_budget_stages_one_real_input_without_an_attempt_job_output_or_command()
     {
@@ -56,7 +141,7 @@ public sealed class CopilotBatchTests
         var archivePath = Path.Combine(fixture.Root, "archive.json");
         var cachePath = Path.Combine(fixture.Root, "cache.json");
         await File.WriteAllTextAsync(budgetPath, """{"Limit":1,"Calls":0}""");
-        var options = fixture.Options with { MaxCallsPerRun = 1, BudgetPath = budgetPath };
+        var options = fixture.Options with { Revision = "copilot-cli-1.0.124-auto-balance-v1", MaxCallsPerRun = 1, BudgetPath = budgetPath };
         fixture.Command.Respond = stories =>
         {
             using var input = JsonDocument.Parse(File.ReadAllText(fixture.PathFor("input")));
@@ -87,6 +172,7 @@ public sealed class CopilotBatchTests
             Assert.Equal(articles[1].Url, Assert.Single(published.Source.Articles).Url);
             Assert.Equal(2, published.Preparation.Failed);
             Assert.NotNull(published.Editorials[articles[1].Url.AbsoluteUri].Editorial!.Draft.Eli5);
+            Assert.Equal(options.Revision, published.Editorials[articles[1].Url.AbsoluteUri].Editorial!.ModelRevision);
             Assert.True(File.Exists(fixture.PathFor("output")));
             Assert.True(File.Exists(fixture.PathFor("state")));
             Assert.True(File.Exists(cachePath));

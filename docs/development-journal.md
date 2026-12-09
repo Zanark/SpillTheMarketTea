@@ -5,6 +5,33 @@
 December9 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-09 - The old stories needed their original identity
+
+The batch upgrade had preserved every cache byte, but the reader initially had
+no completed stories. The installed Copilot CLI had advanced to1.0.124 while
+reviewed narratives still identified1.0.122 or1.0.123. Because that revision is
+part of the source fingerprint, an unchanged file was not enough: the new
+reader was asking it a different question.
+
+The repair is deliberately narrow. It checks the current identity first, then
+two explicitly reviewed older auto/balance revisions, recomputes the original
+source fingerprint and validates the whole result. It never rewrites an old
+receipt, accepts a changed excerpt or gives one HPE URL another URL's narrative.
+The actual HPE archive contained multiple slugs for the same article number;
+only an exact matching source qualifies. A combined follow-up probe aborted
+on404 without recording which URL failed, so its initial attribution to AKSI
+was not established. Subsequent individually identified requests, rather than
+that assumption, became the release evidence.
+
+All118backend tests and solution formatting passed before the controlled
+activation. The real API then returned six completed current stories, and each
+exact URL looked up successfully. Separate archived AKSI, copra and matching HPE
+requests also returned200; HPE kept its original1.0.122 receipt. Both caches and
+the durable six-of-six allowance remained byte-identical to their recovery
+copies. No replacement story or new inference was purchased. This restores
+reviewed cached reading, not automatic readiness for the194pending sources or
+permission to restart preparation.
+
 ## 2026-12-09 - The settings should get out of the way
 
 The owner's screenshot showed the RSS, search and topic panel still covering
@@ -18,7 +45,13 @@ the current choices. Escape closes it and returns to the settings trigger.
 Desktop and touch-enabled phone regressions deliberately click nonfocusable
 edition text, then check preserved search and a Next click that both dismisses
 the popup and advances the story. Those two cases and existing filtering pass,
-with lint/types. This local correction precedes the final release build.
+with lint/types. The first combined production rerun exposed an older test
+that still expected settings to remain open after Next, plus a timing-sensitive
+theme midpoint assertion. The former now explicitly checks closure and reopens
+the picker before changing feeds; the theme case passed unchanged when focused.
+The subsequent complete prefixed production rerun passed all55reader cases,
+and the separate browser-only RSS artifact passed its10cases. Hosted delivery
+still requires the actual publication/readback gate.
 
 ## 2026-12-09 - Files can be ready without buying another call
 
