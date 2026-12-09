@@ -1,5 +1,12 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-09 | Checkpoint before parking native inference
+Action: Added server-owned source/Tea preparation, ready-only publication and embedded browser rendering; owner then requested a push before native runtime/model cleanup and Copilot migration.
+Effect:66backend tests/format and47frontend unit/lint/types pass. Actual API returned four completed narratives in134ms,152pending and one timeout withheld.
+Reason: The owner's screenshot showed the reader still waiting for its main feature; opening/swiping should not start inference. The later runtime choice explicitly parks local models.
+Limits: In-progress checkpoint, not a completed Copilot integration. Old browser fixtures still need migration. Cleanup is subsequent work; no claim it happened before this checkpoint. No public deployment.
+Evidence: MT-17; PreparedNews; NewsPreparationWorker; chapter8 current-direction note; December9 journal.
+
 2026-12-08 | Actual native Tea, not another unavailable boundary
 Action: Installed/hash-verified licensed native runtime/model, rejected two4B candidates on actual factual failures and connected a bounded Qwen3.5-9B CPU server to the live API. Added source-anchor JSON schema, active-story automatic brewing, explicit failure retry and repeatable startup helpers.
 Effect: Real HDFC Bank news generated in the actual3101browser in77.5s; cache read24ms. Actual BusinessLine partial-sale story49.7s, attributed without invented dilution.60 backend cases/format,47 unit/lint/types and23 browser cases pass; production-prefix case intentionally skipped.

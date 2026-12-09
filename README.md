@@ -38,15 +38,11 @@ Set-Location C:\devdesk\homedesk\SpillTheMarketTea\.local\swipe-reader-candidate
 npm run dev:review
 ```
 
-With the licensed local runtime/model prepared as described in chapter8, run
-these in two separate terminals from that same root. Wait for model readiness
-before starting the API:
-
-```powershell
-.\tools\start-local-writer.ps1
-# Separate terminal:
-.\tools\start-local-api.ps1
-```
+**Writer migration in progress, December9:** the owner has parked local-model
+inference and selected Copilot for this personal local app. Do not start or
+download llama.cpp/Qwen. The existing native startup helpers are historical
+research, not the current recommended startup. Copilot startup will be documented
+after its adapter is implemented and verified.
 
 Open **http://127.0.0.1:3101/**. Do not start a second server if this URL already
 responds. This is the URL kept current while development continues; the original
@@ -89,11 +85,14 @@ Market prices remain unavailable without entitlement.
 stays visible. Latest-published, delayed, historical and real-time are different
 states; access to a public page is not a redistribution license.
 
-The owner's later storytelling correction permits an optional server-side AI
-writer. **The local review now uses native Qwen3.5-9B inference**, without a paid
-API or Copilot in the application runtime. Opening the active story automatically
-brews missing Tea; lists do not generate every card. First-time CPU generation
-took about50-80seconds in the final live samples; cached results return quickly.
+The owner's later storytelling correction permits a server-side AI writer.
+**The current direction is Copilot-backed preparation before publication**,
+not making a reader wait for inference. The new backend worker publishes only
+completed, contract-validated Tea and embeds it in the news response. Browser
+rendering no longer starts generation. This is an in-progress checkpoint:
+backend66tests and frontend47unit/lint/type checks passed; the browser fixtures
+still need migration and the Copilot adapter is not yet implemented. Earlier
+native-model findings are retained as history, not the selected current runtime.
 Failures remain explicit instead of substituting the rejected hook-plus-excerpt.
 The implemented writer
 contract has four connected beats, bounded quote anchors and conditional badges

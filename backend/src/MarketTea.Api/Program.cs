@@ -28,6 +28,8 @@ builder.Services.AddHttpClient<IEditorialWriter, OpenAiEditorialWriter>(client =
 builder.Services.AddSingleton<IEditorialCache>(new JsonEditorialCache(
     Path.Combine(builder.Environment.ContentRootPath, ".local", "editorial-cache.json")));
 builder.Services.AddSingleton<StoryEditorial>();
+builder.Services.AddSingleton<PreparedNews>();
+builder.Services.AddHostedService<NewsPreparationWorker>();
 string[] readerOrigins = ["http://127.0.0.1:3100", "http://localhost:3100",
     "http://127.0.0.1:3101", "http://localhost:3101", "http://127.0.0.1:5100", "http://localhost:5100"];
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
@@ -53,13 +55,13 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 app.MapOpenApi();
 app.MapGet("/health", () => Results.Ok(new { status = "ok", scope = "api-process-only" }));
-app.MapGet("/api/v1/stories", async (GetCurrentNews query, HttpContext context, ILogger<Program> logger, CancellationToken token) =>
+app.MapGet("/api/v1/stories", async (PreparedNews prepared, HttpContext context, ILogger<Program> logger, CancellationToken token) =>
 {
     context.Response.Headers.CacheControl = "no-store";
     try
     {
-        var result = await query.ExecuteAsync(token);
-        return Results.Ok(ToPayload(result));
+        var result = await prepared.ReadAsync(token);
+        return Results.Ok(ToPayload(result.Source, editorials: result.Editorials, preparation: result.Preparation));
     }
     catch (SourceUnavailableException error)
     {
@@ -68,8 +70,14 @@ app.MapGet("/api/v1/stories", async (GetCurrentNews query, HttpContext context, 
             title: "News source unavailable", detail: error.Message,
             extensions: new Dictionary<string, object?> { ["reasonCode"] = error.ReasonCode });
     }
+    catch (EditorialException error)
+    {
+        logger.LogWarning(error, "Prepared reader unavailable: {Code}", error.Code);
+        return Results.Problem(statusCode: error.StatusCode, title: "Prepared reader unavailable", detail: error.Message,
+            extensions: new Dictionary<string, object?> { ["reasonCode"] = error.Code });
+    }
 }).WithName("GetCurrentStories");
-app.MapGet("/api/v1/stories/lookup", async (string url, IStoryArchive archive, HttpContext context,
+app.MapGet("/api/v1/stories/lookup", async (string url, IStoryArchive archive, StoryEditorial editorial, HttpContext context,
     ILogger<Program> logger, CancellationToken token) =>
 {
     context.Response.Headers.CacheControl = "no-store";
@@ -84,17 +92,26 @@ app.MapGet("/api/v1/stories/lookup", async (string url, IStoryArchive archive, H
             && !IndianMarketScope.Matches(stored.Article.Title, stored.Article.Excerpt))
             return Results.Problem(statusCode: 404, title: "Saved story is outside the Indian-market scope",
                 detail: "The original saved source link remains available. US coverage is coming soon.");
+        var state = await editorial.ReadAsync(url, false, token);
+        if (state?.Editorial is null)
+            return Results.Problem(statusCode: 404, title: "No completed Tea in the local archive",
+                detail: "The saved original report remains available. No unfinished story was presented.");
         return Results.Ok(ToPayload(new NewsSnapshot([stored.Article], stored.ReceivedAt, 0)
         {
             Source = stored.Source,
             SourceUrl = stored.SourceUrl,
             DataStatus = stored.DataStatus
-        }, archived: true));
+        }, archived: true, editorials: new Dictionary<string, EditorialState> { [url] = state }));
     }
     catch (SourceUnavailableException error)
     {
         logger.LogWarning(error, "Archive unavailable: {ReasonCode}", error.ReasonCode);
         return Results.Problem(statusCode: 503, title: "Local archive unavailable", detail: error.Message);
+    }
+    catch (EditorialException error)
+    {
+        logger.LogWarning(error, "Archived Tea unavailable: {Code}", error.Code);
+        return Results.Problem(statusCode: error.StatusCode, title: "Archived Tea unavailable", detail: error.Message);
     }
 });
 app.MapGet("/api/v1/markets/quotes", () => Results.Problem(
@@ -133,31 +150,34 @@ app.MapMethods("/api/v1/editorial", ["GET", "POST"], async (string url, StoryEdi
 });
 app.Run();
 
-static object ToPayload(NewsSnapshot result, bool archived = false) => new
-{
-    source = result.Source,
-    market = result.Market,
-    marketExcluded = result.MarketExcluded,
-    sourceUrl = result.SourceUrl.AbsoluteUri,
-    receivedAt = result.ReceivedAt,
-    dataStatus = result.DataStatus,
-    skipped = result.Skipped,
-    feeds = result.Feeds,
-    archived,
-    articles = result.Articles.Select(article => new
+static object ToPayload(NewsSnapshot result, bool archived = false,
+    IReadOnlyDictionary<string, EditorialState>? editorials = null, NewsPreparation? preparation = null) => new
     {
-        title = article.Title,
-        url = article.Url.AbsoluteUri,
-        domain = article.Url.Host,
-        seendate = article.FirstSeenAt.UtcDateTime.ToString("yyyyMMdd'T'HHmmss'Z'", CultureInfo.InvariantCulture),
-        publishedAt = article.PublishedAt,
-        publisher = article.Publisher,
-        excerpt = article.Excerpt,
-        feedUrl = article.FeedUrl?.AbsoluteUri,
-        feedUrls = article.FeedUrls.Select(url => url.AbsoluteUri),
-        stockMentions = ListedStocks.Match(article).Select(stock => new { stock.Symbol, stock.Name }),
-        language = "English"
-    })
-};
+        source = result.Source,
+        market = result.Market,
+        marketExcluded = result.MarketExcluded,
+        sourceUrl = result.SourceUrl.AbsoluteUri,
+        receivedAt = result.ReceivedAt,
+        dataStatus = result.DataStatus,
+        skipped = result.Skipped,
+        feeds = result.Feeds,
+        archived,
+        preparation,
+        articles = result.Articles.Select(article => new
+        {
+            title = article.Title,
+            url = article.Url.AbsoluteUri,
+            domain = article.Url.Host,
+            seendate = article.FirstSeenAt.UtcDateTime.ToString("yyyyMMdd'T'HHmmss'Z'", CultureInfo.InvariantCulture),
+            publishedAt = article.PublishedAt,
+            publisher = article.Publisher,
+            excerpt = article.Excerpt,
+            feedUrl = article.FeedUrl?.AbsoluteUri,
+            feedUrls = article.FeedUrls.Select(url => url.AbsoluteUri),
+            stockMentions = ListedStocks.Match(article).Select(stock => new { stock.Symbol, stock.Name }),
+            editorial = editorials?.GetValueOrDefault(article.Url.AbsoluteUri),
+            language = "English"
+        })
+    };
 
 public partial class Program;

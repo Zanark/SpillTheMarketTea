@@ -1,4 +1,5 @@
 using System.Net;
+using System.Collections.Concurrent;
 using System.Text.Json;
 using MarketTea.Application;
 using MarketTea.Domain;
@@ -20,6 +21,7 @@ public sealed class ApiTests
         var payload = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
         Assert.Equal("indexed-news-not-guaranteed-realtime", payload.GetProperty("dataStatus").GetString());
         Assert.Equal("20261208T070000Z", payload.GetProperty("articles")[0].GetProperty("seendate").GetString());
+        Assert.Equal("ready", payload.GetProperty("articles")[0].GetProperty("editorial").GetProperty("status").GetString());
         Assert.True(response.Headers.CacheControl!.NoStore);
     }
 
@@ -114,13 +116,31 @@ public sealed class ApiTests
         Assert.Contains("Story not in the Indian-market archive", await response.Content.ReadAsStringAsync());
     }
 
-    private static WebApplicationFactory<Program> CreateApp(bool fail) =>
+    [Fact]
+    public async Task Host_prepares_news_without_a_reader_request()
+    {
+        await using var app = CreateApp(false, seeded: false);
+        _ = app.Server;
+        var prepared = app.Services.GetRequiredService<PreparedNews>();
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        while ((await prepared.ReadAsync(deadline.Token)).Source.Articles.Count == 0)
+            await Task.Delay(10, deadline.Token);
+        Assert.Equal(1, ((StubWriter)app.Services.GetRequiredService<IEditorialWriter>()).Calls);
+    }
+
+    private static WebApplicationFactory<Program> CreateApp(bool fail, bool seeded = true) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.ConfigureServices(services =>
         {
             services.RemoveAll<INewsSource>();
             services.AddSingleton<INewsSource>(new StubSource(fail));
             services.RemoveAll<IStoryArchive>();
             services.AddSingleton<IStoryArchive, MemoryArchive>();
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(new FixedClock());
+            services.RemoveAll<IEditorialWriter>();
+            services.AddSingleton<IEditorialWriter, StubWriter>();
+            services.RemoveAll<IEditorialCache>();
+            services.AddSingleton<IEditorialCache>(new MemoryEditorialCache(seeded));
         }));
 
     [Fact]
@@ -141,7 +161,7 @@ public sealed class ApiTests
 
     private sealed class MemoryArchive : IStoryArchive
     {
-        private readonly Dictionary<string, ArchivedStory> entries = [];
+        private readonly ConcurrentDictionary<string, ArchivedStory> entries = new();
         public Task SaveAsync(NewsSnapshot snapshot, CancellationToken cancellationToken)
         {
             foreach (var article in snapshot.Articles)
@@ -154,12 +174,55 @@ public sealed class ApiTests
 
     private sealed class StubSource(bool fail) : INewsSource
     {
+        public static readonly SourceArticle Article = new("Isolated Indian company earnings headline",
+            new Uri("https://example.com/a"), new DateTimeOffset(2026, 12, 8, 7, 0, 0, TimeSpan.Zero))
+        {
+            Publisher = "Mint",
+            FeedUrl = new("https://www.livemint.com/rss/companies"),
+            Excerpt = "The isolated Indian company reported its quarterly result."
+        };
         public Task<NewsSnapshot> FetchAsync(CancellationToken cancellationToken)
         {
             if (fail) throw new SourceUnavailableException("SOURCE_RATE_LIMITED", "Isolated test rate limit");
             return Task.FromResult(new NewsSnapshot(
-                [new SourceArticle("Isolated test earnings headline", new Uri("https://example.com/a"), new DateTimeOffset(2026, 12, 8, 7, 0, 0, TimeSpan.Zero))],
+                [Article],
                 new DateTimeOffset(2026, 12, 8, 8, 0, 0, TimeSpan.Zero), 0));
         }
+    }
+
+    private sealed class FixedClock : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => new(2026, 12, 8, 8, 0, 0, TimeSpan.Zero);
+    }
+    private sealed class StubWriter : IEditorialWriter
+    {
+        public bool IsConfigured => true;
+        public string Model => "isolated-api-model";
+        public string Revision => "isolated-api-revision";
+        public string ProviderIdentity => "isolated-api-provider";
+        public int Calls { get; private set; }
+        public static NarrativeDraft Draft() => new(
+            new(StubSource.Article.Excerpt!, "reported", [StubSource.Article.Excerpt!]),
+            new("A cause is not supplied.", "unknown", []),
+            new("Holder relevance is not supplied.", "unknown", []),
+            new("Further details are not supplied.", "unknown", []), []);
+        public Task<NarrativeDraft> WriteAsync(SourceArticle article, IReadOnlyList<ListedStock> stocks, CancellationToken token)
+        {
+            Calls++;
+            return Task.FromResult(Draft());
+        }
+    }
+    private sealed class MemoryEditorialCache : IEditorialCache
+    {
+        private readonly ConcurrentDictionary<string, EditorialEntry> entries = new();
+        public MemoryEditorialCache(bool seeded)
+        {
+            if (!seeded) return;
+            var key = StoryEditorial.Fingerprint(StubSource.Article, "isolated-api-provider", "isolated-api-model", "isolated-api-revision");
+            entries[key] = new(key, "isolated-api-model", "isolated-api-revision", StoryEditorial.PromptVersion,
+                new FixedClock().GetUtcNow(), StubWriter.Draft());
+        }
+        public Task<EditorialEntry?> FindAsync(string key, CancellationToken token) => Task.FromResult(entries.GetValueOrDefault(key));
+        public Task SaveAsync(EditorialEntry entry, CancellationToken token) { entries[entry.Key] = entry; return Task.CompletedTask; }
     }
 }

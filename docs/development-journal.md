@@ -2,6 +2,30 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-09 - The story should be ready before the reader arrives
+
+The owner sent the part of the reader that still defeated its purpose: the
+Tea heading followed by "Brewing the story..." Connecting a model had made
+generation possible, but it had put the wait directly in the reading experience.
+Opening the app was still asking the reader to wait for its central feature.
+
+I moved preparation behind publication. A server-owned worker collects the
+reviewed RSS metadata, reuses compatible cached narratives and generates missing
+ones serially. Only completed, contract-validated stories enter the reader;
+the news response carries their Tea, rather than asking the browser to request
+it separately. An actual API read returned four completed stories in134ms while
+152others remained pending and a timed-out generation stayed unpublished.
+The66backend tests and47frontend unit tests passed, with formatting/lint/types.
+The old browser fixtures had not yet been migrated, so this was not end-to-end
+acceptance or a finished delivery.
+
+Then the owner changed the immediate runtime choice: park the local model,
+use Copilot for this personal local app, push the current work first, and remove
+the installed native server and weights. That is a deliberate change in scope,
+not a claim that the earlier local inference never worked. At this checkpoint
+the Copilot adapter is still to be built. The native source and research remain
+as future options; the requested runtime cleanup follows the pushed checkpoint.
+
 ## 2026-12-08 - Finally connecting the writer, and discovering that JSON was the easy part
 
 The owner came back to the same missing feature: Tea still said the writer was

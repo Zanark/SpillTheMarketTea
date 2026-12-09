@@ -9,7 +9,7 @@ import { RSS_SOURCES } from "../lib/rss-sources";
 import { SourceStatus } from "./reader-desk";
 import { useTea } from "./tea-provider";
 import { InvestorContext, SimpleExplanation, TeaNarrative } from "./story-content";
-import { EditorialSession, StockBadges } from "./editorial-session";
+import { StockBadges } from "./editorial-session";
 
 type Gesture = { id: number; x: number; y: number; intent: SwipeIntent };
 
@@ -91,7 +91,7 @@ function StoryDeck({ stories }: { stories: Story[] }) {
   return <section className="reading-deck" aria-label="One-story reader">
     <div className="sr-only"><span>{story ? `${position + 1} / ${order.length} in this response` : "End of this response"}</span><span>Left to save · right for next</span></div>
     <div className="swipe-stage">
-      {story ? <EditorialSession key={story.id} story={story}><article ref={surface} className="swipe-story" data-story-id={story.id}
+      {story ? <article key={story.id} ref={surface} className="swipe-story" data-story-id={story.id}
         onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
         onPointerCancel={event => cancel(event.currentTarget)} onLostPointerCapture={event => cancel(event.currentTarget)}>
         <header className="story-opening"><StockBadges story={story} /><p className="topic-label">{story.topic}</p>
@@ -101,7 +101,7 @@ function StoryDeck({ stories }: { stories: Story[] }) {
         <TeaNarrative story={story} />
         <details className="reading-extra"><summary>Explain Like I&apos;m Five</summary><SimpleExplanation story={story} /></details>
         <details className="reading-extra"><summary>Investor Mode</summary><InvestorContext story={story} feed={feed} /></details>
-      </article></EditorialSession> : <div className="deck-empty"><h2 ref={heading} tabIndex={-1}>That&apos;s this response.</h2><p>No looping old headlines as new. Refresh when available, revisit a saved link, or explore another section.</p><Link href="/saved/">Open Saved <ArrowUpRight size={16} /></Link></div>}
+      </article> : <div className="deck-empty"><h2 ref={heading} tabIndex={-1}>That&apos;s this response.</h2><p>No looping old headlines as new. Refresh when available, revisit a saved link, or explore another section.</p><Link href="/saved/">Open Saved <ArrowUpRight size={16} /></Link></div>}
     </div>
     <div className="reading-actions">
       <button onClick={() => act("save")} disabled={!story} aria-label={story ? `${saved.includes(story.id) ? "Keep saved and next" : "Save"} ${story.title}` : "Save story"}><ArrowLeft size={16} /><Bookmark size={18} /><span>{story && saved.includes(story.id) ? "Saved · next" : "Save & next"}</span></button>
@@ -126,6 +126,6 @@ export function SwipeReader() {
     <h1 className="sr-only">The Brief</h1>
     <div className="brief-tools"><SourceStatus compact /><details className="reader-options"><summary aria-label="Search and filter news"><SlidersHorizontal size={18} /></summary><div className="reader-search"><label className="feed-picker">RSS feed<select value={selectedFeed} onChange={event => setSelectedFeed(event.target.value)}><option value="all">All feeds</option>{RSS_SOURCES.map(source => <option key={source.url} value={source.url}>{source.name}{feed?.feeds?.find(receipt => receipt.url === source.url)?.status === "unavailable" ? " · unavailable" : ""}</option>)}</select></label><label className="search-field"><Search size={17} /><span className="sr-only">Search current headlines</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search this response" /></label><div className="topic-filters" aria-label="Filter current headlines">{([undefined, "Markets", "Companies", "Economy"] as const).map(item => <button key={item ?? "all"} className={topic === item ? "chip selected" : "chip"} aria-pressed={topic === item} onClick={() => setTopic(item)}>{item ?? "All"}</button>)}</div></div></details></div>
     <h2 className="sr-only">What&apos;s brewing</h2>
-    {loading ? <div className="deck-empty"><h2>Checking the source.</h2><p>Requesting actual headlines. Nothing is preloaded or invented.</p></div> : stories.length > 0 ? <StoryDeck key={`${feed!.receivedAt}:${selectedFeed}:${query}:${topic ?? ""}`} stories={stories} /> : <div className="deck-empty"><h2>{error ? "No news available right now." : "No matching current headlines."}</h2><p>{error ? "The source request failed. We will not fill this space with fictional stories or old observations labelled live." : "Try another feed, search or topic. This view only covers the current source response."}</p><Link href="/learn/">Read a concept in Learn <ArrowUpRight size={16} /></Link><Link href="/markets/">Market data status <ArrowUpRight size={16} /></Link></div>}
+    {loading ? <div className="deck-empty"><h2>Opening the reading desk.</h2><p>Loading completed stories and their source receipts.</p></div> : stories.length > 0 ? <StoryDeck key={`${feed!.receivedAt}:${selectedFeed}:${query}:${topic ?? ""}`} stories={stories} /> : <div className="deck-empty"><h2>{error ? "No news available right now." : "No matching prepared stories."}</h2><p>{error ? "The source request failed. We will not fill this space with fictional stories or old observations labelled live." : "Only stories with completed Tea appear here. Try another feed, search or topic; new stories are prepared before publication."}</p>{feed?.preparation?.lastError && <p role="alert">{feed.preparation.lastError.message}</p>}<Link href="/learn/">Read a concept in Learn <ArrowUpRight size={16} /></Link><Link href="/markets/">Market data status <ArrowUpRight size={16} /></Link></div>}
   </main>;
 }

@@ -1,5 +1,6 @@
 import { RSS_CATALOG_URL, RSS_SOURCES, rssSource } from "./rss-sources";
 import { classifyEvent } from "./editorial";
+import { parseEditorial, type EditorialState } from "./ai-editorial";
 
 export type Topic = "Economy" | "Companies" | "Markets";
 export type StockMention = { symbol: string; name: string };
@@ -27,6 +28,7 @@ export type Story = {
   feedUrls?: string[];
   archived?: boolean;
   stockMentions?: StockMention[];
+  editorial?: EditorialState;
   topic: Topic;
   conceptId: string;
   matchedTerms: string[];
@@ -40,6 +42,7 @@ export type NewsFeed = {
   marketExcluded?: number;
   feeds?: { name: string; url: string; status: "ok" | "unavailable"; error: string | null }[];
   skipped: number;
+  preparation?: { pending: number; failed: number; lastError: { code: string; message: string } | null };
 };
 
 export const SOURCE_URL = "https://www.gdeltproject.org/";
@@ -174,6 +177,7 @@ export function parseFeed(payload: unknown, now = Date.now(), fromApi = false): 
   let source = "GDELT DOC 2.0";
   let sourceUrl = SOURCE_URL;
   const feeds: NonNullable<NewsFeed["feeds"]> = [];
+  let preparation: NewsFeed["preparation"];
   if (fromApi) {
     if ((!publisherFeed && (payload.source !== "GDELT DOC 2.0" || payload.dataStatus !== "indexed-news-not-guaranteed-realtime"))
       || (publisherFeed && (payload.dataStatus !== "publisher-rss-personal-use-not-realtime"
@@ -187,6 +191,19 @@ export function parseFeed(payload: unknown, now = Date.now(), fromApi = false): 
     }
     receivedAt = new Date(payload.receivedAt).toISOString();
     upstreamSkipped = payload.skipped;
+    if (payload.preparation !== undefined && payload.preparation !== null) {
+      const value = payload.preparation;
+      if (!isRecord(value) || typeof value.pending !== "number" || !Number.isSafeInteger(value.pending)
+        || value.pending < 0 || value.pending > 250 || typeof value.failed !== "number" || !Number.isSafeInteger(value.failed)
+        || value.failed < 0 || value.failed > 250
+        || (value.lastError !== null && (!isRecord(value.lastError) || typeof value.lastError.code !== "string"
+          || !/^[A-Z0-9_]{1,80}$/.test(value.lastError.code) || typeof value.lastError.message !== "string"
+          || !value.lastError.message.trim() || value.lastError.message.length > 600))) {
+        throw new Error("The local reader returned an invalid preparation receipt.");
+      }
+      preparation = { pending: value.pending, failed: value.failed,
+        lastError: isRecord(value.lastError) ? { code: String(value.lastError.code), message: String(value.lastError.message) } : null };
+    }
     if (publisherFeed) {
       source = payload.source === "Mint RSS" ? "Mint RSS" : "Mint + BusinessLine RSS";
       sourceUrl = payload.source === "Mint RSS" ? "https://www.livemint.com/rss" : RSS_CATALOG_URL;
@@ -239,6 +256,11 @@ export function parseFeed(payload: unknown, now = Date.now(), fromApi = false): 
     }
     story.archived = fromApi && payload.archived === true;
     if (fromApi && article.stockMentions !== undefined) story.stockMentions = stockMentions(article.stockMentions);
+    if (fromApi && article.editorial !== undefined && article.editorial !== null) {
+      story.editorial = parseEditorial(article.editorial, story);
+      if (story.editorial.status !== "ready") throw new Error("The reader returned an unfinished story. No incomplete story was shown.");
+    }
+    if (preparation && !story.editorial) throw new Error("The reader returned an unfinished story. No incomplete story was shown.");
     seen.add(url);
     stories.push(story);
   }
@@ -246,7 +268,7 @@ export function parseFeed(payload: unknown, now = Date.now(), fromApi = false): 
     throw new Error("No returned stories passed source, language and timestamp validation.");
   }
   return { stories: stories.sort((a, b) => (b.publishedAt ?? b.firstSeenAt).localeCompare(a.publishedAt ?? a.firstSeenAt)),
-    receivedAt, source, sourceUrl, feeds, market: publisherFeed ? "IN" : undefined,
+    receivedAt, source, sourceUrl, feeds, preparation, market: publisherFeed ? "IN" : undefined,
     marketExcluded: publisherFeed && typeof payload.marketExcluded === "number" ? payload.marketExcluded : undefined,
     skipped: skipped + upstreamSkipped };
 }
@@ -266,6 +288,7 @@ export async function fetchArchivedStory(url: string, signal: AbortSignal): Prom
   const result = await requestFeed(`${origin.replace(/\/$/, "")}/api/v1/stories/lookup?${new URLSearchParams({ url })}`, signal, true);
   const story = result.stories[0];
   if (result.stories.length !== 1 || story.id !== url || !story.archived) throw new Error("The archive returned an invalid story receipt.");
+  if (!story.editorial) throw new Error("No completed Tea is stored for this source. Your saved original report remains available.");
   return story;
 }
 
@@ -283,7 +306,7 @@ async function requestFeed(endpoint: string, signal: AbortSignal, fromApi: boole
       const { done, value } = await reader.read();
       if (done) break;
       bytes += value.byteLength;
-      if (bytes > 1_000_000) {
+      if (bytes > (fromApi ? 8_000_000 : 1_000_000)) {
         await reader.cancel();
         throw new Error("News response exceeded the allowed size.");
       }

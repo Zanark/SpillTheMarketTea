@@ -107,6 +107,11 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
   }, [feed, now, refresh, market]);
 
   useEffect(() => {
+    if (market === "IN" && ready && !loading && now >= nextRefreshAt && document.visibilityState === "visible"
+      && (error || (feed?.stories.length === 0 && (feed.preparation?.pending ?? 0) > 0))) refresh();
+  }, [market, ready, loading, now, nextRefreshAt, error, feed, refresh]);
+
+  useEffect(() => {
     document.documentElement.dataset.theme = theme;
     if (!ready || storageError) return;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved, theme, market, selectedFeed })); }
@@ -153,9 +158,9 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
     setSaved(next);
     return true;
   };
-  const visibleFeed = useMemo(() => feed && selectedFeed !== "all"
-    ? { ...feed, stories: feed.stories.filter(story => (story.feedUrls ?? [story.feedUrl]).includes(selectedFeed)) }
-    : feed, [feed, selectedFeed]);
+  const visibleFeed = useMemo(() => feed && { ...feed, stories: feed.stories.filter(story =>
+    story.editorial?.status === "ready" && (selectedFeed === "all" || (story.feedUrls ?? [story.feedUrl]).includes(selectedFeed))) },
+  [feed, selectedFeed]);
   return <TeaContext value={{ feed: visibleFeed, loading, error, refresh, saved, toggleSave, saveForLater, storageError, saveWarning,
     selectedFeed, setSelectedFeed,
     canRefresh: market === "IN" && !loading && now >= nextRefreshAt, theme, market, setMarket,

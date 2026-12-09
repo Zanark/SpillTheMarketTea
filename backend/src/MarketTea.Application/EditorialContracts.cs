@@ -42,6 +42,8 @@ public sealed class StoryEditorial(IStoryArchive archive, IEditorialWriter write
 {
     public const string PromptVersion = "grounded-tea-v6";
     private readonly SemaphoreSlim generation = new(1, 1);
+    public bool IsConfigured => writer.IsConfigured;
+    public string KeyFor(SourceArticle article) => Fingerprint(article, writer.ProviderIdentity, writer.Model, writer.Revision);
 
     public async Task<EditorialState?> ReadAsync(string url, bool generate, CancellationToken token)
     {
@@ -56,7 +58,7 @@ public sealed class StoryEditorial(IStoryArchive archive, IEditorialWriter write
                 "The AI writer is not connected. No generated story or price prediction was substituted.");
             return new("not-configured", false, stocks, null);
         }
-        var key = Fingerprint(article, writer.ProviderIdentity, writer.Model, writer.Revision);
+        var key = KeyFor(article);
         var cached = await cache.FindAsync(key, token);
         if (cached is not null)
         {

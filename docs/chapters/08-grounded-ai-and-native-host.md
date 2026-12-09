@@ -7,6 +7,28 @@ Read chapters2 and7 first. By the end, distinguish a source receipt, generated
 interpretation, actual model readiness and a self-hostable application package.
 This chapter covers the December8 implementation, not accepted model quality.
 
+## December9 direction and in-progress checkpoint
+
+The owner rejected the per-story "Brewing" wait, then explicitly parked local
+models in favor of Copilot for the personal local app. Native setup below is
+historical research; do not reinstall or restart it as the default. Copilot is
+the selected next adapter, not an already working runtime in this checkpoint.
+
+`PreparedNews` and `NewsPreparationWorker` now collect source metadata independently
+of a browser, reuse compatible persisted narratives, and withhold unfinished or
+invalid stories. Each published article includes its completed four-beat receipt.
+The frontend renders that embedded result rather than starting model requests.
+Source/model/prompt identities still control cache reuse. Transient failures have
+bounded delayed retries; invalid output is withheld. Original report links and
+timestamps remain independent of model output.
+
+Backend66tests and formatting passed; frontend47unit tests, lint and types passed.
+An actual pre-migration API read returned four ready narratives in134ms, with
+152pending and one timeout withheld. Browser fixtures still describe the former
+on-demand writer and have not yet been migrated or qualified. The owner requested
+this checkpoint be pushed before stopping/removing the installed native runtime
+and model; cleanup and Copilot integration are subsequent work, not claimed here.
+
 ## 8.1 The change in direction
 
 The owner rejected the India-US relations example: a conversational header
