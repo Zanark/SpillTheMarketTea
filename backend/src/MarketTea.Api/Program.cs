@@ -196,7 +196,7 @@ static object ToPayload(NewsSnapshot result, bool archived = false,
             excerpt = article.Excerpt,
             feedUrl = article.FeedUrl?.AbsoluteUri,
             feedUrls = article.FeedUrls.Select(url => url.AbsoluteUri),
-            stockMentions = ListedStocks.Match(article).Select(stock => new { stock.Symbol, stock.Name }),
+            stockMentions = ListedStocks.Match(article),
             editorial = editorials?.GetValueOrDefault(article.Url.AbsoluteUri),
             language = "English"
         })

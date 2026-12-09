@@ -43,6 +43,36 @@ overlapping membership counts and tests.
 
 ## Stable, explainable concept association
 
+### A reported move is not a prediction
+
+Instrument identity is resolved before badge color. The bounded reviewed
+directory matches whole names/aliases and rejects known Nifty sub-index
+qualifiers. It does not infer unnamed suppliers, sector peers or portfolio
+exposure. A matching index is labelled as an index, not as a company.
+
+The browser's `reportedMovement` scans the original title and excerpt, not
+generated Tea. It requires the instrument name immediately followed by a small
+allowlist of share/index/trading connectors and an explicit up/down verb.
+For example, "Eternal shares up" is a reported movement; "Eternal revenue up"
+does not pass the connector rule. Conditional/forecast clauses are excluded.
+Conflicting observations return unknown instead of guessing which timestamp
+was intended. A different instrument after a comma does not reverse the first
+instrument's direction. Repeated mentions are checked, rather than accepting
+only the first occurrence.
+
+The result includes the exact matched source phrase. The badge disclosure
+keeps that observation separate from the model's conditional rationale and
+limitations. If the narrow extractor cannot bind a move, the existing reviewed
+AI interpretation remains available; grey still does not mean unaffected.
+This intentionally misses some natural-language formulations. It is not a
+general financial-language parser, a live quote service or a forecast engine.
+Work is bounded by the validated source lengths and small alias/instrument lists.
+
+**Changed-condition retry:** replace "shares up" with "revenue up", add "may",
+then introduce opposing moves for the same instrument. None should acquire a
+reported-up arrow. With one instrument up and another down, each keeps its
+own direction. These cases are executable in `tests/unit/news.test.ts`.
+
 ### Indian-market scope before concept association
 
 The current RSS adapter first validates the publisher record, then matches its

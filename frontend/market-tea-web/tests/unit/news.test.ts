@@ -1,11 +1,47 @@
 import { describe, expect, it, vi } from "vitest";
-import { classify, fetchFeed, filterStories, isStale, parseFeed, parseSeenAt, safeSourceUrl } from "../../lib/news";
+import { classify, fetchFeed, filterStories, isStale, parseFeed, parseSeenAt, safeSourceUrl, stockMentions } from "../../lib/news";
+import { reportedMovement } from "../../lib/ai-editorial";
 import { RSS_CATALOG_URL, RSS_SOURCES } from "../../lib/rss-sources";
 import { withPreparedEditorial } from "../fixtures/prepared";
 
 const now = Date.parse("2026-12-08T08:00:00Z");
 // Isolated test metadata; never imported by application code or exported as news.
 const article = { title: "Test company earnings", url: "https://example.com/a", seendate: "20261208T070000Z", language: "English" };
+
+describe("reported instrument badges", () => {
+  const eternal = { symbol: "ETERNAL", name: "ETERNAL" };
+  it("binds the explicit move to each named instrument, including the Nifty50 alias", () => {
+    const story = { title: "Isolated India market: Sensex up 100 points, Nifty near 25000; Eternal shares up 6%",
+      excerpt: "Sensex and Nifty50 traded modestly higher." };
+    for (const stock of [{ symbol: "SENSEX", name: "SENSEX" }, { symbol: "NIFTY50", name: "NIFTY" }, eternal]) {
+      const move = reportedMovement(story, stock);
+      expect(move?.direction).toBe("up");
+      expect(`${story.title}\n${story.excerpt}`).toContain(move?.quote);
+    }
+    const mixed = { title: "ETERNAL shares up 6%, TCS shares down 2%" };
+    expect(reportedMovement(mixed, eternal)?.direction).toBe("up");
+    expect(reportedMovement(mixed, { symbol: "TCS", name: "Tata Consultancy Services" })?.direction).toBe("down");
+    expect(reportedMovement({ title: "Bank Nifty rose 2%, Nifty50 fell 1%" },
+      { symbol: "NIFTY50", name: "NIFTY" })?.direction).toBe("down");
+  });
+  it("does not turn financial growth, forecasts, unknowns or conflicting observations into a reported share move", () => {
+    for (const title of ["ETERNAL revenue up 6%", "ETERNAL shares may rise 6%", "An analyst expects ETERNAL shares up 6%",
+      "ETERNAL shares up 6%?", "Will ETERNAL shares rise 6%?", "ETERNAL shares up 6% is not confirmed",
+      "ETERNAL shares unchanged", "ETERNAL shares up 6% then down 2%", "ETERNAL shares up 6%, ETERNAL shares down 2%",
+      "SUPERETERNAL shares up 6%"]) {
+      expect(reportedMovement({ title }, eternal)).toBeNull();
+    }
+    expect(reportedMovement({ title: "ETERNAL shares up 6%", excerpt: "ETERNAL shares down 2%" }, eternal)).toBeNull();
+  });
+  it("preserves reviewed index metadata but rejects malformed or duplicated identities", () => {
+    const stock = { symbol: "SENSEX", name: "SENSEX", kind: "index", exchange: "BSE", aliases: ["Sensex"] };
+    expect(stockMentions([stock])).toEqual([stock]);
+    for (const invalid of [{ ...stock, kind: "company" }, { ...stock, exchange: "unknown" }, { ...stock, aliases: [false] }]) {
+      expect(() => stockMentions([invalid])).toThrow("Invalid reviewed");
+    }
+    expect(() => stockMentions([stock, stock])).toThrow("Invalid reviewed");
+  });
+});
 
 describe("source metadata boundary", () => {
   it("keeps source first-seen separate from receipt and only deduplicates exact URLs", () => {

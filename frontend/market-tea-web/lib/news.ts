@@ -3,16 +3,26 @@ import { classifyEvent } from "./editorial";
 import { parseEditorial, type EditorialState } from "./ai-editorial";
 
 export type Topic = "Economy" | "Companies" | "Markets";
-export type StockMention = { symbol: string; name: string };
+export type StockMention = { symbol: string; name: string; aliases?: string[]; kind?: "equity" | "index"; exchange?: "NSE" | "BSE" };
+function stockAliases(value: unknown): value is string[] {
+  return Array.isArray(value) && value.length <= 12
+    && value.every(alias => typeof alias === "string" && alias.trim().length > 0 && alias.length <= 100);
+}
 export function stockMentions(value: unknown): StockMention[] {
-  if (!Array.isArray(value) || value.length > 10) throw new Error("Invalid reviewed stock identities.");
+  if (!Array.isArray(value) || value.length > 32) throw new Error("Invalid reviewed stock identities.");
   const seen = new Set<string>();
   return value.map(item => {
     if (!isRecord(item) || typeof item.symbol !== "string" || !/^[A-Z0-9&-]{1,30}$/.test(item.symbol)
-      || typeof item.name !== "string" || !item.name.trim() || item.name.length > 100 || seen.has(item.symbol))
+      || typeof item.name !== "string" || !item.name.trim() || item.name.length > 100 || seen.has(item.symbol)
+      || (item.kind !== undefined && item.kind !== "equity" && item.kind !== "index")
+      || (item.exchange !== undefined && item.exchange !== "NSE" && item.exchange !== "BSE")
+      || (item.aliases !== undefined && !stockAliases(item.aliases)))
       throw new Error("Invalid reviewed stock identities.");
     seen.add(item.symbol);
-    return { symbol: item.symbol, name: item.name };
+    return { symbol: item.symbol, name: item.name,
+      ...(item.kind === "equity" || item.kind === "index" ? { kind: item.kind } : {}),
+      ...(item.exchange === "NSE" || item.exchange === "BSE" ? { exchange: item.exchange } : {}),
+      ...(stockAliases(item.aliases) ? { aliases: item.aliases } : {}) };
   });
 }
 export type Story = {

@@ -82,14 +82,23 @@ guarantee that a model never hallucinates. Generated interpretation is labelled
 in Investor Mode; the original excerpt/link remains independently accessible.
 Live-model adversarial review and tone acceptance remain required.
 
-Named stocks come from a ten-company official-NSE-reviewed subset, not a
-complete security master. Whole-name/symbol boundaries avoid some ambiguous
-matches; bare "Reliance" is deliberately not enough. This is mention detection,
-not exposure analysis. Every supplied company gets one conditional impact;
-the model cannot add peers/tickers. Green/red mean potential upside/downside,
-grey means unclear/not assessed, never unaffected. Empty coverage renders no
-badge wrapper. Badges precede category labels on swipe, list and detail cards;
-their conditions and accessible labels remain reachable.
+Named instruments come from17reviewed NSE equities and two benchmark indices,
+not a complete security master. The December9 correction adds ETERNAL, SENSEX
+and NIFTY50, displayed as NIFTY. Index identifiers are application identities,
+not claims that an index is a company or an individually tradable share.
+Kind, exchange and aliases travel through both API projections. Whole-name
+boundaries avoid partial identifiers; bare "Reliance" is deliberately not enough,
+and Bank Nifty/Nifty Bank/Next50 must not silently become Nifty50.
+
+This is mention detection, not exposure analysis. Every supplied instrument
+gets one conditional impact; the model cannot add peers/tickers. Explicit
+source-reported price direction now takes badge precedence over that
+interpretation. Green/red therefore mean either an attributed reported rise/fall
+or conditional potential upside/downside, with the basis in the accessible label
+and disclosure. A reported rise is not a forecast. Grey means unclear/not
+assessed, never unaffected. Chapter3 explains the deliberately narrow extractor.
+Empty coverage renders no badge wrapper. Badges precede category labels on
+swipe, list, saved and detail cards; conditions remain reachable in every mode.
 
 Brief reserves a fixed badge track even when that component returns no DOM.
 This keeps category/headline positions stable when badges arrive or stories
@@ -156,6 +165,14 @@ including reasoning and opaque provider metadata, are not application content
 or evidence. The unchanged strict narrative parser and source/impact gates
 then run independently. Nothing strips Markdown, repairs malformed JSON or
 substitutes a generic story.
+
+A subsequent actual six-attempt run exposed a different machine-envelope case:
+three valid final answers were withheld because an empty, unphased
+`assistant.message` preceded them. That record carried no application content.
+The adapter now ignores only that empty unphased message after checking for
+tool requests. Nonempty unphased messages, nonstring phases and genuinely
+duplicate final answers still fail. This is protocol handling, not JSON repair
+or a relaxation of source validation.
 
 The executable launches directly with no shell. The ignored owned profile
 disables ordinary hooks/extensions/MCP configuration, advertises no tools and
@@ -333,7 +350,7 @@ has not been rebuilt or qualified with the new Copilot adapter.
 |---|---|---|
 | AI-01 | Application/EditorialContracts.cs, StoryEditorial and EditorialValidation | Identity, single-slot, deadlines and structural/anchor gates; not semantic truth |
 | AI-02 | Infrastructure/OpenAiEditorialWriter.cs and JsonEditorialCache.cs | Strict schema/source-anchor HTTP boundary and bounded storage; not semantic truth |
-| AI-03 | Domain/ListedStocks.cs, official EQUITY_L.csv reference | Ten reviewed identities; incomplete mention coverage, not price impact evidence |
+| AI-03 | Domain/ListedStocks.cs, official EQUITY_L.csv reference, reviewed December9 |17reviewed company identities; two separately identified benchmark indices; incomplete mention coverage, not price impact evidence |
 | AI-04 | Api/Program.cs, ApiTests.cs and EditorialTests.cs | GET/POST/origin and failure contracts; isolated test reporting never ships |
 | AI-05 | components/editorial-session.tsx, lib/ai-editorial.ts and reader.spec.ts | Embedded ready-only Tea, remote/alias receipts and leading/empty badges |
 | AI-06 | tools/build-native.ps1, next.config.ts and actual isolated release run | Same-origin standalone .NET package and two build workers; no Node production server, model or public rights claim |
@@ -341,6 +358,21 @@ has not been rebuilt or qualified with the new Copilot adapter.
 | AI-08 | Pinned public dependency receipts in8.4; tools/start-local-writer.ps1 | Historical licensed local runtime, now removed; not the current startup |
 | AI-09 | CopilotEditorialWriter.cs, CopilotEditorialTests.cs, start-local-api.ps1; actual CLI1.0.122 probes | Bounded JSONL process transport, restricted owned profile and actual local news generation; not semantic truth or production entitlement |
 | AI-10 | PreparedNews.cs, NewsPreparationWorker.cs, ApiTests.cs, tea-provider.tsx | Ready-first publication, attempt budget/pause receipts and no error auto-refresh |
+| AI-11 | https://www.nse.in/static/products-services/indices-nifty50-index; https://www.bseindices.com/indices/IndexArchiveData.html | Official indexed Nifty50 description and BSE Indices page metadata identify index references. Direct NSE body requests timed out; no prices, full index data or redistribution permission were obtained |
+
+December9 badge qualification:79backend tests and formatting,52frontend unit
+cases and lint/types passed. Five affected browser cases passed; after the
+small-phone compact-spacing refinement, the four badge cases passed again.
+They cover independent up/down/unclear arrows, square/glowing light/dark styling,
+all reader placements, visible three-name320px fit and the existing fixed52px
+header geometry/keyboard/gesture behavior. An unintercepted browser reached the
+actual BusinessLine story, displayed SENSEX/NIFTY/ETERNAL with reported-up arrows,
+retained four Tea paragraphs and the exact Investor excerpt, and made no writer
+requests or page errors. Final desktop dark/light and320px captures were
+inspected privately. Publisher updates can change ready counts while the
+bounded worker is paused; the last captured receipt had nine ready stories.
+These checks do not establish human visual/tone acceptance, complete instrument
+coverage or broad semantic accuracy of model prose.
 
 The following paragraphs retain historical December8 qualification on `design/swipe-reader`.
 The initial backend gate passed59cases; frontend46unit cases/lint/types pass.

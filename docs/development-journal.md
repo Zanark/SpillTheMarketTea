@@ -2,6 +2,55 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-09 - The missing badges were not just a styling problem
+
+The owner wanted square, softly glowing stock badges with arrows after the
+names. Then they pointed to the earlier real-story screenshot: why were SENSEX,
+NIFTY and ETERNAL all missing? The old directory held ten companies and none
+of those identities. A better border could not display something the source
+matching had never recognized.
+
+I expanded the reviewed subset to17equities and two benchmark indices, keeping
+index identity separate from company identity. That distinction also changed
+what the writer receives: a benchmark has readers tracking it, not shareholders
+of an imaginary company. The subset is still incomplete; it does not establish
+which unnamed companies are economically exposed to every story.
+
+The arrow needed its own distinction. A headline reporting a rise is evidence
+of that dated observation, not proof the price will rise next. The new badges
+prefer an explicit reported move and say so in their accessible labels and
+disclosures. Otherwise the existing conditional interpretation remains. A grey
+right arrow means unclear, not unaffected. Earnings growth alone cannot turn a
+share-price badge green.
+
+Live qualification uncovered another problem before this slice could ship.
+Three of six Copilot attempts had valid final answers, but the CLI had first
+emitted empty reasoning-only messages. The adapter counted those as answers
+and rejected the real ones as duplicates. I narrowed the correction to empty
+unphased messages after tool checks; malformed phases, tools and genuinely
+duplicate answers still fail. The next bounded run published the requested
+story with its new instrument metadata without weakening narrative validation.
+
+The first light-theme screenshot was taken during the palette transition and
+was not evidence of final light styling. Waiting for the actual animation to
+finish fixed the qualification, not the theme. The320px capture also showed
+ETERNAL clipped in the existing horizontal rail. Compact small-phone spacing
+now fits these three short names together while retaining scrolling for longer
+company names and the fixed52px header track.
+
+The final actual reader showed SENSEX, NIFTY and ETERNAL above the category,
+all with source-reported-up arrows. It retained four Tea paragraphs and the
+exact Investor excerpt, with no writer requests or page errors. The last
+captured receipt had nine ready stories; changing publisher headlines can
+invalidate a previously ready entry while preparation is paused.79backend
+tests/format and52frontend units/lint/types passed. Five affected browser
+cases passed, followed by the four badge cases again after compact spacing.
+Desktop dark/light and mobile captures were inspected privately, not published
+as licensed news artwork. The voice and broad semantic reliability remain
+unaccepted; an exact source anchor still cannot guarantee a well-phrased
+distinction between an index level and a point change. No new Pages deployment
+or reviewed PDF/offline edition is claimed.
+
 ## 2026-12-09 - The model answered correctly; the terminal broke its answer
 
 The next instruction was practical: park local models, use Copilot for now,

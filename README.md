@@ -108,8 +108,13 @@ of the writing voice. Earlier native-model findings are history, not the current
 Failures remain explicit instead of substituting the rejected hook-plus-excerpt.
 The implemented writer
 contract has four connected beats, bounded quote anchors and conditional badges
-for ten reviewed NSE identities. Badges lead each card; no match means no badge.
-Green/red are possible conditional effects, grey is unclear/not assessed.
+for a reviewed subset of17NSE equities and two benchmark indices, including
+ETERNAL, SENSEX and NIFTY50 (displayed as NIFTY). This is not a complete market
+directory. Square, softly glowing badges lead Brief, list, saved and detail
+views, with a solid direction arrow after the name. An explicit source-reported
+rise/fall takes precedence over a conditional AI interpretation; neither is a
+live quote or guaranteed forecast. Grey is unclear/not assessed. No match means
+no badge, and the Brief's reserved header track does not change height.
 **ELI5** uses toys, friends, lemonade, marbles and games.
 **Investor Mode** contains the deeper context, original report/excerpt, missing
 information, related references and RSS/version receipts. Home keeps ELI5 and

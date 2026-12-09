@@ -110,7 +110,7 @@ internal static class EditorialPrompt
     {
         article.Title,
         article.Excerpt,
-        stocks = stocks.Select(stock => new { stock.Symbol, stock.Name })
+        stocks = stocks.Select(stock => new { stock.Symbol, stock.Name, stock.Kind, stock.Exchange })
     };
 
     internal static object ResponseSchema(SourceArticle article, IReadOnlyList<ListedStock> stocks)
@@ -187,6 +187,8 @@ internal static class EditorialPrompt
         source hasn't explained why. A project's goals are not proof of hidden motives.
         shareholder: address "If you hold [company name]..." and explain conditional relevance,
         not a prediction. Do not claim earnings, execution or a price response is established.
+        Supplied instruments marked kind=index are benchmarks, not companies or individual
+        shares. For index-only news address readers tracking that benchmark, not its shareholders.
         ONLY for a source about selling shares: selling existing shares is not issuing
         new shares or dilution. Preserve the reported fraction; a partial sale is not
         a full exit. Do not discuss ownership percentages for unrelated stories.
@@ -198,7 +200,8 @@ internal static class EditorialPrompt
         Each non-unknown beat INCLUDING inference needs 1-3 unchanged source-anchor quotes.
         Unknown beats have no quotes and acknowledge the gap. Quotes do not prove an inference.
         Every supplied stock needs exactly one conditional impact; no stocks means [].
-        Supplied stocks are an incomplete reviewed NSE mention list, not exposure analysis.
+        Supplied stocks include reviewed equities and indices, not a complete market
+        directory or exposure analysis. A reported rise/fall is not a forecast of another move.
         Do not add tickers or peers. Use unclear unless the excerpt supports a specific
         conditional business mechanism. Grey is not "unaffected"; no color promises a move.
         No outside facts anywhere, including rationale, condition, horizon or confidence.

@@ -113,6 +113,24 @@ public sealed class EditorialTests
     }
 
     [Fact]
+    public void Named_benchmarks_and_Eternal_are_not_lost_or_mislabelled_as_equities()
+    {
+        var matches = ListedStocks.Match(Article with
+        {
+            Title = "Isolated India market: Sensex up 100 points, Nifty near 25000; Eternal shares up 6%",
+            Excerpt = "Sensex and Nifty50 traded higher. ETERNAL was also named."
+        });
+        Assert.Equal(["SENSEX", "NIFTY50", "ETERNAL"], matches.Select(stock => stock.Symbol));
+        Assert.All(matches.Take(2), stock => Assert.Equal("index", stock.Kind));
+        Assert.Equal("BSE", matches[0].Exchange);
+        Assert.Equal("NSE", matches[1].Exchange);
+        Assert.Equal("equity", matches[2].Kind);
+        foreach (var title in new[] { "Bank Nifty falls in India", "Nifty Bank rises in India",
+            "Nifty IT update in India", "Nifty Next 50 news in India", "Nifty 500 India update" })
+            Assert.Empty(ListedStocks.Match(Article with { Title = title, Excerpt = null }));
+    }
+
+    [Fact]
     public async Task Provider_receives_only_bounded_source_and_returns_a_complete_draft()
     {
         string? body = null;

@@ -7,6 +7,26 @@
 
 ## Candidate implementation receipt
 
+**December9 badge appearance and coverage:** the owner requested square badges
+with colored glow and a solid arrow after the instrument name, then pointed out
+that a real Sensex/Nifty/Eternal story showed none. The earlier ten-company
+directory did not contain those identities; styling alone could not fix that.
+The reviewed subset now includes both benchmark indices and ETERNAL. Shared
+badges lead Brief, list, Saved and detail, outside the explanation tabs.
+Green/red/grey use independent up/down/right triangles and accessible basis
+labels, so color is not the only signal. Explicit reported moves remain
+distinct from conditional AI interpretation; grey is not "unaffected."
+
+The52px Brief track below is preserved. Compact spacing at the smallest phone
+width fits the three requested short names together; long company names still
+scroll rather than wrap or shift the headline. Focus remains visible, and
+forced colors retains system-color borders/arrows without decorative glow.
+The actual source story was reached without interception in the local reader;
+final dark/light desktop and320px images were inspected privately. The four
+badge browser regressions pass after compact-spacing changes, including every
+reader placement and existing keyboard/gesture/header constraints. This is
+agent qualification, not owner visual approval or full market coverage.
+
 **Badge alignment correction:** the owner's paired screenshots showed a stock
 badge pushing the category and headline down. Two exact-layout regressions
 reproduced52px of movement at1280px and320px. Brief now reserves one52px grid

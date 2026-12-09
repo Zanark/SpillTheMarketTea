@@ -206,6 +206,54 @@ test("failed preparation never opens an unfinished card and availability refresh
   await expect(page.getByText("Brewing the story...", { exact: true })).toHaveCount(0);
 });
 
+test("square glowing instrument badges keep independent arrows above news in every reader view", async ({ page }) => {
+  test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "Reviewed instrument metadata requires the backend origin.");
+  const article = withPreparedEditorial({ ...payload.articles[0],
+    title: "Isolated India market: Sensex up 100 points, Nifty50 down 20 points; Eternal awaits an update",
+    url: "https://www.livemint.com/test-market-instrument-badges", publisher: "Mint", publishedAt: current.toISOString(),
+    excerpt: "This isolated test does not report a share-price movement for Eternal.", feedUrl: RSS_SOURCES[0].url,
+    stockMentions: [{ symbol: "SENSEX", name: "SENSEX", kind: "index", exchange: "BSE" },
+      { symbol: "NIFTY50", name: "NIFTY", kind: "index", exchange: "NSE" },
+      { symbol: "ETERNAL", name: "ETERNAL", kind: "equity", exchange: "NSE" }],
+  });
+  await page.route(sourceRoute, route => route.fulfill({ json: { ...responsePayload, articles: [article],
+    market: "IN", marketExcluded: 0, source: "Mint + BusinessLine RSS", sourceUrl: RSS_CATALOG_URL,
+    dataStatus: "publisher-rss-personal-use-not-realtime", feeds: [] } }));
+  const check = async (container: ReturnType<Page["locator"]>) => {
+    const badges = container.locator(".stock-badge");
+    await expect(badges).toHaveCount(3);
+    for (const [index, direction] of ["up", "down", "unclear"].entries()) {
+      await expect(badges.nth(index)).toHaveAttribute("data-direction", direction);
+      await expect(badges.nth(index)).toHaveCSS("border-radius", "0px");
+      await expect(badges.nth(index)).not.toHaveCSS("box-shadow", "none");
+      await expect(badges.nth(index).locator("svg:last-child")).toBeVisible();
+    }
+    expect(await container.evaluate(element => element.firstElementChild?.classList.contains("stock-impacts"))).toBe(true);
+  };
+  await page.goto("./");
+  await check(page.locator(".story-opening"));
+  await page.setViewportSize({ width: 320, height: 900 });
+  const railBounds = await page.locator(".story-opening .stock-badges").boundingBox();
+  const lastBadge = await page.locator(".story-opening .stock-badge").last().boundingBox();
+  expect(lastBadge!.x + lastBadge!.width).toBeLessThanOrEqual(railBounds!.x + railBounds!.width);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.locator(".story-opening").getByRole("button", { name: /SENSEX: Reported rise/ }).click();
+  await expect(page.locator(".story-opening .impact-explanation")).toContainText("BSE index SENSEX");
+  await expect(page.locator(".story-opening .impact-explanation")).toContainText("not a live quote or forecast");
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await check(page.locator(".story-opening"));
+  await page.getByRole("heading", { name: article.title }).click();
+  for (const mode of ["Spill the Tea", "Explain Like I'm Five", "Investor Mode"]) {
+    await page.getByRole("tab", { name: mode, exact: true }).click();
+    await check(page.locator(".article-header"));
+  }
+  await page.getByRole("button", { name: `Save ${article.title}`, exact: true }).click();
+  await navigate(page, /^Markets/);
+  await check(page.locator(".story-card").filter({ has: page.getByRole("heading", { name: article.title }) }));
+  await navigate(page, /^Saved/);
+  await check(page.locator(".story-card").filter({ has: page.getByRole("heading", { name: article.title }) }));
+});
+
 for (const width of [1280, 320]) {
   test(`stock badges keep the Brief header aligned at ${width}px`, async ({ page }) => {
     test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "Local stock metadata requires the backend origin.");

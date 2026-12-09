@@ -119,10 +119,15 @@ public sealed class CopilotEditorialWriter : IEditorialWriter
                 var data = Field(item, "data", JsonValueKind.Object);
                 if (Field(data, "toolRequests", JsonValueKind.Array).GetArrayLength() != 0)
                     throw new JsonException("A prompt-only writer requested tools.");
-                if (data.TryGetProperty("phase", out var phase) && phase.ValueKind == JsonValueKind.String
-                    && phase.GetString() != "final_answer") continue;
+                var message = Field(data, "content", JsonValueKind.String).GetString()!;
+                if (!data.TryGetProperty("phase", out _))
+                {
+                    if (message.Length == 0) continue;
+                    throw new JsonException("Nonempty CLI message has no phase.");
+                }
+                if (Field(data, "phase", JsonValueKind.String).GetString() != "final_answer") continue;
                 if (content is not null) throw new JsonException("Multiple final CLI messages.");
-                content = Field(data, "content", JsonValueKind.String).GetString()!;
+                content = message;
                 if (content.Length > 48_000) throw new JsonException("Oversized narrative.");
                 ended = false;
             }

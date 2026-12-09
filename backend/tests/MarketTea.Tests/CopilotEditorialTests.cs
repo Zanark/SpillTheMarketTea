@@ -109,6 +109,15 @@ public sealed class CopilotEditorialTests
     }
 
     [Fact]
+    public async Task Empty_unphased_reasoning_message_does_not_replace_or_duplicate_the_final_answer()
+    {
+        const string prelude = """{"type":"assistant.message","data":{"content":"","toolRequests":[]}}""";
+        var writer = new CopilotEditorialWriter(Options, new StubCommand(new(0, prelude + "\n" + Output(Json(Draft())), "")));
+        var result = await writer.WriteAsync(Article, ListedStocks.Match(Article), default);
+        Assert.Equal(Draft().Happened.Text, result.Happened.Text);
+    }
+
+    [Fact]
     public async Task Partial_failed_or_tool_event_streams_are_withheld_even_if_the_process_exits_successfully()
     {
         var clean = Output(Json(Draft()));
@@ -118,6 +127,9 @@ public sealed class CopilotEditorialTests
             clean.Replace("\"exitCode\":0", "\"exitCode\":1"),
             clean.Replace("\"toolRequests\":[]", "\"toolRequests\":[{}]"),
             clean.Replace("assistant.turn_end", "assistant.turn_start"),
+            clean.Replace("\"phase\":\"final_answer\"", "\"phase\":false"),
+            clean.Replace(",\"phase\":\"final_answer\"", ""),
+            clean.Split('\n')[0] + "\n" + clean,
             clean + "\n" + """{"type":"session.error","data":{}}"""
         })
         {
