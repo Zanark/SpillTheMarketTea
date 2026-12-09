@@ -1,5 +1,11 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-09 | Scroll without visible scrollbar chrome
+Action: Follow the owner's later correction by hiding standard/WebKit scrollbars rather than overflow; retain fixed card/actions, native reading and labelled keyboard focus. Remove the no-longer-needed gutter and narrow badge-gap compensation.
+Follow-up: The owner's screenshot exposed the960px stage ceiling leaving a large bottom gap. Remove that ceiling, retain viewport-derived height and bottom padding, and cover a1360px-high window plus story navigation.
+Reason: The owner explicitly said not to make the scrollbar visible. The preceding gradient-thumb milestone remains dated history.
+Evidence: MT-13; chapter5; story journal; globals.css and fixed-card browser checks.
+
 2026-12-09 | Fixed reading frame, stationary actions
 Action: Give the Brief stage a viewport-adaptive/story-independent height and its labelled article native internal scrolling; keep the outside action bar below it and the end panel in the same frame. Add a slim theme-accent gradient scrollbar with native/system-color fallbacks, without changing type or content.
 Effect: Fourteen related browser cases and lint/types pass. Exact geometry through all actions, disclosures/end/recovery, comfortable text,320px, enlarged short-height keyboard reading and gesture/selection/accessibility guards checked. Actual four-story desktop/phone response preserves stage/action coordinates and full text; native thumb drag does not swipe. Final visible-scrollbar comparison inspected, zero page errors/writer calls.

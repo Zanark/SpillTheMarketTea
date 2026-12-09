@@ -5,6 +5,30 @@
 December9 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-09 - Keep the scroll, lose the scrollbar
+
+The owner followed the fixed-card change with a simpler direction: do not show
+the scrollbar. I removed the decorative thumb and its reserved gutter rather
+than hiding overflow or changing the card height. The reading pane still uses
+native scrolling, its accessible keyboard focus and the existing pan/zoom
+contract. The narrow badge-gap compensation is no longer needed.
+
+The owner's next screenshot exposed another constraint: the960px maximum
+stopped the card growing on a tall window and left a large strip below the
+buttons. I removed that ceiling while retaining the viewport calculation,
+short-window minimum and bottom action space. This uses the available height
+without changing typography or making different stories resize the frame.
+
+The actual tall reader now leaves16px beneath the buttons, with a1070px
+card that stays the same through copra and AKSI. I checked the screenshot
+with the test browser's automatic scrollbar hiding disabled, so the clean
+edge comes from the interface itself. Opening and moving through the real
+stories made no writer requests or page errors. The focused reading, badge
+and tall-window cases pass alongside lint/types.
+
+The prior visible-thumb screenshots and drag qualification remain historical
+evidence, not a depiction of this revised interface.
+
 ## 2026-12-09 - The next button should not chase the story
 
 The owner's paired screenshots made the problem concrete. A long copra story

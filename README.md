@@ -82,9 +82,11 @@ Reduced motion switches immediately. History and count belong to the current
 prepared response and selected filters, not a permanent browsing archive.
 The wider desktop card keeps comfortable text and paragraph spacing. Its height
 is consistent across stories at each viewport size, with longer content scrolling
-inside a keyboard-focusable reading pane. A slim theme-matched gradient thumb
-replaces bulky scrollbar chrome where supported; system colors retain a native
-fallback. Next/Save/Undo stay below the card instead of jumping with story length.
+inside a keyboard-focusable reading pane. The scrollbar itself is hidden,
+while native wheel, touch and keyboard scrolling remain available. Tall windows
+use the available height instead of stopping at a fixed maximum, retaining
+bottom breathing room below the actions.
+Next/Save/Undo stay below the card instead of jumping with story length.
 Tea stays complete and every newly opened/revisited story starts at the top. The
 writer now gives **Spill the Tea its own personality**: funny Gen-Z storytelling,
 everyday analogies, natural emojis and connected paragraphs, not an analyst

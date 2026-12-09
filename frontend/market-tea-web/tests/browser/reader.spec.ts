@@ -753,6 +753,8 @@ for (const [width, height] of [[1440, 1000], [390, 844], [320, 900]]) {
     expect(layout.nestedScroller).toBe(false);
     expect(layout.scrollable).toBe(true);
     expect(layout.height).toBeLessThan(height);
+    await expect(card).toHaveCSS("scrollbar-width", "none");
+    expect(await card.evaluate(element => getComputedStyle(element, "::-webkit-scrollbar").display)).toBe("none");
     await card.hover();
     await page.mouse.wheel(0, 250);
     await expect.poll(() => card.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
@@ -790,9 +792,29 @@ for (const [width, height] of [[1440, 1000], [390, 844], [320, 900]]) {
     await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
     await page.getByRole("button", { name: "Previous story", exact: true }).click();
     expect(await geometry()).toEqual(original);
-    await expect(card).toHaveCSS("scrollbar-color", "auto");
+    await expect(card).toHaveCSS("scrollbar-width", "none");
   });
 }
+
+test("fixed Brief fills a tall viewport while leaving breathing room below its actions", async ({ page }) => {
+  const height = 1360;
+  await page.setViewportSize({ width: 1440, height });
+  await page.goto("./");
+  await expect(page.locator(".swipe-story")).toBeVisible();
+  const geometry = () => page.evaluate(() => {
+    const stage = document.querySelector(".swipe-stage")!.getBoundingClientRect();
+    const actions = document.querySelector(".reading-actions")!.getBoundingClientRect();
+    return { stageHeight: stage.height, bottomPadding: innerHeight - actions.bottom, pageY: scrollY };
+  });
+  const original = await geometry();
+  expect(original.stageHeight).toBeGreaterThan(960);
+  expect(original.bottomPadding).toBeGreaterThanOrEqual(8);
+  expect(original.bottomPadding).toBeLessThanOrEqual(32);
+  expect(original.pageY).toBe(0);
+  await page.getByRole("button", { name: "Next story", exact: true }).click();
+  await expect(page.locator(".story-count")).toHaveText("2 / 3 stories");
+  expect(await geometry()).toEqual(original);
+});
 
 test("fixed Brief remains keyboard-readable in a short viewport with enlarged text", async ({ page }) => {
   await page.setViewportSize({ width: 568, height: 320 });

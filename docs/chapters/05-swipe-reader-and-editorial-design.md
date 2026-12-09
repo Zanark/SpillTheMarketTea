@@ -7,6 +7,26 @@
 
 ## Candidate implementation receipt
 
+**Later December9 scrollbar correction:** the owner explicitly requested no
+visible scrollbar. Brief now hides both standard and WebKit scrollbar chrome
+without changing overflow, fixed-card height, native wheel/keyboard reading or
+pan/zoom. The pane retains its accessible label and visible keyboard outline.
+No reserved scrollbar gutter is needed, so the earlier narrow badge-gap
+compensation is removed. The gradient-thumb design described below is history,
+not the current interface.
+
+**Tall-window correction:** the owner's screenshot also exposed unused space
+below the actions once the stage reached its960px maximum. Remove that ceiling,
+not the viewport-derived height or short-window minimum. The card now grows
+with the available viewport while the existing action reservation leaves
+bottom breathing room. A1360px-high browser regression checks a card taller
+than960px,8–32px below the actions and identical geometry after Next.
+The actual1440x1360 local reader now measures a1070px stage and16px below
+the actions for both copra and AKSI; no scrollbar is visible even with the
+headless browser's own hide-scrollbars flag removed. The private screenshot
+was inspected. Native-reading/badge regressions and the new tall-window case
+pass with lint/types; no human acceptance or physical-device claim is implied.
+
 **December9 fixed-card correction:** the owner's paired screenshots showed a
 long story making a taller card and moving Next below the next, shorter story.
 The Brief now gives the carousel stage a viewport-adaptive but story-independent
@@ -15,8 +35,8 @@ normal flow directly beneath the stage rather than sticky over the prose.
 The end-of-response panel uses the same stage. Short stories do not shrink it;
 long stories and expanded explanations do not enlarge it.
 
-The reserved scrollbar gutter avoids text rewrapping where classic scrollbars
-consume width. Chromium/WebKit use a narrow rounded theme-accent gradient thumb,
+At that milestone, the reserved scrollbar gutter avoided text rewrapping where classic scrollbars
+consume width. Chromium/WebKit used a narrow rounded theme-accent gradient thumb,
 transparent track and no arrow buttons; standards-only browsers get a thin
 theme-colored native bar. Forced colors restores native system styling.
 The article is a labelled keyboard focus target with an inset visible outline,
