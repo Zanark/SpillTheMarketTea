@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseEditorial } from "../../lib/ai-editorial";
+import { parseEditorial, type TeaParagraph } from "../../lib/ai-editorial";
 import { stockMentions, type Story } from "../../lib/news";
 
 // Synthetic source and generated text are isolated contract tests, not app records.
@@ -46,5 +46,24 @@ describe("AI editorial receipts", () => {
     expect(parseEditorial(payload, story).editorial?.promptVersion).toBe("grounded-tea-v4-reviewed");
     payload.editorial.promptVersion = "";
     expect(() => parseEditorial(payload, story)).toThrow(/invalid evidence/);
+  });
+  it("preserves distinct gossip paragraphs, emojis and explanation evidence alongside investor notes", () => {
+    const payload = ready();
+    const tea: TeaParagraph[] = [
+      { text: "The isolated test update has entered the chat. 👀", basis: "interpretation", evidenceQuotes: [story.excerpt!] },
+      { text: "Think of this test-only revenue as incoming sales, not automatically profit.", basis: "explanation", evidenceQuotes: [story.excerpt!] },
+      { text: "A reported increase, not a fictional victory lap. ☕", basis: "reported", evidenceQuotes: [story.excerpt!] },
+    ];
+    const value = { ...payload, editorial: { ...payload.editorial, draft: { ...payload.editorial.draft, tea } } };
+    const parsed = parseEditorial(value, story).editorial!.draft;
+    expect(parsed.tea).toEqual(tea);
+    expect(parsed.shareholder.text).toBe(payload.editorial.draft.shareholder.text);
+    for (const invalid of [tea.slice(0, 2), [...tea, ...tea],
+      [{ ...tea[0], evidenceQuotes: ["An invented quotation."] }, ...tea.slice(1)],
+      [{ ...tea[0], basis: "confirmed-outside-context" }, ...tea.slice(1)],
+      [{ ...tea[0], text: "One paragraph.\nA hidden second paragraph." }, ...tea.slice(1)],
+      [{ ...tea[0], text: Array(180).fill("padding").join(" ") }, { ...tea[1], text: Array(180).fill("padding").join(" ") }, tea[2]]]) {
+      expect(() => parseEditorial({ ...value, editorial: { ...value.editorial, draft: { ...value.editorial.draft, tea: invalid } } }, story)).toThrow(/invalid evidence/);
+    }
   });
 });

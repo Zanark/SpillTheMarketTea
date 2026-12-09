@@ -31,6 +31,7 @@ export function SimpleExplanation({ story }: { story: Story }) {
 
 export function InvestorContext({ story, feed }: { story: Story; feed?: NewsFeed | null }) {
   const tea = buildEditorial(story);
+  const draft = story.editorial?.editorial?.draft;
   const concept = concepts.find(item => item.id === tea.conceptId)!;
   return <section className="story-explanation investor-context" aria-label="Investor Mode"><h3>Investor Mode</h3>
     <p className="reading-disclosure">Research context, not a signal to buy or sell.</p>
@@ -38,6 +39,10 @@ export function InvestorContext({ story, feed }: { story: Story; feed?: NewsFeed
     <p className="reading-disclosure">{tea.kind === "limited" ? "Limited source material" : "Source-limited briefing"} · {story.publisher ? `${story.publisher} RSS` : "Headline metadata only"}. Not the full article or independently verified reporting.</p>
     {story.excerpt ? <figure className="publisher-excerpt"><figcaption>{story.publisher ?? "Publisher"} · original bounded excerpt</figcaption><blockquote cite={story.url}>{story.excerpt}</blockquote></figure> : <p>No excerpt was supplied. The headline alone does not establish a detailed account.</p>}
     <a className="original-report" href={story.url} target="_blank" rel="noreferrer">Read the original report <ArrowUpRight size={17} /></a>
+    {draft?.tea && <><h4>Source-grounded investor notes</h4><dl>
+      {Object.entries({ "Reported event": draft.happened, "Reported cause": draft.why, "Holder context": draft.shareholder, "Open question": draft.watchNext })
+        .map(([label, beat]) => <div key={label}><dt>{label}</dt><dd>{beat.text}</dd></div>)}
+    </dl></>}
     <AiReceipt story={story} />
     <h4>Possible significance</h4>
     <p className="reading-disclosure">General context, not a measured effect of this news item.</p>

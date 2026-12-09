@@ -240,7 +240,10 @@ public sealed class ApiTests
             new(StubSource.Article.Excerpt!, "reported", [StubSource.Article.Excerpt!]),
             new("A cause is not supplied.", "unknown", []),
             new("Holder relevance is not supplied.", "unknown", []),
-            new("Further details are not supplied.", "unknown", []), []);
+            new("Further details are not supplied.", "unknown", []), [],
+            [new("An isolated test update has entered the chat.", "interpretation", [StubSource.Article.Excerpt!]),
+                new("This test-only example is not application news.", "explanation", [StubSource.Article.Excerpt!]),
+                new("The isolated test takeaway is the reported event.", "reported", [StubSource.Article.Excerpt!])]);
         public Task<NarrativeDraft> WriteAsync(SourceArticle article, IReadOnlyList<ListedStock> stocks, CancellationToken token)
         {
             Calls++;

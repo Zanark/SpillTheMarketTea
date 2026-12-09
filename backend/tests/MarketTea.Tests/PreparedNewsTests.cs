@@ -134,7 +134,10 @@ public sealed class PreparedNewsTests
         new(article.Excerpt!, "reported", [article.Excerpt!]),
         new("The cause is not established by this isolated report.", "unknown", []),
         new("A shareholder effect is not established.", "unknown", []),
-        new("Further evidence is not supplied.", "unknown", []), []);
+        new("Further evidence is not supplied.", "unknown", []), [],
+        [new("The isolated test update has arrived.", "reported", [article.Excerpt!]),
+            new("This is an isolated example, not application news.", "explanation", [article.Excerpt!]),
+            new("The test-only takeaway is the reported growth.", "reported", [article.Excerpt!])]);
 
     private sealed class Fixture : IDisposable
     {

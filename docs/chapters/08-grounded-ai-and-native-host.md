@@ -5,8 +5,9 @@ writer stays bounded and does not invent why an event happened?
 
 Read chapters2 and7 first. By the end, distinguish a source receipt, generated
 interpretation, actual model readiness and a self-hostable application package.
-This chapter covers the December9 Copilot migration and preserves the earlier
-native experiment as history, not accepted model quality.
+This chapter covers the December9 Copilot migration and subsequent independent
+gossip-narrative contract. It preserves the native experiment and rejected
+analyst-shaped Tea as history, not accepted model or writing quality.
 
 ## December9 direction and actual local delivery
 
@@ -19,13 +20,14 @@ archive, editorial cache, source code and recovery backup were preserved.
 
 `PreparedNews` and `NewsPreparationWorker` now collect source metadata independently
 of a browser, reuse compatible persisted narratives, and withhold unfinished or
-invalid stories. Each published article includes its completed four-beat receipt.
+invalid stories. Each published article includes completed Tea paragraphs,
+separate Investor notes and their evidence receipt.
 The frontend renders that embedded result rather than starting model requests.
 Source/model/prompt identities still control cache reuse. Transient failures have
 bounded delayed retries; invalid output is withheld. Original report links and
 timestamps remain independent of model output.
 
-The corrected Copilot run produced six actual narratives with zero failures.
+The earlier protocol-qualification run produced six actual narratives with zero failures.
 It then paused at its six-attempt review limit;149source records remained
 pending in that receipt. The unintercepted3101reader opened and advanced Tea
 without calling the writer, preserved the exact original excerpt in Investor
@@ -34,13 +36,27 @@ privately. These observations establish local delivery, not comprehensive
 semantic reliability, human tone acceptance or permission to host a Copilot
 subscription as a public inference service.
 
+The later writing correction uses `grounded-tea-v8`. Nine real development
+probes included rejected tame prose and an unsupported forecast period;
+section8.2 explains why passing the schema did not make those samples acceptable.
+Four reviewed entries were imported with exclusive cache ownership. A rebuilt
+API then used one additional preparation attempt before pausing. Actual
+desktop/phone checks read four current stories and the saved HPE variant with
+separate modes and no browser writer calls. These counts are dated observations,
+not permanent coverage or a claim that the owner has approved the new voice.
+
 ## 8.1 The change in direction
 
 The owner rejected the India-US relations example: a conversational header
 followed by a publisher excerpt still felt like a summary. They explicitly
-permitted redesign around AI. Tea must connect what happened, why, conditional
-relevance for holders of named companies, and what to watch next. This
-supersedes the original no-runtime-AI restriction, not the ban on invented news.
+permitted redesign around AI. The first contract connected what happened, why,
+conditional holder relevance and what to watch. Their December9 HPE feedback
+then explicitly rejected that analyst structure as the default read. Tea now
+needs the personality of a funny, well-informed Gen-Z friend: subject-specific
+humour, natural slang/emojis, everyday explanations and a flowing story.
+"Keep the facts serious, make the delivery unserious." The earlier AI
+permission supersedes the original no-runtime-AI restriction, not the ban on
+invented news; the later voice correction moves investor analysis out of Tea.
 
 `IEditorialWriter` is the replaceable boundary. The owner subsequently selected
 Copilot CLI for bounded, personal-local preparation; the earlier HTTP adapter
@@ -66,14 +82,78 @@ flowchart TD
 inference; Copilot diagnostic generation POSTs are disabled. Failed or unfinished
 stories do not enter the feed, and no template stands in for generated Tea.*
 
-## 8.2 Four beats, several different claims
+## 8.2 Two reading purposes, not one disguised analyst template
 
-`NarrativeDraft` contains happened, why, shareholder, watchNext and impacts.
-The event must be reported. Cause may be reported or unknown, not inferred.
-The remaining beats can be source-anchored interpretation or explicit unknown.
-Each non-unknown beat needs one to three exact source substrings; an unknown
-beat has none. Combined text is bounded to280words and individual fields have
-character limits. The prompt asks for flowing prose without four headings.
+The old80-140-word recipe made an event, missing cause, holder consequence and
+monitoring question compulsory. That explains why even conversational wording
+kept sounding like research notes. `NarrativeDraft` now contains an independent
+`tea` array alongside `happened`, `why`, `shareholder`, `watchNext` and `impacts`.
+Adding slang to the old four fields would not correct the underlying purpose.
+
+Tea requires3-5single-paragraph strings, each at most1800characters, with no
+embedded line breaks. Each paragraph has a reported, interpretation or
+explanation basis and one to three exact source anchors. The total is at most
+350whitespace-separated words. The prompt's normal target is200-350words;
+genuinely thin inputs target140-200rather than invented detail or repetition.
+That lower target and subjective humour are not guaranteed by the validator.
+React renders plain text and actual emojis, not generated HTML or a new Markdown
+renderer. The story should unfold naturally rather than printing rigid labels.
+
+The other four fields are now Investor notes. The event must be reported;
+cause can be reported or unknown, not inferred. Holder/watch notes can be
+source-anchored interpretation or explicit unknown. Each non-unknown note needs
+one to three exact source substrings; an unknown note has none. Those notes
+retain their separate280-word combined ceiling and per-field limits.
+`InvestorContext` renders them only for the new independent-Tea contract.
+Default Tea does not automatically end in earnings/share-price implications,
+missing-cause disclaimers or homework about what to monitor.
+
+```mermaid
+flowchart TD
+    A[One completed source-grounded draft] --> B[Tea: connected gossip paragraphs]
+    B --> C[Default story reading]
+    A --> D[Separate event, cause, holder and watch notes]
+    D --> E[Investor Mode]
+    A --> F[Source anchors and model provenance]
+    F --> E
+```
+
+*Figure08-02. Shared source ownership does not imply shared reading purpose.
+Separating the narrative from research notes changes the content contract,
+not just its headings. The original source remains independently available.*
+
+The nullable application field permits historical cache deserialization.
+New server publication nevertheless requires Tea. A new prompt fingerprint
+invalidates old-style reuse without deleting the archive or historical results.
+The frontend accepts older wire structures during rolling updates, but that
+compatibility fallback is not the new API's publication policy.
+
+### Worked correction: a wider menu is not twice as many coffees
+
+The actual HPE excerpt establishes a doubling locally manufactured compute
+portfolio and evaluation of networking opportunities. The accepted development
+sample compares a wider product range with a cafe adding menu choices, not
+serving twice as many coffees. Networking is explained as computers' group
+chat, with manufacturing still in the talking stage. This is teaching by
+analogy, not an invented operational event or executive quotation.
+
+The owner's preferred prose contains details absent from this RSS input.
+Do not import its server percentage, networking categories or AI-market
+rationale just because it is a useful voice reference. Accurate basic
+definitions and standard institutional acronym expansions can be teaching
+context; company motives, partners, numbers and announcements need the actual
+source. Preserve the difference between confirmed compute expansion and
+networking evaluation without adding a separate analyst-warning paragraph.
+
+### Changed-condition retry: a valid quote beside an invented period
+
+The first four real v8 probes were structurally valid but still too tame.
+The stronger voice produced more expressive samples, yet a GDP story then
+assigned a full-year period to a7.1%forecast when the source specified a period
+only for7.9%actual growth. It still passed quote/schema validation. That sample
+was rejected and replaced after making independent metric periods explicit.
+A quarter attached to one number does not supply the missing calendar for
+another, and two percentages alone do not establish acceleration or slowdown.
 
 An exact quote check proves only that an anchor occurs in the title/excerpt.
 It does **not** prove entailment, factual accuracy or that generated prose
@@ -81,6 +161,13 @@ preserved every qualifier. Prompt instructions and a JSON validator cannot
 guarantee that a model never hallucinates. Generated interpretation is labelled
 in Investor Mode; the original excerpt/link remains independently accessible.
 Live-model adversarial review and tone acceptance remain required.
+
+<a id="08-q3"></a>
+
+**Retry08-Q3:** the JSON is valid, every paragraph quotes the source, and the
+story is funny. It also calls a company's evaluation a completed launch.
+Can it be admitted? What if it instead assigns an unstated period to a forecast?
+[Answer08-A3](#answer08-a3).
 
 Named instruments come from17reviewed NSE equities and two benchmark indices,
 not a complete security master. The December9 correction adds ETERNAL, SENSEX
@@ -348,17 +435,42 @@ has not been rebuilt or qualified with the new Copilot adapter.
 
 | ID | Inspected source | Supports / limits |
 |---|---|---|
-| AI-01 | Application/EditorialContracts.cs, StoryEditorial and EditorialValidation | Identity, single-slot, deadlines and structural/anchor gates; not semantic truth |
-| AI-02 | Infrastructure/OpenAiEditorialWriter.cs and JsonEditorialCache.cs | Strict schema/source-anchor HTTP boundary and bounded storage; not semantic truth |
+| AI-01 | Application/EditorialContracts.cs, StoryEditorial and EditorialValidation | Independent Tea/Investor contracts, identity, single-slot, deadlines and structural/anchor gates; not semantic truth |
+| AI-02 | Infrastructure/OpenAiEditorialWriter.cs and JsonEditorialCache.cs | Shared prompt/schema/source-anchor boundary and bounded storage; not semantic truth |
 | AI-03 | Domain/ListedStocks.cs, official EQUITY_L.csv reference, reviewed December9 |17reviewed company identities; two separately identified benchmark indices; incomplete mention coverage, not price impact evidence |
 | AI-04 | Api/Program.cs, ApiTests.cs and EditorialTests.cs | GET/POST/origin and failure contracts; isolated test reporting never ships |
-| AI-05 | components/editorial-session.tsx, lib/ai-editorial.ts and reader.spec.ts | Embedded ready-only Tea, remote/alias receipts and leading/empty badges |
+| AI-05 | components/editorial-session.tsx, components/story-content.tsx, lib/ai-editorial.ts and reader.spec.ts | Independent Tea/Investor rendering, embedded results, remote/alias receipts and leading/empty badges |
 | AI-06 | tools/build-native.ps1, next.config.ts and actual isolated release run | Same-origin standalone .NET package and two build workers; no Node production server, model or public rights claim |
 | AI-07 | https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md, reviewed December8 | Runtime protocol/CPU capability; not an installed binary, resource benchmark or model license |
 | AI-08 | Pinned public dependency receipts in8.4; tools/start-local-writer.ps1 | Historical licensed local runtime, now removed; not the current startup |
 | AI-09 | CopilotEditorialWriter.cs, CopilotEditorialTests.cs, start-local-api.ps1; actual CLI1.0.122 probes | Bounded JSONL process transport, restricted owned profile and actual local news generation; not semantic truth or production entitlement |
 | AI-10 | PreparedNews.cs, NewsPreparationWorker.cs, ApiTests.cs, tea-provider.tsx | Ready-first publication, attempt budget/pause receipts and no error auto-refresh |
 | AI-11 | https://www.nse.in/static/products-services/indices-nifty50-index; https://www.bseindices.com/indices/IndexArchiveData.html | Official indexed Nifty50 description and BSE Indices page metadata identify index references. Direct NSE body requests timed out; no prices, full index data or redistribution permission were obtained |
+| AI-12 | December9 owner HPE/Gen-Z correction; EditorialTests.cs, ai-editorial.test.ts, reader.spec.ts; actual HPE/ADB/SAT probes | Explicit project voice and mode boundary, negative structural cases and bounded agent review; not human acceptance or universal semantic quality |
+
+December9 writing qualification:80backend cases/format,53frontend unit cases,
+lint/types and eight affected browser cases passed. The browser case exercises
+five independent Tea paragraphs and proves the retained formal notes do not
+leak into Brief/detail Tea. Negative cases cover paragraph count, source
+anchors, basis, embedded line breaks and the total-word ceiling. Other fixtures
+retain legacy-wire coverage. The separate API build has zero warnings/errors.
+
+Actual remote use was nine development probes plus one bounded worker attempt,
+not just the four admitted cache entries. First-pass tone and the later wrong
+forecast period were rejected even though they passed structure. Selected HPE
+variants, corrected ADB and SAT prose were reviewed against their actual source;
+the additional SpiceJet preparation preserved its proposed-deal status and
+supplied amounts. These are small agent comparisons, not a measured model
+accuracy rate or human tone approval.
+
+The unintercepted1440px/390px reader traversed four current v8 stories, used
+Previous/count and opened both HPE detail variants. Every Tea paragraph matched
+the API, Investor notes were separate, original excerpts were exact, and the
+saved HPE retained its16:01IST source-observation receipt rather than acquiring
+a new freshness claim. No browser writer request, page error or horizontal
+overflow occurred. Final actual HPE desktop/phone images were inspected
+privately. Native models remain removed; no public package/export was newly
+qualified or deployed.
 
 December9 badge qualification:79backend tests and formatting,52frontend unit
 cases and lint/types passed. Five affected browser cases passed; after the
@@ -426,3 +538,13 @@ the explicit failure in the preparation receipt. Previously completed stories
 remain readable; saved original links remain available independently.
 Reachability is not successful completion. Diagnose token limits/transport
 before spending another bounded preparation attempt.
+
+### Answer08-A3
+
+[Back to08-Q3](#08-q3). No in either case. An exact source substring does not
+establish that every generated claim follows from it. Evaluation is not
+completion, and one metric's period cannot silently migrate to another.
+Reject the prose rather than relabelling it verified or weakening the quote
+gate. Correct the scoped instructions and review a bounded replacement.
+Humour, structural validity, factual support and owner acceptance are separate
+judgments; none can stand in for the others.

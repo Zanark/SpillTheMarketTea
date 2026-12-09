@@ -23,7 +23,10 @@ public sealed class EditorialTests
         new("For shareholders, growth alone does not establish a price direction.", "inference", ["TCS reported quarterly revenue growth."]),
         new("Watch for the fuller results before drawing conclusions.", "inference", ["TCS reported quarterly revenue growth."]),
         [new("TCS", "unclear", "Revenue growth alone does not establish earnings quality.",
-            "The underlying results need checking.", "TCS reported quarterly revenue growth.", "unspecified", "low")]);
+            "The underlying results need checking.", "TCS reported quarterly revenue growth.", "unspecified", "low")],
+        [new("The isolated test results have entered the chat.", "interpretation", [Article.Excerpt!]),
+            new("This test report says revenue grew; think of revenue as incoming sales, not automatically profit.", "explanation", [Article.Excerpt!]),
+            new("The test-only takeaway is a reported increase, not a fictional victory lap.", "reported", [Article.Excerpt!])]);
 
     [Fact]
     public async Task Disabled_writer_reports_unavailable_without_calling_a_model()
@@ -96,6 +99,27 @@ public sealed class EditorialTests
     }
 
     [Fact]
+    public void Tea_has_its_own_connected_paragraphs_and_evidence_not_the_investor_beats()
+    {
+        var draft = Draft();
+        EditorialValidation.Validate(draft, Article, ListedStocks.Match(Article));
+        Assert.DoesNotContain(draft.Tea!, paragraph => paragraph.Text == draft.Shareholder.Text);
+        foreach (var invalid in new[]
+        {
+            draft with { Tea = null },
+            draft with { Tea = draft.Tea![..2] },
+            draft with { Tea = Enumerable.Repeat(draft.Tea![0], 6).ToArray() },
+            draft with { Tea = [draft.Tea![0] with { EvidenceQuotes = ["An invented quotation."] }, .. draft.Tea[1..]] },
+            draft with { Tea = [draft.Tea![0] with { Basis = "confirmed-outside-context" }, .. draft.Tea[1..]] },
+            draft with { Tea = [draft.Tea![0] with { Text = string.Join(" ", Enumerable.Repeat("padding", 180)) },
+                draft.Tea[1] with { Text = string.Join(" ", Enumerable.Repeat("padding", 180)) }, draft.Tea[2]] },
+            draft with { Tea = [draft.Tea![0] with { Text = "One paragraph.\nA hidden second paragraph." }, .. draft.Tea[1..]] }
+        })
+            Assert.Equal("EDITORIAL_INVALID_OUTPUT", Assert.Throws<EditorialException>(() =>
+                EditorialValidation.Validate(invalid, Article, ListedStocks.Match(Article))).Code);
+    }
+
+    [Fact]
     public void Stocks_must_be_named_reviewed_unique_and_never_guaranteed()
     {
         var draft = Draft();
@@ -149,6 +173,10 @@ public sealed class EditorialTests
         Assert.Equal("json_schema", format.GetProperty("type").GetString());
         Assert.True(format.GetProperty("json_schema").GetProperty("strict").GetBoolean());
         var properties = format.GetProperty("json_schema").GetProperty("schema").GetProperty("properties");
+        var tea = properties.GetProperty("tea");
+        Assert.Equal(3, tea.GetProperty("minItems").GetInt32());
+        Assert.Equal(5, tea.GetProperty("maxItems").GetInt32());
+        Assert.Equal(1, tea.GetProperty("items").GetProperty("properties").GetProperty("evidenceQuotes").GetProperty("minItems").GetInt32());
         var inference = properties.GetProperty("shareholder").GetProperty("anyOf")[0].GetProperty("properties");
         Assert.Equal(1, inference.GetProperty("evidenceQuotes").GetProperty("minItems").GetInt32());
         Assert.Equal("TCS reported quarterly revenue growth.",

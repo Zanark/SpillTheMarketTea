@@ -1,5 +1,38 @@
 # Architecture review record
 
+## 2026-12-09 - Personality needs its own contract
+
+The owner's detailed HPE correction rejects an analyst-shaped narrative, not
+just particular wording. The old prompt required four beats ending in holder
+relevance and monitoring. Rewriting that recipe more casually would retain the
+wrong purpose. Give Tea an independent paragraph array and keep the four notes
+in Investor Mode. Preserve evidence/impact boundaries and the ready-first
+publication pipeline; no new model, dependency or browser generation path.
+
+The v8 server requires3-5single-paragraph items, supported basis labels,
+exact source anchors and at most350words. The frontend validates these when
+present and retains legacy wire compatibility. Source/model/prompt identities
+prevent old cached analyst prose from silently satisfying new preparation.
+An optional deserialization field is not permission for new server publication
+without Tea. Basic teaching context is distinct from additional news claims.
+
+Nine actual probes showed why structure is not style or semantic quality.
+The first four passed structure but were too tame. A later more expressive GDP
+sample assigned an unsupported full-year forecast period. It was rejected;
+metric periods must be preserved independently. HPE's wider compute portfolio
+does not establish doubled unit sales, and evaluating networking does not
+establish a completed expansion. Do not copy unsupported facts from a preferred
+style example merely because its prose is entertaining.
+
+80backend cases/format,53frontend units/lint/types and eight affected browser
+cases pass. Four reviewed entries were merged only after stopping the known
+owned API; a separate built API preserves original state and permits one more
+preparation attempt before pausing. Actual desktop/phone reading covers four
+current stories plus saved HPE, exact text/source equality, Investor separation,
+Previous/count and no writer requests/errors/overflow. Actual HPE images were
+inspected privately. This is a bounded editorial-path review, not a security
+audit, universal quality guarantee, owner acceptance or public deployment.
+
 ## 2026-12-09 - Comfort before one-screen fitting
 
 The owner asked for less scrolling but rejected the first dense layout as

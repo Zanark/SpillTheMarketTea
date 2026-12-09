@@ -82,6 +82,15 @@ prepared response and selected filters, not a permanent browsing archive.
 The wider desktop card reduces excess scrolling while keeping comfortable text
 and paragraph spacing. Tea stays complete; long stories still scroll naturally,
 without a cramped fixed-height card or an inner scrollbar. The
+writer now gives **Spill the Tea its own personality**: funny Gen-Z storytelling,
+everyday analogies, natural emojis and connected paragraphs, not an analyst
+checklist with slang added. Shareholder notes and research questions belong in
+Investor Mode. Normal stories target 200-350 words; thin RSS inputs stay shorter
+rather than gaining invented facts. The HPE correction preserves the difference
+between expanding a compute portfolio and merely evaluating networking.
+Prepared results use the new prompt identity; old analyst-style entries are not
+silently reused. This is source-limited AI interpretation, not verified reporting
+or a claim that every future story will meet the owner's tone standard. The
 filter icon opens search, topics and **RSS feed**: **All feeds** by default,
 or one of six Markets/Companies/Economy channels from the two publishers.
 The choice persists across reloads and applies to current-news sections.

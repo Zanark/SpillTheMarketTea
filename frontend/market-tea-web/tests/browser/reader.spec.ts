@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { RSS_CATALOG_URL, RSS_SOURCES } from "../../lib/rss-sources";
-import type { NarrativeBeat } from "../../lib/ai-editorial";
+import type { NarrativeBeat, TeaParagraph } from "../../lib/ai-editorial";
 import { withPreparedEditorial } from "../fixtures/prepared";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -156,7 +156,15 @@ test("prepared Tea and stock badges render immediately without writer requests o
     stockMentions: [{ symbol: "TCS", name: "Tata Consultancy Services" }] };
   const known: NarrativeBeat = { text: "TCS has reported quarterly revenue growth in India.", basis: "reported", evidenceQuotes: [article.excerpt] };
   const unknown: NarrativeBeat = { text: "The short report does not establish what happens next.", basis: "unknown", evidenceQuotes: [] };
+  const gossip: TeaParagraph[] = [
+    { text: "The isolated test results have entered the chat. 👀", basis: "interpretation", evidenceQuotes: [article.excerpt] },
+    { text: "This test update reports quarterly revenue growth in India, not a fictional victory lap.", basis: "reported", evidenceQuotes: [article.excerpt] },
+    { text: "Think of this test-only revenue as incoming sales: a bigger shopping basket is not automatically a bigger profit.", basis: "explanation", evidenceQuotes: [article.excerpt] },
+    { text: "The headline has one job here: tell us what was reported without casting an imaginary sequel.", basis: "interpretation", evidenceQuotes: [article.excerpt] },
+    { text: "The test-only big tea? A growth update, minus the made-up confetti. ☕", basis: "interpretation", evidenceQuotes: [article.excerpt] },
+  ];
   const prepared = withPreparedEditorial(article, { happened: known, why: unknown, shareholder: unknown, watchNext: unknown,
+    tea: gossip,
     impacts: [{ symbol: "TCS", direction: "potential-upside", rationale: "Growth could help if it is profitable.",
       condition: "Margins must hold.", evidenceQuote: article.excerpt, horizon: "unspecified", confidence: "low" }] });
   await page.route(sourceRoute, route => route.fulfill({ json: { articles: [prepared, withPreparedEditorial({ ...article,
@@ -172,9 +180,17 @@ test("prepared Tea and stock badges render immediately without writer requests o
   await expect(badges).toContainText("Tata Consultancy Services");
   expect(await opening.evaluate(element => element.firstElementChild?.classList.contains("stock-impacts"))).toBe(true);
   await expect(opening.locator(".impact-potential-upside")).toBeVisible();
-  await expect(page.locator(".tea-hook")).toHaveText(known.text);
+  await expect(page.locator(".tea-narrative > p")).toHaveText(gossip.map(paragraph => paragraph.text));
+  await expect(page.locator(".tea-narrative")).not.toContainText(unknown.text);
+  await page.locator("summary", { hasText: /^Investor Mode$/ }).click();
+  await expect(page.getByRole("region", { name: "Investor Mode", exact: true })).toContainText(unknown.text);
   expect(writerRequests).toEqual([]);
   await page.getByRole("heading", { name: article.title }).click();
+  await expect(page.getByRole("tabpanel").locator(".tea-narrative > p")).toHaveText(gossip.map(paragraph => paragraph.text));
+  await expect(page.getByRole("tabpanel")).not.toContainText(unknown.text);
+  await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
+  await expect(page.getByRole("tabpanel")).toContainText("Source-grounded investor notes");
+  await expect(page.getByRole("tabpanel")).toContainText(known.text);
   expect(await page.locator(".article-header").evaluate(element => element.firstElementChild?.classList.contains("stock-impacts"))).toBe(true);
   await navigate(page, /^Companies/);
   const listCard = page.locator(".story-card").filter({ has: page.getByRole("heading", { name: article.title }) });

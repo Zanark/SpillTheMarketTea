@@ -21,7 +21,10 @@ public sealed class CopilotEditorialTests
         new("The reason is not supplied.", "unknown", []),
         new("The holder effect is not established.", "unknown", []),
         new("Further evidence is not supplied.", "unknown", []),
-        [new("TCS", "unclear", "No price effect is established.", "Further evidence is needed.", Article.Excerpt!, "unspecified", "low")]);
+        [new("TCS", "unclear", "No price effect is established.", "Further evidence is needed.", Article.Excerpt!, "unspecified", "low")],
+        [new("The isolated test results have entered the chat.", "interpretation", [Article.Excerpt!]),
+            new("This fictional test update reports results in India.", "reported", [Article.Excerpt!]),
+            new("The test-only takeaway is an update, not an invented cause.", "reported", [Article.Excerpt!])]);
     private static string Json(NarrativeDraft draft) => JsonSerializer.Serialize(draft, new JsonSerializerOptions(JsonSerializerDefaults.Web));
     private static string Output(string content) => JsonSerializer.Serialize(new
     {
@@ -62,7 +65,7 @@ public sealed class CopilotEditorialTests
         Assert.Equal(Article.Excerpt, source.GetProperty("Excerpt").GetString());
         Assert.False(source.TryGetProperty("Url", out _));
         Assert.False(source.TryGetProperty("PublishedAt", out _));
-        Assert.Equal(5, input.RootElement.GetProperty("schema").GetProperty("required").GetArrayLength());
+        Assert.Equal(6, input.RootElement.GetProperty("schema").GetProperty("required").GetArrayLength());
         Assert.Equal("github-copilot/auto", writer.Model);
     }
 

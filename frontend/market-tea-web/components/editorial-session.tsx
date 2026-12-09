@@ -9,7 +9,7 @@ export function TeaWriter({ story }: { story: Story }) {
   if (!draft) return <p role="alert">This story has no published Tea. Your saved original report remains available.</p>;
   return <section className="story-explanation tea-narrative" aria-label="Spill the Tea">
     <h3>Spill the Tea</h3>
-    {[draft.happened, draft.why, draft.shareholder, draft.watchNext].map((beat, index) =>
+    {(draft.tea ?? [draft.happened, draft.why, draft.shareholder, draft.watchNext]).map((beat, index) =>
       <p className={index === 0 ? "tea-hook" : "tea-story"} key={index}>{beat.text}</p>)}
   </section>;
 }
@@ -58,6 +58,8 @@ export function AiReceipt({ story }: { story: Story }) {
       : "No prepared narrative is stored for this source. No AI narrative or directional stock assessment is being claimed."}</p>
     {entry?.model.startsWith("github-copilot/") && <p className="reading-disclosure">Copilot runs remotely through the local CLI and uses your account quota. This receipt identifies the requested model or Auto routing alias and CLI revision, not immutable hosted model weights.</p>}
     {entry && <details><summary>AI evidence anchors</summary><dl>
+      {entry.draft.tea?.map((paragraph, index) => <div key={`tea-${index}`}><dt>Tea paragraph {index + 1} · {paragraph.basis}</dt>
+        <dd>{paragraph.evidenceQuotes.map(quote => <blockquote key={quote}>{quote}</blockquote>)}</dd></div>)}
       {Object.entries({ Happened: entry.draft.happened, Cause: entry.draft.why, Shareholder: entry.draft.shareholder, Watch: entry.draft.watchNext }).map(([label, beat]) =>
         <div key={label}><dt>{label} · {beat.basis}</dt><dd>{beat.evidenceQuotes.length ? beat.evidenceQuotes.map(quote => <blockquote key={quote}>{quote}</blockquote>) : "Not established by the supplied source."}</dd></div>)}
       {entry.draft.impacts.map(impact => <div key={impact.symbol}><dt>{impact.symbol} · impact evidence anchor</dt><dd><blockquote>{impact.evidenceQuote}</blockquote></dd></div>)}

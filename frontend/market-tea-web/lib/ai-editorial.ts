@@ -1,6 +1,7 @@
 import { apiOrigin, stockMentions, type StockMention, type Story } from "./news";
 
 export type NarrativeBeat = { text: string; basis: "reported" | "inference" | "unknown"; evidenceQuotes: string[] };
+export type TeaParagraph = { text: string; basis: "reported" | "interpretation" | "explanation"; evidenceQuotes: string[] };
 export type StockImpact = {
   symbol: string; direction: "potential-upside" | "potential-downside" | "unclear";
   rationale: string; condition: string; evidenceQuote: string;
@@ -8,7 +9,7 @@ export type StockImpact = {
 };
 export type AiEditorial = {
   key: string; model: string; modelRevision: string; promptVersion: string; generatedAt: string;
-  draft: { happened: NarrativeBeat; why: NarrativeBeat; shareholder: NarrativeBeat; watchNext: NarrativeBeat; impacts: StockImpact[] };
+  draft: { happened: NarrativeBeat; why: NarrativeBeat; shareholder: NarrativeBeat; watchNext: NarrativeBeat; impacts: StockImpact[]; tea?: TeaParagraph[] };
 };
 export type EditorialState = {
   status: "not-configured" | "not-generated" | "ready";
@@ -62,6 +63,19 @@ export function parseEditorial(value: unknown, story: Story): EditorialState {
     || Date.parse(entry.generatedAt) > Date.now() + 60_000 || !record(entry.draft)) throw invalid();
   const source = `${story.title}\n${story.excerpt ?? ""}`;
   const quote = (item: unknown): item is string => text(item, 1200) && item.length >= 8 && source.includes(item);
+  let tea: TeaParagraph[] | undefined;
+  if (entry.draft.tea !== undefined) {
+    if (!Array.isArray(entry.draft.tea) || entry.draft.tea.length < 3 || entry.draft.tea.length > 5) throw invalid();
+    tea = entry.draft.tea.map((item: unknown): TeaParagraph => {
+      if (!record(item) || !text(item.text, 1800) || /[\r\n<>]/.test(item.text)
+        || !["reported", "interpretation", "explanation"].includes(String(item.basis))
+        || !Array.isArray(item.evidenceQuotes) || item.evidenceQuotes.length < 1
+        || item.evidenceQuotes.length > 3 || !item.evidenceQuotes.every(quote)) throw invalid();
+      return { text: item.text, basis: item.basis === "interpretation" ? "interpretation" : item.basis === "explanation" ? "explanation" : "reported",
+        evidenceQuotes: item.evidenceQuotes };
+    });
+    if (tea.reduce((words, paragraph) => words + paragraph.text.trim().split(/\s+/).length, 0) > 350) throw invalid();
+  }
   function beat(item: unknown): NarrativeBeat {
     if (!record(item) || !text(item.text, 900) || !["reported", "inference", "unknown"].includes(String(item.basis))
       || !Array.isArray(item.evidenceQuotes) || item.evidenceQuotes.length > 3 || !item.evidenceQuotes.every(quote)
@@ -88,7 +102,7 @@ export function parseEditorial(value: unknown, story: Story): EditorialState {
   });
   return { status: "ready", configured: true, stocks, editorial: {
     key: entry.key, model: entry.model, modelRevision: entry.modelRevision, promptVersion: entry.promptVersion,
-    generatedAt: entry.generatedAt, draft: { happened, why, shareholder, watchNext, impacts },
+    generatedAt: entry.generatedAt, draft: { happened, why, shareholder, watchNext, impacts, ...(tea ? { tea } : {}) },
   } };
 }
 

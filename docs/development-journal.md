@@ -2,6 +2,65 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-09 - Tea was working, but it still was not Tea
+
+The HPE story finally arrived with a completed narrative, yet the owner called
+it out for sounding like an analyst's report. Their preferred version sounded
+like a funny friend explaining corporate drama over coffee. The correction
+was specific: natural slang and emojis, useful everyday comparisons, connected
+storytelling and an entertaining ending. "Keep the facts serious, make the
+delivery unserious." The problem was no longer connecting the writer. It was
+what we had told the writer to be.
+
+The old instructions explained much of the result. They demanded80-140words
+covering what happened, why, shareholder relevance and what to watch. Even a
+more cheerful rewrite would still march through those four jobs. I separated
+the actual Tea from those notes. Tea now has its own3-5paragraphs; the formal
+event/cause/holder/watch material stays available in Investor Mode. The default
+read no longer has to end with homework for shareholders.
+
+The owner's example was a voice reference, not a new news source. Our actual
+HPE RSS excerpt said the locally manufactured compute portfolio was doubling
+and networking opportunities were being evaluated. It did not supply the
+example's server percentage, four networking areas or AI-boom explanation.
+Those details could not be imported just to make the answer livelier. The
+new explanation uses a cafe menu to distinguish more product choices from
+twice as many units, and a group chat to explain networking while preserving
+its still-under-evaluation status.
+
+The first four real Copilot samples passed the structural checks and still
+sounded too restrained. I rejected that batch and strengthened the voice,
+including subject-specific jokes rather than a single obligatory slang word.
+The next review found a different failure: a GDP narrative silently gave a
+forecast a full-year period that the source had not supplied. Its JSON and
+quote anchors were valid. Its meaning was not. I rejected that sample too,
+made the independent-period rule explicit and regenerated only that story.
+The revised version keeps the forecast separate from the dated actual figures.
+
+Nine development calls and one deliberately budgeted background call used the
+existing remote Copilot account. Four reviewed results were merged into the
+preserved cache while the old owned API was stopped. The new API used separate
+build output and the original archive, then paused after its one additional
+attempt. Neither the parked native model nor public hosting was reactivated.
+Changing prompt identity prevents the old analyst-style cache from quietly
+standing in for the new Tea.
+
+The actual saved HPE story now shows the new paragraphs while keeping its
+original15:12IST publication and16:01IST archive observation. Reopening it did
+not pretend to refresh the news. Separate desktop and phone browsers traversed
+the four currently prepared stories, revisited Previous, opened both HPE
+variants and checked the exact original excerpt in Investor Mode. Their Tea
+matched the API paragraph for paragraph, with no browser writer calls, page
+errors or horizontal overflow. The final HPE desktop/phone images were inspected
+privately.80backend cases,53frontend unit cases, formatting/lint/types and eight
+affected browser cases pass independently of that actual-source check.
+
+This is a delivered writing correction, not the owner's approval of every
+sentence or a guarantee of future humour and accuracy. Thin RSS may warrant
+less than the normal200-350words; padding is not better reporting. Broad factual
+review, physical-device and production qualification, public source/inference
+rights and reviewed PDF/offline book and diary editions remain open.
+
 ## 2026-12-09 - Less scrolling was not permission to make it cramped
 
 The next request was to reduce the up-and-down travel needed to read a card.

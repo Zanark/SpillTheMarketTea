@@ -7,6 +7,16 @@
 
 ## Candidate implementation receipt
 
+**December9 writing correction:** Tea now renders its own 3-5 connected
+paragraphs rather than the four event/cause/holder/watch notes. Those notes
+remain in Investor Mode; ELI5 and source access stay separate. The owner wants
+funny, accurate Gen-Z gossip, analogies and emojis, not a compulsory investor
+conclusion. Chapter8 explains the new contract, source limits and actual
+rejected samples. The comfort comparison below used four-paragraph stories
+from the earlier writer; four is not a permanent narrative-length requirement.
+Unintercepted desktop/390px checks now compare every rendered paragraph with
+the actual v8 response, including the previously rejected saved HPE story.
+
 **December 9 comfort correction:** the owner asked for less scrolling, then
 explicitly rejected the first dense version as cramped. The final candidate
 keeps a wider desktop surface and wrapping single-line byline where space
