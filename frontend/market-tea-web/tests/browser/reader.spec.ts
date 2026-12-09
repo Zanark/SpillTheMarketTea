@@ -165,6 +165,10 @@ test("prepared Tea and stock badges render immediately without writer requests o
   ];
   const prepared = withPreparedEditorial(article, { happened: known, why: unknown, shareholder: unknown, watchNext: unknown,
     tea: gossip,
+    eli5: [
+      { text: "TCS reported that its sales money grew during the quarter.", basis: "reported", evidenceQuotes: [article.excerpt] },
+      { text: "Think of a shop collecting more money from customers. Sales are that incoming money, not what remains after paying bills.", basis: "explanation", evidenceQuotes: [article.excerpt] },
+    ],
     impacts: [{ symbol: "TCS", direction: "potential-upside", rationale: "Growth could help if it is profitable.",
       condition: "Margins must hold.", evidenceQuote: article.excerpt, horizon: "unspecified", confidence: "low" }] });
   await page.route(sourceRoute, route => route.fulfill({ json: { articles: [prepared, withPreparedEditorial({ ...article,
@@ -182,12 +186,17 @@ test("prepared Tea and stock badges render immediately without writer requests o
   await expect(opening.locator(".impact-potential-upside")).toBeVisible();
   await expect(page.locator(".tea-narrative > p")).toHaveText(gossip.map(paragraph => paragraph.text));
   await expect(page.locator(".tea-narrative")).not.toContainText(unknown.text);
+  await page.locator("summary", { hasText: /^Explain Like I'm Five$/ }).click();
+  await expect(page.locator(".simple-explanation > p")).toHaveText(prepared.editorial.editorial!.draft.eli5!.map(paragraph => paragraph.text));
+  await expect(page.locator(".simple-explanation")).not.toContainText("not have enough detail");
   await page.locator("summary", { hasText: /^Investor Mode$/ }).click();
   await expect(page.getByRole("region", { name: "Investor Mode", exact: true })).toContainText(unknown.text);
   expect(writerRequests).toEqual([]);
   await page.getByRole("heading", { name: article.title }).click();
   await expect(page.getByRole("tabpanel").locator(".tea-narrative > p")).toHaveText(gossip.map(paragraph => paragraph.text));
   await expect(page.getByRole("tabpanel")).not.toContainText(unknown.text);
+  await page.getByRole("tab", { name: "Explain Like I'm Five", exact: true }).click();
+  await expect(page.getByRole("tabpanel").locator(".simple-explanation > p")).toHaveText(prepared.editorial.editorial!.draft.eli5!.map(paragraph => paragraph.text));
   await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
   await expect(page.getByRole("tabpanel")).toContainText("Source-grounded investor notes");
   await expect(page.getByRole("tabpanel")).toContainText(known.text);
@@ -200,6 +209,48 @@ test("prepared Tea and stock badges render immediately without writer requests o
   await expect(page.getByRole("heading", { name: "Indian economy update" })).toBeVisible();
   await expect(page.locator(".story-opening .stock-impacts")).toHaveCount(0);
   await expect(page.getByText("No stock-specific assessment", { exact: true })).toHaveCount(0);
+  expect(writerRequests).toEqual([]);
+});
+
+test("indirect AI stocks outside source mentions appear across news views with conditional receipts", async ({ page }) => {
+  test.skip(!process.env.MARKET_TEA_TEST_ORIGIN, "Backend analysis requires the local API contract.");
+  const article = withPreparedEditorial({ ...payload.articles[0], title: "Isolated Indian aerospace company facility proposal",
+    url: "https://www.livemint.com/test-indirect-analysis", publisher: "Mint", publishedAt: current.toISOString(),
+    excerpt: "An isolated Indian aerospace group proposes a manufacturing facility.", feedUrl: RSS_SOURCES[1].url, stockMentions: [] });
+  const candidate = { symbol: "TESTSYSTEM", companyName: "Example Systems Limited", relationship: "indirect", channel: "competition",
+    direction: "potential-downside", businessContext: "Unverified AI background: a hypothetical manufacturing peer.",
+    rationale: "Overlapping products could increase competition.", condition: "The proposed plant must be built and win overlapping customers.",
+    counterCase: "Different products could make the effect negligible.", evidenceQuote: article.excerpt, horizon: "longer-term", confidence: "low" };
+  const marketAnalysis = { status: "ready", error: null, analysis: { key: "a".repeat(64), model: "isolated-test",
+    modelRevision: "test", promptVersion: "market-transmission-v2", generatedAt: current.toISOString(),
+    summary: "A conditional competitive effect, not a confirmed commercial link.",
+    listing: { sourceUrl: "https://archives.nseindia.com/content/equities/EQUITY_L.csv", observedAt: current.toISOString(), fingerprint: "b".repeat(64) },
+    stocks: [{ stock: { symbol: "TESTSYSTEM", name: "Example Systems Limited", kind: "equity", exchange: "NSE" }, analysis: candidate }] } };
+  await page.route(sourceRoute, route => route.fulfill({ json: { ...responsePayload, articles: [{ ...article, marketAnalysis }],
+    market: "IN", marketExcluded: 0, source: "Mint + BusinessLine RSS", sourceUrl: RSS_CATALOG_URL,
+    dataStatus: "publisher-rss-personal-use-not-realtime", feeds: [] } }));
+  const writerRequests: string[] = [];
+  page.on("request", request => { if (request.url().includes("/api/v1/editorial?")) writerRequests.push(request.url()); });
+  await page.goto("./");
+  await expect(page.locator(".story-opening .stock-badge")).toHaveAttribute("data-direction", "down");
+  await page.locator(".story-opening .stock-badge").click();
+  await expect(page.locator(".story-opening .impact-explanation")).toContainText(candidate.counterCase);
+  await page.locator("summary", { hasText: /^Investor Mode$/ }).click();
+  const receipt = page.locator(".market-analysis-receipt");
+  await expect(receipt).toContainText(candidate.condition);
+  await expect(receipt).toContainText("NSE verifies the listed identity only");
+  await expect(receipt).toContainText("unverified AI background");
+  await page.getByRole("heading", { name: article.title }).click();
+  await expect(page.locator(".article-header .stock-badge")).toHaveAttribute("data-direction", "down");
+  await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
+  await expect(page.locator(".market-analysis-receipt")).toContainText(candidate.counterCase);
+  await navigate(page, /^Companies/);
+  await expect(page.locator(".story-card .stock-badge")).toHaveCount(1);
+  marketAnalysis.analysis.listing.sourceUrl = "https://example.com/not-an-exchange";
+  await page.goto("./");
+  await expect(page.locator(".tea-narrative")).toBeVisible();
+  await page.locator("summary", { hasText: /^Investor Mode$/ }).click();
+  await expect(page.locator(".market-analysis-receipt")).toContainText("MARKET_INVALID_RESPONSE");
   expect(writerRequests).toEqual([]);
 });
 

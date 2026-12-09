@@ -66,4 +66,24 @@ describe("AI editorial receipts", () => {
       expect(() => parseEditorial({ ...value, editorial: { ...value.editorial, draft: { ...value.editorial.draft, tea: invalid } } }, story)).toThrow(/invalid evidence/);
     }
   });
+  it("requires independently grounded ELI5 for new publications and rejects a missing explanation", () => {
+    const payload = ready();
+    const tea: TeaParagraph[] = [
+      { text: "The isolated test results have entered the chat.", basis: "interpretation", evidenceQuotes: [story.excerpt!] },
+      { text: "A test-only sales update, not a made-up victory.", basis: "reported", evidenceQuotes: [story.excerpt!] },
+      { text: "The test-only big tea is the reported growth.", basis: "reported", evidenceQuotes: [story.excerpt!] },
+    ];
+    const eli5 = [
+      { text: "TCS reported that its sales money grew.", basis: "reported", evidenceQuotes: [story.excerpt!] },
+      { text: "Think of a shop collecting more money from customers. That explains sales, not profit.", basis: "explanation", evidenceQuotes: [story.excerpt!] },
+    ];
+    const entry = { ...payload.editorial, promptVersion: "grounded-tea-v9", draft: { ...payload.editorial.draft, tea, eli5 } };
+    expect(parseEditorial({ ...payload, editorial: entry }, story).editorial!.draft.eli5).toEqual(eli5);
+    for (const invalid of [undefined, [], eli5.slice(0, 1),
+      [{ ...eli5[0], evidenceQuotes: ["An invented event."] }, eli5[1]],
+      [{ ...eli5[0], basis: "inference" }, eli5[1]],
+      [{ ...eli5[0], text: Array(181).fill("padding").join(" ") }, eli5[1]]]) {
+      expect(() => parseEditorial({ ...payload, editorial: { ...entry, draft: { ...entry.draft, eli5: invalid } } }, story)).toThrow();
+    }
+  });
 });

@@ -32,9 +32,9 @@ public sealed class NewsPreparationWorker(IServiceScopeFactory scopes, PreparedN
                             delay = TimeSpan.FromSeconds(1);
                         }
                     }
-                    catch (EditorialException)
+                    catch (EditorialException error)
                     {
-                        attempts++;
+                        attempts = error.Code == "EDITORIAL_RUN_LIMIT" ? options.MaxPreparationsPerRun : attempts + 1;
                         throw;
                     }
                 }

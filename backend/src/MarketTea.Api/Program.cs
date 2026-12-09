@@ -23,12 +23,16 @@ if (writerProvider == "copilot-cli")
         builder.Configuration["Editorial:CopilotExecutable"] ?? "",
         builder.Configuration["Editorial:CopilotHome"] ?? "",
         builder.Configuration["Editorial:ModelRevision"] ?? "",
-        builder.Configuration["Editorial:Model"] ?? "auto"));
+        builder.Configuration["Editorial:Model"] ?? "auto",
+        builder.Configuration.GetValue("Editorial:MaxPreparationsPerRun", 12)));
     builder.Services.AddSingleton<ICopilotCommand, CopilotCommand>();
+    builder.Services.AddSingleton<CopilotJsonClient>();
     builder.Services.AddSingleton<IEditorialWriter, CopilotEditorialWriter>();
+    builder.Services.AddSingleton<IMarketAnalyzer, CopilotMarketAnalyzer>();
 }
 else if (writerProvider == "openai-compatible")
 {
+    builder.Services.AddSingleton<IMarketAnalyzer, UnconfiguredMarketAnalyzer>();
     builder.Services.AddSingleton(new EditorialOptions(builder.Configuration["Editorial:Endpoint"],
         builder.Configuration["Editorial:Model"], builder.Configuration["Editorial:ModelRevision"],
         builder.Configuration["Editorial:ApiKey"]));
@@ -44,11 +48,23 @@ builder.Services.AddSingleton<IEditorialCache>(new JsonEditorialCache(
     Path.Combine(builder.Environment.ContentRootPath, ".local", "editorial-cache.json")));
 builder.Services.AddSingleton<StoryEditorial>();
 builder.Services.AddSingleton<PreparedNews>();
+builder.Services.AddHttpClient("nse-directory", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(20);
+    client.MaxResponseContentBufferSize = 1_000_000;
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("MarketTea/0.1 (+https://github.com/Zanark/SpillTheMarketTea)");
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+builder.Services.AddSingleton<IInstrumentDirectory>(services => new NseInstrumentDirectory(
+    services.GetRequiredService<IHttpClientFactory>().CreateClient("nse-directory"), services.GetRequiredService<TimeProvider>()));
+builder.Services.AddSingleton<IMarketAnalysisCache>(new JsonMarketAnalysisCache(
+    Path.Combine(builder.Environment.ContentRootPath, ".local", "market-analysis-cache.json")));
+builder.Services.AddSingleton<MarketAnalysis>();
 var generationLimit = builder.Configuration.GetValue("Editorial:MaxPreparationsPerRun", 12);
 if (generationLimit is < 1 or > 200)
     throw new InvalidOperationException("Editorial:MaxPreparationsPerRun must be between 1 and 200.");
 builder.Services.AddSingleton(new NewsPreparationOptions(generationLimit));
 builder.Services.AddHostedService<NewsPreparationWorker>();
+builder.Services.AddHostedService<MarketAnalysisWorker>();
 string[] readerOrigins = ["http://127.0.0.1:3100", "http://localhost:3100",
     "http://127.0.0.1:3101", "http://localhost:3101", "http://127.0.0.1:5100", "http://localhost:5100"];
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
@@ -74,13 +90,16 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 app.MapOpenApi();
 app.MapGet("/health", () => Results.Ok(new { status = "ok", scope = "api-process-only" }));
-app.MapGet("/api/v1/stories", async (PreparedNews prepared, HttpContext context, ILogger<Program> logger, CancellationToken token) =>
+app.MapGet("/api/v1/stories", async (PreparedNews prepared, MarketAnalysis analysis, HttpContext context, ILogger<Program> logger, CancellationToken token) =>
 {
     context.Response.Headers.CacheControl = "no-store";
     try
     {
         var result = await prepared.ReadAsync(token);
-        return Results.Ok(ToPayload(result.Source, editorials: result.Editorials, preparation: result.Preparation));
+        var analyses = new Dictionary<string, MarketAnalysisState>(StringComparer.Ordinal);
+        foreach (var article in result.Source.Articles)
+            analyses[article.Url.AbsoluteUri] = await analysis.ReadAsync(article.Url.AbsoluteUri, false, token);
+        return Results.Ok(ToPayload(result.Source, editorials: result.Editorials, preparation: result.Preparation, analyses: analyses));
     }
     catch (SourceUnavailableException error)
     {
@@ -97,7 +116,7 @@ app.MapGet("/api/v1/stories", async (PreparedNews prepared, HttpContext context,
     }
 }).WithName("GetCurrentStories");
 app.MapGet("/api/v1/stories/lookup", async (string url, IStoryArchive archive, StoryEditorial editorial, HttpContext context,
-    ILogger<Program> logger, CancellationToken token) =>
+    MarketAnalysis analysis, ILogger<Program> logger, CancellationToken token) =>
 {
     context.Response.Headers.CacheControl = "no-store";
     if (url.Length > 2048 || !Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != "https")
@@ -120,7 +139,8 @@ app.MapGet("/api/v1/stories/lookup", async (string url, IStoryArchive archive, S
             Source = stored.Source,
             SourceUrl = stored.SourceUrl,
             DataStatus = stored.DataStatus
-        }, archived: true, editorials: new Dictionary<string, EditorialState> { [url] = state }));
+        }, archived: true, editorials: new Dictionary<string, EditorialState> { [url] = state },
+            analyses: new Dictionary<string, MarketAnalysisState> { [url] = await analysis.ReadAsync(url, false, token) }));
     }
     catch (SourceUnavailableException error)
     {
@@ -173,7 +193,8 @@ app.MapMethods("/api/v1/editorial", ["GET", "POST"], async (string url, StoryEdi
 app.Run();
 
 static object ToPayload(NewsSnapshot result, bool archived = false,
-    IReadOnlyDictionary<string, EditorialState>? editorials = null, NewsPreparation? preparation = null) => new
+    IReadOnlyDictionary<string, EditorialState>? editorials = null, NewsPreparation? preparation = null,
+    IReadOnlyDictionary<string, MarketAnalysisState>? analyses = null) => new
     {
         source = result.Source,
         market = result.Market,
@@ -198,6 +219,7 @@ static object ToPayload(NewsSnapshot result, bool archived = false,
             feedUrls = article.FeedUrls.Select(url => url.AbsoluteUri),
             stockMentions = ListedStocks.Match(article),
             editorial = editorials?.GetValueOrDefault(article.Url.AbsoluteUri),
+            marketAnalysis = analyses?.GetValueOrDefault(article.Url.AbsoluteUri),
             language = "English"
         })
     };

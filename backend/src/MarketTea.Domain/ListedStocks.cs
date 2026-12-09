@@ -34,12 +34,15 @@ public static class ListedStocks
     ];
 
     public static IReadOnlyList<ListedStock> Match(SourceArticle article)
+        => Reviewed.Where(stock => Mentions(article, stock)).ToArray();
+
+    public static bool Mentions(SourceArticle article, ListedStock stock)
     {
         var text = article.Title + "\n" + article.Excerpt;
-        return Reviewed.Where(stock => stock.Aliases.Any(alias =>
+        return stock.Aliases.Any(alias =>
             Regex.Matches(text, @"(?<![\p{L}\p{N}])" + Regex.Escape(alias) + @"(?![\p{L}\p{N}])",
                 RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100))
-                .Any(match => alias != "Nifty" || IsBenchmarkNifty(text, match)))).ToArray();
+                .Any(match => alias != "Nifty" || IsBenchmarkNifty(text, match)));
     }
 
     private static bool IsBenchmarkNifty(string text, Match match)

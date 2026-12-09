@@ -2,6 +2,7 @@ import { apiOrigin, stockMentions, type StockMention, type Story } from "./news"
 
 export type NarrativeBeat = { text: string; basis: "reported" | "inference" | "unknown"; evidenceQuotes: string[] };
 export type TeaParagraph = { text: string; basis: "reported" | "interpretation" | "explanation"; evidenceQuotes: string[] };
+export type Eli5Paragraph = { text: string; basis: "reported" | "explanation"; evidenceQuotes: string[] };
 export type StockImpact = {
   symbol: string; direction: "potential-upside" | "potential-downside" | "unclear";
   rationale: string; condition: string; evidenceQuote: string;
@@ -9,7 +10,7 @@ export type StockImpact = {
 };
 export type AiEditorial = {
   key: string; model: string; modelRevision: string; promptVersion: string; generatedAt: string;
-  draft: { happened: NarrativeBeat; why: NarrativeBeat; shareholder: NarrativeBeat; watchNext: NarrativeBeat; impacts: StockImpact[]; tea?: TeaParagraph[] };
+  draft: { happened: NarrativeBeat; why: NarrativeBeat; shareholder: NarrativeBeat; watchNext: NarrativeBeat; impacts: StockImpact[]; tea?: TeaParagraph[]; eli5?: Eli5Paragraph[] };
 };
 export type EditorialState = {
   status: "not-configured" | "not-generated" | "ready";
@@ -82,6 +83,18 @@ export function parseEditorial(value: unknown, story: Story): EditorialState {
       || (item.basis === "unknown" ? item.evidenceQuotes.length !== 0 : item.evidenceQuotes.length === 0)) throw invalid();
     return { text: item.text, basis: item.basis === "reported" ? "reported" : item.basis === "inference" ? "inference" : "unknown", evidenceQuotes: item.evidenceQuotes };
   }
+  let eli5: Eli5Paragraph[] | undefined;
+  if (entry.draft.eli5 !== undefined) {
+    if (!Array.isArray(entry.draft.eli5) || entry.draft.eli5.length < 2 || entry.draft.eli5.length > 3) throw invalid();
+    eli5 = entry.draft.eli5.map((item: unknown): Eli5Paragraph => {
+      if (!record(item) || !text(item.text, 1200) || /[\r\n<>]/.test(item.text)
+        || !["reported", "explanation"].includes(String(item.basis)) || !Array.isArray(item.evidenceQuotes)
+        || item.evidenceQuotes.length < 1 || item.evidenceQuotes.length > 3 || !item.evidenceQuotes.every(quote)) throw invalid();
+      return { text: item.text, basis: item.basis === "explanation" ? "explanation" : "reported", evidenceQuotes: item.evidenceQuotes };
+    });
+    if (eli5.reduce((words, paragraph) => words + paragraph.text.trim().split(/\s+/).length, 0) > 180) throw invalid();
+  }
+  if (["grounded-tea-v9", "grounded-tea-v10"].includes(entry.promptVersion) && (!tea || !eli5)) throw invalid();
   const happened = beat(entry.draft.happened), why = beat(entry.draft.why);
   const shareholder = beat(entry.draft.shareholder), watchNext = beat(entry.draft.watchNext);
   if (happened.basis !== "reported" || why.basis === "inference"
@@ -102,7 +115,7 @@ export function parseEditorial(value: unknown, story: Story): EditorialState {
   });
   return { status: "ready", configured: true, stocks, editorial: {
     key: entry.key, model: entry.model, modelRevision: entry.modelRevision, promptVersion: entry.promptVersion,
-    generatedAt: entry.generatedAt, draft: { happened, why, shareholder, watchNext, impacts, ...(tea ? { tea } : {}) },
+    generatedAt: entry.generatedAt, draft: { happened, why, shareholder, watchNext, impacts, ...(tea ? { tea } : {}), ...(eli5 ? { eli5 } : {}) },
   } };
 }
 

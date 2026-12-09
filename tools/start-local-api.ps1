@@ -47,7 +47,7 @@ $env:Editorial__MaxPreparationsPerRun = [string]$MaxPreparations
 $env:GH_TOKEN = $null
 $env:GITHUB_TOKEN = $null
 $env:COPILOT_GITHUB_TOKEN = $null
-Write-Host "Copilot prepares up to $MaxPreparations stories/attempts this API run, using your account quota. Inference is remote, not a local model. Cached stories are reused."
+Write-Host "Copilot shares up to $MaxPreparations calls across Tea/ELI5 preparation and market analysis this API run, using your account quota. Inference is remote, not a local model. Compatible cached results are reused."
 $content = Join-Path $root 'backend\src\MarketTea.Api'
 $assembly = Join-Path $artifacts 'bin\MarketTea.Api\debug\MarketTea.Api.dll'
 dotnet $assembly --contentRoot $content --urls http://127.0.0.1:5100

@@ -5,8 +5,8 @@ writer stays bounded and does not invent why an event happened?
 
 Read chapters2 and7 first. By the end, distinguish a source receipt, generated
 interpretation, actual model readiness and a self-hostable application package.
-This chapter covers the December9 Copilot migration and subsequent independent
-gossip-narrative contract. It preserves the native experiment and rejected
+This chapter covers the December9 Copilot migration, independent gossip/ELI5
+contracts and conditional stock-exposure discovery. It preserves the native experiment and rejected
 analyst-shaped Tea as history, not accepted model or writing quality.
 
 ## December9 direction and actual local delivery
@@ -21,7 +21,7 @@ archive, editorial cache, source code and recovery backup were preserved.
 `PreparedNews` and `NewsPreparationWorker` now collect source metadata independently
 of a browser, reuse compatible persisted narratives, and withhold unfinished or
 invalid stories. Each published article includes completed Tea paragraphs,
-separate Investor notes and their evidence receipt.
+its own prepared ELI5, separate Investor notes and their evidence receipt.
 The frontend renders that embedded result rather than starting model requests.
 Source/model/prompt identities still control cache reuse. Transient failures have
 bounded delayed retries; invalid output is withheld. Original report links and
@@ -45,6 +45,12 @@ desktop/phone checks read four current stories and the saved HPE variant with
 separate modes and no browser writer calls. These counts are dated observations,
 not permanent coverage or a claim that the owner has approved the new voice.
 
+The subsequent owner corrections require story-specific ELI5 every time and
+stock reasoning beyond source-name matching. Current publication uses
+`grounded-tea-v10`; the independent analysis pass uses
+`market-transmission-v2`. Sections8.2/8.2a explain their distinct contracts.
+The preceding v8 observations are retained history, not the current cache key.
+
 ## 8.1 The change in direction
 
 The owner rejected the India-US relations example: a conversational header
@@ -62,17 +68,18 @@ invented news; the later voice correction moves investor analysis out of Tea.
 Copilot CLI for bounded, personal-local preparation; the earlier HTTP adapter
 remains parked for a future deliberate hosting decision. This choice does not
 establish unlimited quota, production automation rights or public RSS rights.
-ELI5 remains an illustrative toy/game explanation; Investor Mode retains evidence.
+ELI5 explains the actual event in plain language, using a comparison only when
+it helps; Investor Mode retains detailed evidence and conditional stock effects.
 
 ```mermaid
 flowchart TD
     A[Reviewed RSS metadata] --> B[Backend-owned archive]
     B --> D[Server-owned preparation worker and per-run attempt budget]
-    D --> E[Single inference slot and 120-second deadline]
+    D --> E[Shared inference slot and 120-second deadline]
     E --> F[Copilot CLI machine events or parked HTTP adapter]
     F --> G[Complete JSON and source-anchor validation]
     G --> H[Bounded source/model/version cache]
-    H --> C[Publish only completed stories with embedded Tea]
+    H --> C[Publish only completed stories with Tea and ELI5]
     C --> I[Reader opens or swipes without generation requests]
     E --> J[Withhold failure and retain preparation receipt]
     G --> J
@@ -82,7 +89,7 @@ flowchart TD
 inference; Copilot diagnostic generation POSTs are disabled. Failed or unfinished
 stories do not enter the feed, and no template stands in for generated Tea.*
 
-## 8.2 Two reading purposes, not one disguised analyst template
+## 8.2 Three reading depths, not a disguised analyst template
 
 The old80-140-word recipe made an event, missing cause, holder consequence and
 monitoring question compulsory. That explains why even conversational wording
@@ -93,8 +100,8 @@ Adding slang to the old four fields would not correct the underlying purpose.
 Tea requires3-5single-paragraph strings, each at most1800characters, with no
 embedded line breaks. Each paragraph has a reported, interpretation or
 explanation basis and one to three exact source anchors. The total is at most
-350whitespace-separated words. The prompt's normal target is200-350words;
-genuinely thin inputs target140-200rather than invented detail or repetition.
+350whitespace-separated words. The current prompt's normal target is250-350words;
+genuinely thin inputs target100-160rather than invented detail or repetition.
 That lower target and subjective humour are not guaranteed by the validator.
 React renders plain text and actual emojis, not generated HTML or a new Markdown
 renderer. The story should unfold naturally rather than printing rigid labels.
@@ -114,6 +121,8 @@ flowchart TD
     B --> C[Default story reading]
     A --> D[Separate event, cause, holder and watch notes]
     D --> E[Investor Mode]
+    A --> G[Independent plain-language ELI5 paragraphs]
+    G --> H[Explain Like I am Five]
     A --> F[Source anchors and model provenance]
     F --> E
 ```
@@ -123,10 +132,25 @@ Separating the narrative from research notes changes the content contract,
 not just its headings. The original source remains independently available.*
 
 The nullable application field permits historical cache deserialization.
-New server publication nevertheless requires Tea. A new prompt fingerprint
+New server publication nevertheless requires Tea and ELI5. A new prompt fingerprint
 invalidates old-style reuse without deleting the archive or historical results.
 The frontend accepts older wire structures during rolling updates, but that
 compatibility fallback is not the new API's publication policy.
+
+ELI5 has its own two or three single-paragraph strings, at most1200characters
+each and180words total. Every paragraph has a reported/explanation basis and
+one to three exact source anchors. The prompt normally asks for60-120words.
+It must name the actual event, explain difficult terms and preserve important
+amounts/units/conditions. A comparison is useful only if it returns to that
+event. A generic message about not knowing a game's rules is not an explanation
+of a proposed aerospace facility, and cannot satisfy new publication.
+
+Both narrative modes share a preparation call, not their personality. Tea may
+use gossip, jokes and natural emojis; ELI5 should make the event easy to
+understand. The stronger v10 instructions reduce repeated cautionary narration,
+but do not turn a proposal into a finished project. First-pass v9 prose was
+rejected for repetition, and a later HPE ELI5 for confusing portfolio breadth
+with units. Structural validation alone caught neither editorial problem.
 
 ### Worked correction: a wider menu is not twice as many coffees
 
@@ -177,8 +201,9 @@ Kind, exchange and aliases travel through both API projections. Whole-name
 boundaries avoid partial identifiers; bare "Reliance" is deliberately not enough,
 and Bank Nifty/Nifty Bank/Next50 must not silently become Nifty50.
 
-This is mention detection, not exposure analysis. Every supplied instrument
-gets one conditional impact; the model cannot add peers/tickers. Explicit
+This remains the mention-detection lane, not exposure discovery. Every supplied
+instrument gets one conditional impact in the narrative draft; that draft
+cannot add peers/tickers. The independent analysis lane below can. Explicit
 source-reported price direction now takes badge precedence over that
 interpretation. Green/red therefore mean either an attributed reported rise/fall
 or conditional potential upside/downside, with the basis in the accessible label
@@ -191,6 +216,94 @@ Brief reserves a fixed badge track even when that component returns no DOM.
 This keeps category/headline positions stable when badges arrive or stories
 change. Extra badges scroll within that track; expanded conditions remain
 readable below the byline. See chapter5's badge-alignment receipt.
+
+## 8.2a A listed company is an identity, not a proven beneficiary
+
+The owner asked why AKSI's proposed Telangana facility had no stock badges.
+The old directory had not established no effect; it had only found no named
+company in its small subset. Economic transmission means explaining how an
+event could reach another business: extra demand, competition, supplier work
+or another specified channel. It is a different question from entity matching.
+
+```mermaid
+flowchart TD
+    A[Archived headline and RSS excerpt] --> B[Prepare Tea and ELI5 together]
+    B --> C[Validate both before ready publication]
+    C --> D[Separate market-analysis worker]
+    D --> E[Restricted Copilot hypothesis discovery]
+    E --> F[Verify symbols and legal names against official NSE CSV]
+    F --> G[Validate event anchors, conditions and countercases]
+    G --> H[Separate bounded analysis cache]
+    H --> I[Cache-only feed and saved-story lookup]
+    C --> I
+    I --> J[Leading badges and expanded Investor explanation]
+    E --> K[Explicit failure or pause; keep completed Tea readable]
+    F --> K
+```
+
+*Figure08-03. Identity and exposure have separate evidence. The two workers
+share one serialized Copilot transport/call budget, not their output cache or
+publication consequences. Analysis failure must not withdraw completed Tea.*
+
+`IMarketAnalyzer` keeps the application independent of Copilot. Its current
+adapter receives bounded title/excerpt evidence, not arbitrary publisher HTML
+or a browser-provided URL. It has no tools or automatic company research.
+At most eight unique candidates may pass validation. Direct exposure requires
+a source mention; indirect exposure must be low confidence. Every candidate
+needs its channel, conditional upside/downside/unclear direction, rationale,
+business context, necessary condition, countercase and horizon.
+
+`NseInstrumentDirectory` obtains the fixed official equity CSV, not a model's
+remembered ticker list. It bounds/parses quoted CSV, rejects duplicate symbols,
+and supplies the observed date and SHA-256 receipt. A candidate's symbol and
+normalized legal name must agree with the snapshot. The receipt therefore
+establishes a listing identity at that observation, not current prices,
+verified company capabilities, contracts or a causal stock-price effect.
+The UI explicitly labels model-supplied business context as unverified.
+
+The separate analysis key includes source, model/revision and prompt identity.
+Its cache retains at most256entries/four MB with exclusive ownership and atomic
+replacement. API reads do not invoke analysis. Pending, failed, unconfigured
+and completed-empty remain distinct; even a completed empty result means no
+supported candidate was proposed, not that no economic effect exists. Malformed
+analysis fails visibly at the browser boundary while valid Tea remains readable.
+
+### Worked example: AKSI's proposal, then two conditional paths
+
+The RSS establishes an MoU for a proposed Telangana facility, ₹100crore and
+more than750jobs expected over three years. It does not disclose listed
+suppliers, contracts, product/customer overlap or an observed price move.
+The first actual analysis wrongly treated those absences as sufficient reason
+to return no hypotheses. The revised pass distinguishes discovery from proof.
+
+It proposes DYNAMATECH, Dynamatic Technologies Limited, through competition:
+the effect could be negative if AKSI executes and competes for relevant
+products/customers. Non-overlap or immaterial scale is a countercase. It also
+proposes MTARTECH, Mtar Technologies Limited, through possible precision-component
+demand: positive only if the project proceeds and suitable work is outsourced
+and won. In-house production or other suppliers breaks that path.
+
+Both names/symbols match the NSE master. During this review, official company
+pages corroborated broad aerospace activities, but neither established an AKSI
+relationship. The runtime hypotheses remain indirect and low confidence.
+The arrows are potential channels, not observed returns or buy/sell directions.
+Brief uses compact tickers; the expanded receipt preserves full identities,
+conditions, countercases and directory/model/source dates.
+
+### Changed-condition retry: execution without an order
+
+Suppose the facility opens, but its components are made in-house and its products
+do not overlap the proposed competitor. That does not validate both original
+arrows merely because the project happened. Revisit the outsourcing/overlap
+conditions; they have failed. A future primary-source order would justify new
+evidence and analysis, not a retroactive claim that the original model knew it.
+
+<a id="08-q4"></a>
+
+**Retry08-Q4:** the NSE verifies MTARTECH's legal name and a source anchor says
+AKSI plans ₹100crore. Does either establish an MTAR order? If analysis then
+fails, should a completed Tea/ELI5 story disappear?
+[Answer08-A4](#answer08-a4).
 
 ## 8.3 Identity, concurrency and failure
 
@@ -220,6 +333,12 @@ per-run attempt budget. At the limit, cached stories remain readable and the
 receipt reports `EDITORIAL_RUN_LIMIT`, retaining the latest failure if present.
 The source refresh continues; preparation does not. Restart resets this counter,
 so it is not a monetary, daily or account-wide quota.
+
+With the independent analysis worker, `CopilotJsonClient` owns the shared slot
+and actual-call allowance. Separate worker attempt counters are not additive
+model quotas. Both workers stop on terminal shared-budget exhaustion; analysis
+reports its own pause without erasing prepared narratives. A refresh can still
+collect source metadata while both generation purposes are paused.
 
 The cache retains at most256 entries/four MB, with exclusive single-process
 ownership and same-directory replacement. Corruption/permissions failures
@@ -447,8 +566,23 @@ has not been rebuilt or qualified with the new Copilot adapter.
 | AI-10 | PreparedNews.cs, NewsPreparationWorker.cs, ApiTests.cs, tea-provider.tsx | Ready-first publication, attempt budget/pause receipts and no error auto-refresh |
 | AI-11 | https://www.nse.in/static/products-services/indices-nifty50-index; https://www.bseindices.com/indices/IndexArchiveData.html | Official indexed Nifty50 description and BSE Indices page metadata identify index references. Direct NSE body requests timed out; no prices, full index data or redistribution permission were obtained |
 | AI-12 | December9 owner HPE/Gen-Z correction; EditorialTests.cs, ai-editorial.test.ts, reader.spec.ts; actual HPE/ADB/SAT probes | Explicit project voice and mode boundary, negative structural cases and bounded agent review; not human acceptance or universal semantic quality |
+| AI-13 | Application/MarketAnalysis.cs; Infrastructure/CopilotMarketAnalyzer.cs, NseInstrumentDirectory.cs, JsonMarketAnalysisCache.cs; Api/MarketAnalysisWorker.cs; MarketAnalysisTests.cs; frontend lib/market-analysis.ts | Independent conditional discovery, exact identity/anchor/condition gates, separate bounded state/cache, shared call budget and failure isolation; not verified economic exposure |
+| AI-14 | EditorialContracts.cs, OpenAiEditorialWriter.cs, ai-editorial.ts, story-content.tsx and affected tests; December9 owner ELI5/master-prompt correction | Required independent ELI5 and stronger v10 voice; old-wire compatibility does not waive new publication; no guarantee of humour or entailment |
+| AI-15 | https://archives.nseindia.com/content/equities/EQUITY_L.csv; https://www.dynamatics.com/aerospace.aspx; https://mtar.in/aerospace/; reviewed December9 | Exact NSE identities and broad company aerospace capabilities; not AKSI orders, relationships, material effects or public redistribution clearance |
 
-December9 writing qualification:80backend cases/format,53frontend unit cases,
+Latest December9 analysis/ELI5 qualification:93backend tests/format,
+57frontend unit cases/lint/types and eight affected browser cases pass; separate
+API build has zero warnings/errors. An unintercepted1440px/390px reader checked
+five current v10stories plus archived HPE, exact Tea/ELI5/excerpts, Previous/count
+and AKSI's DYNAMATECH/MTARTECH badges in Brief/detail/Saved. No browser writer
+calls, page errors or tested horizontal overflow. Actual AKSI images were
+inspected privately. HPE retained its original16:01IST observation receipt.
+Fourteen bounded development calls included rejected empty discovery,
+caution-heavy prose and an ambiguous portfolio/units analogy; one additional
+worker call prepared a copra-MSP story before shared-budget pause. These are
+bounded agent checks, not owner acceptance or a universal semantic benchmark.
+
+Earlier December9 v8 writing qualification:80backend cases/format,53frontend unit cases,
 lint/types and eight affected browser cases passed. The browser case exercises
 five independent Tea paragraphs and proves the retained formal notes do not
 leak into Brief/detail Tea. Negative cases cover paragraph count, source
@@ -548,3 +682,13 @@ Reject the prose rather than relabelling it verified or weakening the quote
 gate. Correct the scoped instructions and review a bounded replacement.
 Humour, structural validity, factual support and owner acceptance are separate
 judgments; none can stand in for the others.
+
+### Answer08-A4
+
+[Back to08-Q4](#08-q4). No. The directory proves the proposed listing identity;
+the anchor proves the triggering plan occurs in the source. Neither proves
+a contract or even that outsourcing will occur. Keep the candidate conditional
+and expose its countercase. An analysis failure belongs to the separate
+analysis receipt; completed Tea and ELI5 remain available. Otherwise an optional
+second inference purpose becomes an accidental availability dependency for
+the entire reader.

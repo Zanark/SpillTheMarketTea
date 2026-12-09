@@ -22,6 +22,11 @@ export function RelatedConcept({ story }: { story: Story }) {
 }
 
 export function SimpleExplanation({ story }: { story: Story }) {
+  const eli5 = story.editorial?.editorial?.draft.eli5;
+  if (eli5) return <section className="story-explanation simple-explanation" aria-label="Explain Like I'm Five">
+    <h3>Explain Like I&apos;m Five</h3>
+    {eli5.map((paragraph, index) => <p key={index}>{paragraph.text}</p>)}
+  </section>;
   const tea = buildEditorial(story);
   return <section className="story-explanation simple-explanation" aria-label="Explain Like I'm Five"><h3>Explain Like I&apos;m Five</h3>
     <p className="simple-play">{tea.simple.play}</p>

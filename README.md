@@ -49,7 +49,8 @@ This requires installed standalone Copilot CLI and an existing signed-in account
 The helper uses an ignored isolated profile and the OS keychain; it does not
 copy credentials or change global sign-ins. Generation runs remotely and uses
 your Copilot quota. The limit counts attempts per API run, not daily/account-wide
-spend; restarting resets it. Completed Tea is persisted and reused. Preparation
+spend; restarting resets it. Tea/ELI5 preparation and independent market analysis
+share one serialized Copilot call budget. Completed results are persisted and reused. Preparation
 pauses at the limit, with the reason in Investor Mode's receipts.
 **Local models are parked:** the owned llama.cpp installation and Qwen weights
 were removed. Do not download/start them; their source helper is historical.
@@ -85,9 +86,25 @@ without a cramped fixed-height card or an inner scrollbar. The
 writer now gives **Spill the Tea its own personality**: funny Gen-Z storytelling,
 everyday analogies, natural emojis and connected paragraphs, not an analyst
 checklist with slang added. Shareholder notes and research questions belong in
-Investor Mode. Normal stories target 200-350 words; thin RSS inputs stay shorter
+Investor Mode. Normal stories target 250-350 words; thin RSS inputs stay shorter
 rather than gaining invented facts. The HPE correction preserves the difference
 between expanding a compute portfolio and merely evaluating networking.
+
+Every newly prepared story also requires its own **Explain Like I'm Five**
+version: two or three short, source-anchored paragraphs explaining the actual
+event, difficult words and any helpful everyday comparison. It is generated
+alongside Tea, not replaced by a generic game analogy when a keyword rule misses.
+Both versions are ready before the card enters the local feed.
+
+**Market analysis is no longer limited to named stocks.** A separate backend
+Copilot pass can propose direct or indirect NSE-equity exposure through competition,
+suppliers, demand and other channels. Proposed identities are checked against the
+official NSE equity directory. Square directional badges lead to the mechanism,
+necessary conditions and countercase in Investor Mode. An NSE identity check does
+not verify economic exposure: company-business context remains labelled unverified
+AI background, and indirect effects are low-confidence hypotheses, not contracts,
+observed price moves or recommendations. Analysis failures do not hide completed
+Tea/ELI5. An empty result or badge row never proves no market impact.
 Prepared results use the new prompt identity; old analyst-style entries are not
 silently reused. This is source-limited AI interpretation, not verified reporting
 or a claim that every future story will meet the owner's tone standard. The

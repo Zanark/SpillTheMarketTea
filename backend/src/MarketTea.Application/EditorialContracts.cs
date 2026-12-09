@@ -7,10 +7,11 @@ namespace MarketTea.Application;
 
 public sealed record NarrativeBeat(string Text, string Basis, string[] EvidenceQuotes);
 public sealed record TeaParagraph(string Text, string Basis, string[] EvidenceQuotes);
+public sealed record Eli5Paragraph(string Text, string Basis, string[] EvidenceQuotes);
 public sealed record StockImpact(string Symbol, string Direction, string Rationale, string Condition,
     string EvidenceQuote, string Horizon, string Confidence);
 public sealed record NarrativeDraft(NarrativeBeat Happened, NarrativeBeat Why, NarrativeBeat Shareholder,
-    NarrativeBeat WatchNext, StockImpact[] Impacts, TeaParagraph[]? Tea = null);
+    NarrativeBeat WatchNext, StockImpact[] Impacts, TeaParagraph[]? Tea = null, Eli5Paragraph[]? Eli5 = null);
 public sealed record EditorialEntry(string Key, string Model, string ModelRevision, string PromptVersion,
     DateTimeOffset GeneratedAt, NarrativeDraft Draft);
 public sealed record EditorialState(string Status, bool Configured, IReadOnlyList<ListedStock> Stocks,
@@ -41,7 +42,7 @@ public sealed class EditorialException(string code, string message, int statusCo
 public sealed class StoryEditorial(IStoryArchive archive, IEditorialWriter writer, IEditorialCache cache,
     TimeProvider clock) : IDisposable
 {
-    public const string PromptVersion = "grounded-tea-v8";
+    public const string PromptVersion = "grounded-tea-v10";
     private readonly SemaphoreSlim generation = new(1, 1);
     public bool IsConfigured => writer.IsConfigured;
     public string KeyFor(SourceArticle article) => Fingerprint(article, writer.ProviderIdentity, writer.Model, writer.Revision);
@@ -126,6 +127,14 @@ public static class EditorialValidation
                 || paragraph.EvidenceQuotes is not { Length: >= 1 and <= 3 }
                 || paragraph.EvidenceQuotes.Any(quote => !Quote(quote, source)))
             || draft.Tea.Sum(paragraph => paragraph.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length) > 350)
+            throw Invalid();
+        if (draft.Eli5 is not { Length: >= 2 and <= 3 }
+            || draft.Eli5.Any(paragraph => paragraph is null || !Text(paragraph.Text, 1200)
+                || paragraph.Text.Contains('\n') || paragraph.Text.Contains('\r')
+                || paragraph.Basis is not ("reported" or "explanation")
+                || paragraph.EvidenceQuotes is not { Length: >= 1 and <= 3 }
+                || paragraph.EvidenceQuotes.Any(quote => !Quote(quote, source)))
+            || draft.Eli5.Sum(paragraph => paragraph.Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Length) > 180)
             throw Invalid();
         var beats = new[] { draft.Happened, draft.Why, draft.Shareholder, draft.WatchNext };
         foreach (var beat in beats)

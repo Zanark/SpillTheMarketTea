@@ -137,7 +137,9 @@ public sealed class PreparedNewsTests
         new("Further evidence is not supplied.", "unknown", []), [],
         [new("The isolated test update has arrived.", "reported", [article.Excerpt!]),
             new("This is an isolated example, not application news.", "explanation", [article.Excerpt!]),
-            new("The test-only takeaway is the reported growth.", "reported", [article.Excerpt!])]);
+            new("The test-only takeaway is the reported growth.", "reported", [article.Excerpt!])],
+        [new("The isolated company reported growth.", "reported", [article.Excerpt!]),
+            new("Think of a shop showing its results. This imaginary comparison explains the isolated example.", "explanation", [article.Excerpt!])]);
 
     private sealed class Fixture : IDisposable
     {

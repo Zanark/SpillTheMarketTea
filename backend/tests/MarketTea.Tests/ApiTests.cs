@@ -26,6 +26,26 @@ public sealed class ApiTests
     }
 
     [Fact]
+    public async Task Failed_market_analysis_does_not_hide_completed_Tea_and_Eli5()
+    {
+        await using var app = CreateApp(false).WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+        {
+            services.RemoveAll<IMarketAnalyzer>();
+            services.AddSingleton<IMarketAnalyzer, StubMarketAnalyzer>();
+            services.RemoveAll<IMarketAnalysisCache>();
+            services.AddSingleton<IMarketAnalysisCache, BrokenMarketCache>();
+        }));
+        using var client = app.CreateClient();
+        using var response = await client.GetAsync("/api/v1/stories");
+        response.EnsureSuccessStatusCode();
+        var article = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.GetProperty("articles")[0];
+        Assert.Equal("ready", article.GetProperty("editorial").GetProperty("status").GetString());
+        Assert.Equal(2, article.GetProperty("editorial").GetProperty("editorial").GetProperty("draft").GetProperty("eli5").GetArrayLength());
+        Assert.Equal("failed", article.GetProperty("marketAnalysis").GetProperty("status").GetString());
+        Assert.Equal("MARKET_STORAGE_ERROR", article.GetProperty("marketAnalysis").GetProperty("error").GetProperty("code").GetString());
+    }
+
+    [Fact]
     public async Task Source_outage_is_a_503_problem_not_seeded_news()
     {
         await using var app = CreateApp(true);
@@ -169,6 +189,8 @@ public sealed class ApiTests
             services.AddSingleton<TimeProvider>(new FixedClock());
             services.RemoveAll<IEditorialWriter>();
             services.AddSingleton<IEditorialWriter, StubWriter>();
+            services.RemoveAll<IMarketAnalyzer>();
+            services.AddSingleton<IMarketAnalyzer, MarketTea.Infrastructure.UnconfiguredMarketAnalyzer>();
             services.RemoveAll<IEditorialCache>();
             services.AddSingleton<IEditorialCache>(new MemoryEditorialCache(seeded));
             services.RemoveAll<NewsPreparationOptions>();
@@ -229,6 +251,19 @@ public sealed class ApiTests
     {
         public override DateTimeOffset GetUtcNow() => new(2026, 12, 8, 8, 0, 0, TimeSpan.Zero);
     }
+    private sealed class StubMarketAnalyzer : IMarketAnalyzer
+    {
+        public bool IsConfigured => true;
+        public string Model => "isolated-analysis";
+        public string Revision => "isolated-revision";
+        public Task<MarketAnalysisDraft> AnalyzeAsync(SourceArticle article, CancellationToken token) => throw new InvalidOperationException("No generation expected.");
+    }
+    private sealed class BrokenMarketCache : IMarketAnalysisCache
+    {
+        public Task<MarketAnalysisEntry?> FindAsync(string key, CancellationToken token) =>
+            throw new EditorialException("MARKET_STORAGE_ERROR", "Isolated cache failure.");
+        public Task SaveAsync(MarketAnalysisEntry entry, CancellationToken token) => throw new NotSupportedException();
+    }
     private sealed class StubWriter : IEditorialWriter
     {
         public bool IsConfigured => true;
@@ -243,7 +278,9 @@ public sealed class ApiTests
             new("Further details are not supplied.", "unknown", []), [],
             [new("An isolated test update has entered the chat.", "interpretation", [StubSource.Article.Excerpt!]),
                 new("This test-only example is not application news.", "explanation", [StubSource.Article.Excerpt!]),
-                new("The isolated test takeaway is the reported event.", "reported", [StubSource.Article.Excerpt!])]);
+                new("The isolated test takeaway is the reported event.", "reported", [StubSource.Article.Excerpt!])],
+            [new("An isolated company shared its results.", "reported", [StubSource.Article.Excerpt!]),
+                new("Think of a shop showing how it did. This is only an isolated test example.", "explanation", [StubSource.Article.Excerpt!])]);
         public Task<NarrativeDraft> WriteAsync(SourceArticle article, IReadOnlyList<ListedStock> stocks, CancellationToken token)
         {
             Calls++;

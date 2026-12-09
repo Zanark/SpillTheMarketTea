@@ -1,6 +1,7 @@
 import { RSS_CATALOG_URL, RSS_SOURCES, rssSource } from "./rss-sources";
 import { classifyEvent } from "./editorial";
 import { parseEditorial, type EditorialState } from "./ai-editorial";
+import { MarketAnalysisParseError, parseMarketAnalysis, type MarketAnalysisState } from "./market-analysis";
 
 export type Topic = "Economy" | "Companies" | "Markets";
 export type StockMention = { symbol: string; name: string; aliases?: string[]; kind?: "equity" | "index"; exchange?: "NSE" | "BSE" };
@@ -39,6 +40,7 @@ export type Story = {
   archived?: boolean;
   stockMentions?: StockMention[];
   editorial?: EditorialState;
+  marketAnalysis?: MarketAnalysisState;
   topic: Topic;
   conceptId: string;
   matchedTerms: string[];
@@ -271,6 +273,13 @@ export function parseFeed(payload: unknown, now = Date.now(), fromApi = false): 
       if (story.editorial.status !== "ready") throw new Error("The reader returned an unfinished story. No incomplete story was shown.");
     }
     if (preparation && !story.editorial) throw new Error("The reader returned an unfinished story. No incomplete story was shown.");
+    if (fromApi && article.marketAnalysis !== undefined && article.marketAnalysis !== null) {
+      try { story.marketAnalysis = parseMarketAnalysis(article.marketAnalysis, story); }
+      catch (error) {
+        if (!(error instanceof MarketAnalysisParseError)) throw error;
+        story.marketAnalysis = { status: "failed", analysis: null, error: { code: "MARKET_INVALID_RESPONSE", message: error.message } };
+      }
+    }
     seen.add(url);
     stories.push(story);
   }

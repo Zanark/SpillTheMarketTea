@@ -2,6 +2,88 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+December9 scenes have date-only precision; their within-day order is narrative,
+not a timestamped timeline.
+
+## 2026-12-09 - The missing badges were asking the wrong question
+
+The owner brought back the AKSI Aerospace proposal: a planned ₹100crore
+Telangana facility, with more than750jobs expected over three years. Did we
+really think no stocks could be affected? We had not reached that conclusion.
+The app had only failed to find a name in its small instrument directory.
+An empty row was concealing the difference between no match and no analysis.
+
+I kept source-name matching, but stopped asking it to perform economic
+reasoning. A separate backend Copilot pass now considers competition, suppliers,
+demand and other transmission channels. It can name equities outside the
+article, then checks the exact symbol/company pair against the official NSE
+equity directory. Every hypothesis has to explain its mechanism, necessary
+condition and a concrete way it could fail or be immaterial. Finding the
+company on the exchange does not verify that mechanism.
+
+The first real AKSI pass still returned no candidates. It treated absent
+contracts and product details as a reason not to propose anything. That was
+the same useful distinction the owner had been asking us to make: a hypothesis
+is conditional precisely because execution and sourcing are not established.
+After correcting that instruction, Copilot proposed Dynamatic Technologies
+as a possible competitor and MTAR Technologies as a possible component supplier.
+Both are indirect, low-confidence ideas. AKSI would need to build the facility,
+overlap the relevant products/customers or award suitable outsourced work.
+Different products, in-house production, other suppliers or small scale could
+erase either effect. No AKSI relationship was discovered or claimed.
+
+Official company pages corroborated the broad aerospace-manufacturing
+capabilities during this review, not the proposed economic effects. The normal
+runtime does not perform that independent company research: it labels business
+context as unverified AI background. Copilot retains no shell/web tools. This
+is conditional discovery from a headline and RSS excerpt, not a fully researched
+investment report or a prediction of the next price move.
+
+## 2026-12-09 - A simple explanation must explain the story
+
+While that work was underway, the owner pointed to ELI5's message about hearing
+only the name of a game. The following refusal said we lacked enough detail.
+It was honest about the old keyword template, but useless for understanding
+the actual news. Tea was being generated; ELI5 was still falling back through
+a different deterministic path.
+
+I made ELI5 part of preparation itself. Every new ready card now needs two or
+three short, source-anchored paragraphs explaining who did what, unfamiliar
+terms and any helpful everyday comparison. A proposed facility can be compared
+with planning a workshop, but the explanation must return to AKSI, the amount,
+the expected jobs and the three-year period. It cannot stop at the imaginary
+workshop. Tea keeps its separate gossip voice; Investor keeps its notes.
+
+The owner also reiterated that Tea must feel like a proper, funny gossip story.
+The first five refreshed samples remained too caution-heavy. A later HPE ELI5
+used a calculator analogy that blurred a wider product range with more units.
+It was regenerated, not quietly treated as an acceptable explanation. The new
+contract keeps important qualifications while discouraging repetitive warnings,
+and asks for natural slang, subject-specific jokes and a story-shaped payoff.
+This is an editorial direction, not a claim that the owner has approved the tone.
+
+Fourteen bounded development calls covered the analysis/writing attempts.
+Five reviewed story entries and the reviewed AKSI analysis were imported only
+with the old owned API stopped; the old state and build were preserved. The
+new isolated API used one additional shared-budget call, then paused. Tea/ELI5
+and stock analysis share the same process slot and allowance, so adding another
+worker cannot silently double remote usage.
+
+The actual desktop and phone readers now traverse five current stories and
+the older saved HPE version with their exact prepared Tea and ELI5 paragraphs.
+AKSI shows compact red/down DYNAMATECH and green/up MTARTECH hypotheses above
+the story, including detail and Saved views; Investor exposes the conditions
+and countercases. The old HPE observation receipt stays unchanged. There were
+no browser writer requests or page errors.93backend cases,57frontend unit
+cases/lint/types and eight affected browser cases pass independently; actual
+AKSI desktop/phone images were inspected privately.
+
+The remaining limits are real: the inputs are thin RSS, a listing is not a
+verified commercial link, and no small sample can guarantee humour or factual
+quality for every future story. Human tone acceptance, broader semantic/device
+and production checks, public rights and reviewed PDF/offline book/journal
+editions remain open. No native model or public deployment was activated.
+
 ## 2026-12-09 - Tea was working, but it still was not Tea
 
 The HPE story finally arrived with a completed narrative, yet the owner called

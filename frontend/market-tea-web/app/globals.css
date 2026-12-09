@@ -72,6 +72,10 @@ html[data-theme=light] .stock-badge[data-direction=down]{--badge-ink:#8b2034;--b
 .impact-explanation{font-size:13px;line-height:1.8;color:var(--muted);padding:10px 0;overflow-wrap:anywhere}
 .ai-receipt{margin-block:28px;padding-block:12px;border-block:1px solid var(--line)}
 .ai-receipt details{overflow-wrap:anywhere}
+.market-analysis-receipt{overflow-wrap:anywhere}
+.market-analysis-receipt dl>div{padding-block:14px;border-bottom:1px solid var(--line)}
+.market-analysis-receipt dt{font-weight:600;margin-top:12px}
+.market-analysis-receipt dd{margin:5px 0 12px}
 @media(forced-colors:active){.stock-badge{border:1px solid ButtonText;color:ButtonText;background:Canvas;box-shadow:none}}
 .reading-extra{border-top:1px solid var(--line);margin-top:20px}
 .reading-extra>summary{min-height:48px;padding:16px 0;cursor:pointer;font-size:14px;color:var(--text);font-weight:550}

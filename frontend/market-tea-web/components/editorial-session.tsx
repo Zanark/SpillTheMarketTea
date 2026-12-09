@@ -19,30 +19,36 @@ export function StockBadges({ story }: { story: Story }) {
   const [expanded, setExpanded] = useState(false);
   const stocks = state?.stocks ?? story.stockMentions ?? [];
   const impacts = state?.editorial?.draft.impacts ?? [];
-  if (!stocks.length) return null;
-  return <div className="stock-impacts" aria-label="Named market instruments">
-    <div className="stock-badges">{stocks.map(stock => {
-      const impact = impacts.find(item => item.symbol === stock.symbol);
-      const move = reportedMovement(story, stock);
+  const analysis = story.marketAnalysis?.analysis;
+  const candidates = analysis?.stocks ?? [];
+  const displayedStocks = [...new Map([...candidates.map(item => item.stock), ...stocks].map(stock => [stock.symbol, stock])).values()];
+  if (!displayedStocks.length) return null;
+  return <div className="stock-impacts" aria-label="News-related market instruments">
+    <div className="stock-badges">{displayedStocks.map(stock => {
+      const candidate = candidates.find(item => item.stock.symbol === stock.symbol)?.analysis;
+      const impact = candidate ?? impacts.find(item => item.symbol === stock.symbol);
+      const move = candidate?.relationship === "indirect" && !stocks.some(item => item.symbol === stock.symbol) ? null : reportedMovement(story, stock);
       const direction = move ? `reported-${move.direction}` : impact?.direction ?? "unassessed";
       const arrow = direction === "reported-up" || direction === "potential-upside" ? "up" : direction === "reported-down" || direction === "potential-downside" ? "down" : "unclear";
-      const label = move ? `Reported ${move.direction === "up" ? "rise" : "fall"} in this story` : direction === "potential-upside" ? "Possible upside" : direction === "potential-downside" ? "Possible downside" : direction === "unclear" ? "Unclear" : "Not assessed";
+      const label = move ? `Reported ${move.direction === "up" ? "rise" : "fall"} in this story` : `${candidate ? `${candidate.relationship} ` : ""}${direction === "potential-upside" ? "Possible upside" : direction === "potential-downside" ? "Possible downside" : direction === "unclear" ? "Unclear" : "Not assessed"}`;
       return <button key={stock.symbol} className={`stock-badge impact-${direction}`} onClick={() => setExpanded(!expanded)}
         data-direction={arrow} data-basis={move ? "reported" : "interpretation"}
         aria-expanded={expanded} aria-label={`${stock.name}: ${label}. Show impact limitations.`}>
-        <span>{stock.name}</span>
+        <span>{candidate ? stock.symbol : stock.name}</span>
         <svg className="stock-direction" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
           <path fill="currentColor" d={arrow === "up" ? "M6 2 11 10H1Z" : arrow === "down" ? "M1 2H11L6 10Z" : "M2 1 10 6 2 11Z"} />
         </svg>
       </button>;
     })}</div>{expanded && <div className="impact-explanation"><p>Arrows show a move reported in this story when explicit; otherwise they show conditional AI interpretation. Neither is a live quote or a promise of the next price move. Grey means unclear or not assessed, never unaffected.</p>
-      {stocks.map(stock => {
-        const impact = impacts.find(item => item.symbol === stock.symbol);
-        const move = reportedMovement(story, stock);
+      {displayedStocks.map(stock => {
+        const candidate = candidates.find(item => item.stock.symbol === stock.symbol)?.analysis;
+        const impact = candidate ?? impacts.find(item => item.symbol === stock.symbol);
+        const move = candidate?.relationship === "indirect" && !stocks.some(item => item.symbol === stock.symbol) ? null : reportedMovement(story, stock);
         return <p key={stock.symbol}><strong>{stock.name} · {stock.exchange ?? "NSE"} {stock.kind === "index" ? "index " : ""}{stock.symbol}</strong>
           {move && <> — Reported {move.direction === "up" ? "rise" : "fall"}: <q>{move.quote}</q>. This is a dated source observation, not a live quote or forecast.</>} — {impact
           ? `${impact.rationale} Condition: ${impact.condition} Horizon: ${impact.horizon}; confidence: ${impact.confidence}.`
-          : "Named in the source; no stock-specific assessment is available."}</p>;
+          : "Named in the source; no stock-specific assessment is available."}
+          {candidate && <> {candidate.relationship} · {candidate.channel}. Countercase: {candidate.counterCase} Business context is AI background, not separately verified; no supplier/partner relationship is implied.</>}</p>;
       })}</div>}
   </div>;
 }
@@ -51,6 +57,7 @@ export function AiReceipt({ story }: { story: Story }) {
   const state = story.editorial;
   const entry = state?.editorial;
   return <section className="ai-receipt">
+    <MarketAnalysisReceipt story={story} />
     <h4>Story writer &amp; stock impact</h4>
     <p className="reading-disclosure">AI-assisted interpretation is not independently verified reporting. Exact quote anchors do not prove a cause or a future price movement.</p>
     <StockBadges story={story} />
@@ -60,11 +67,38 @@ export function AiReceipt({ story }: { story: Story }) {
     {entry && <details><summary>AI evidence anchors</summary><dl>
       {entry.draft.tea?.map((paragraph, index) => <div key={`tea-${index}`}><dt>Tea paragraph {index + 1} · {paragraph.basis}</dt>
         <dd>{paragraph.evidenceQuotes.map(quote => <blockquote key={quote}>{quote}</blockquote>)}</dd></div>)}
+      {entry.draft.eli5?.map((paragraph, index) => <div key={`eli5-${index}`}><dt>ELI5 paragraph {index + 1} · {paragraph.basis}</dt>
+        <dd>{paragraph.evidenceQuotes.map(quote => <blockquote key={quote}>{quote}</blockquote>)}</dd></div>)}
       {Object.entries({ Happened: entry.draft.happened, Cause: entry.draft.why, Shareholder: entry.draft.shareholder, Watch: entry.draft.watchNext }).map(([label, beat]) =>
         <div key={label}><dt>{label} · {beat.basis}</dt><dd>{beat.evidenceQuotes.length ? beat.evidenceQuotes.map(quote => <blockquote key={quote}>{quote}</blockquote>) : "Not established by the supplied source."}</dd></div>)}
       {entry.draft.impacts.map(impact => <div key={impact.symbol}><dt>{impact.symbol} · impact evidence anchor</dt><dd><blockquote>{impact.evidenceQuote}</blockquote></dd></div>)}
       <dt>Input/model cache identity</dt><dd className="editorial-fingerprint">{entry.key}</dd>
     </dl></details>}
-    <p className="reading-disclosure">Company and index matching uses a reviewed subset, not a complete market directory or exposure model. An absent badge does not mean no exposure. A mention is not a measured market effect. Source material is limited to the headline and bounded RSS excerpt, not the full article or current company filings.</p>
+    <p className="reading-disclosure">Source-name matching uses a small reviewed company/index subset. The separate AI analysis can propose other NSE equities and verifies their identities against the NSE directory; it does not verify economic exposure. An absent badge does not mean no exposure. Source material is limited to the headline and bounded RSS excerpt, not the full article or current company filings.</p>
+  </section>;
+}
+
+function MarketAnalysisReceipt({ story }: { story: Story }) {
+  const state = story.marketAnalysis, entry = state?.analysis;
+  return <section className="market-analysis-receipt" aria-label="AI market-impact analysis">
+    <h4>AI market-impact analysis</h4>
+    {!entry ? <p className="reading-disclosure">{state?.error
+      ? `${state.error.code}: ${state.error.message}`
+      : "Market analysis is pending or was not supplied by this backend. An empty badge row does not mean no stocks could be affected."}</p>
+      : <>
+        <p>{entry.summary}</p>
+        <p className="reading-disclosure">Direct and indirect effects are AI hypotheses, not observed prices, confirmed contracts or recommendations. Company business context is AI background knowledge, not separately verified research. NSE verifies the listed identity only, not the economic linkage. Coverage is NSE equities, not all exchanges.</p>
+        <dl>{entry.stocks.map(({ stock, analysis }) => <div key={stock.symbol}>
+          <dt>{stock.name} · NSE {stock.symbol} · {analysis.relationship} · {analysis.channel}</dt>
+          <dd>{analysis.rationale}</dd>
+          <dt>Company context · unverified AI background</dt><dd>{analysis.businessContext}</dd>
+          <dt>Necessary condition</dt><dd>{analysis.condition}</dd>
+          <dt>Countercase / materiality limits</dt><dd>{analysis.counterCase}</dd>
+          <dt>Horizon / confidence</dt><dd>{analysis.horizon} / {analysis.confidence}</dd>
+          <dt>Triggering source evidence</dt><dd><blockquote>{analysis.evidenceQuote}</blockquote></dd>
+        </div>)}</dl>
+        {!entry.stocks.length && <p>No defensible listed-company candidate was identified from these inputs. That is not a finding of no market impact.</p>}
+        <p className="reading-disclosure">Model {entry.model}; revision {entry.modelRevision}; prompt {entry.promptVersion}. Generated {new Date(entry.generatedAt).toLocaleString("en-IN")}. <a href={entry.listing.sourceUrl} target="_blank" rel="noreferrer">NSE identity directory</a> observed {new Date(entry.listing.observedAt).toLocaleString("en-IN")}. Snapshot {entry.listing.fingerprint}.</p>
+      </>}
   </section>;
 }

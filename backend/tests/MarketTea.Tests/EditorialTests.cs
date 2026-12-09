@@ -26,7 +26,9 @@ public sealed class EditorialTests
             "The underlying results need checking.", "TCS reported quarterly revenue growth.", "unspecified", "low")],
         [new("The isolated test results have entered the chat.", "interpretation", [Article.Excerpt!]),
             new("This test report says revenue grew; think of revenue as incoming sales, not automatically profit.", "explanation", [Article.Excerpt!]),
-            new("The test-only takeaway is a reported increase, not a fictional victory lap.", "reported", [Article.Excerpt!])]);
+            new("The test-only takeaway is a reported increase, not a fictional victory lap.", "reported", [Article.Excerpt!])],
+        [new("TCS says the money it earned from sales grew during the quarter.", "reported", [Article.Excerpt!]),
+            new("Think of a shop collecting more money from customers. That tells us about sales, not how much is left after paying bills.", "explanation", [Article.Excerpt!])]);
 
     [Fact]
     public async Task Disabled_writer_reports_unavailable_without_calling_a_model()
@@ -117,6 +119,20 @@ public sealed class EditorialTests
         })
             Assert.Equal("EDITORIAL_INVALID_OUTPUT", Assert.Throws<EditorialException>(() =>
                 EditorialValidation.Validate(invalid, Article, ListedStocks.Match(Article))).Code);
+    }
+
+    [Fact]
+    public void Every_new_publication_requires_a_separate_grounded_simple_explanation()
+    {
+        var draft = Draft();
+        foreach (var invalid in new[]
+        {
+            draft with { Eli5 = null }, draft with { Eli5 = draft.Eli5![..1] },
+            draft with { Eli5 = [draft.Eli5![0] with { EvidenceQuotes = ["An invented event."] }, draft.Eli5[1]] },
+            draft with { Eli5 = [draft.Eli5![0] with { Basis = "inference" }, draft.Eli5[1]] },
+            draft with { Eli5 = [draft.Eli5![0] with { Text = string.Join(" ", Enumerable.Repeat("padding", 181)) }, draft.Eli5[1]] }
+        })
+            Assert.Throws<EditorialException>(() => EditorialValidation.Validate(invalid, Article, ListedStocks.Match(Article)));
     }
 
     [Fact]

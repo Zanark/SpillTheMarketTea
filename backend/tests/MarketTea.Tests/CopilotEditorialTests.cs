@@ -24,7 +24,9 @@ public sealed class CopilotEditorialTests
         [new("TCS", "unclear", "No price effect is established.", "Further evidence is needed.", Article.Excerpt!, "unspecified", "low")],
         [new("The isolated test results have entered the chat.", "interpretation", [Article.Excerpt!]),
             new("This fictional test update reports results in India.", "reported", [Article.Excerpt!]),
-            new("The test-only takeaway is an update, not an invented cause.", "reported", [Article.Excerpt!])]);
+            new("The test-only takeaway is an update, not an invented cause.", "reported", [Article.Excerpt!])],
+        [new("TCS shared its results for the quarter.", "reported", [Article.Excerpt!]),
+            new("Think of a shop showing its report card for a few months. That comparison explains what sharing results means.", "explanation", [Article.Excerpt!])]);
     private static string Json(NarrativeDraft draft) => JsonSerializer.Serialize(draft, new JsonSerializerOptions(JsonSerializerDefaults.Web));
     private static string Output(string content) => JsonSerializer.Serialize(new
     {
@@ -65,7 +67,7 @@ public sealed class CopilotEditorialTests
         Assert.Equal(Article.Excerpt, source.GetProperty("Excerpt").GetString());
         Assert.False(source.TryGetProperty("Url", out _));
         Assert.False(source.TryGetProperty("PublishedAt", out _));
-        Assert.Equal(6, input.RootElement.GetProperty("schema").GetProperty("required").GetArrayLength());
+        Assert.Equal(7, input.RootElement.GetProperty("schema").GetProperty("required").GetArrayLength());
         Assert.Equal("github-copilot/auto", writer.Model);
     }
 
@@ -149,6 +151,34 @@ public sealed class CopilotEditorialTests
         {
             Start = start;
             return Task.FromResult(result);
+        }
+    }
+
+    [Fact]
+    public async Task Tea_and_analysis_share_one_serialized_provider_budget()
+    {
+        var command = new CountingCommand();
+        using var client = new CopilotJsonClient(Options with { MaxCallsPerRun = 2 }, command);
+        await Task.WhenAll(client.CompleteAsync("Tea", new { isolated = true }, default),
+            client.CompleteAsync("Analysis", new { isolated = true }, default));
+        var error = await Assert.ThrowsAsync<EditorialException>(() => client.CompleteAsync("Over budget", new { }, default));
+        Assert.Equal("EDITORIAL_RUN_LIMIT", error.Code);
+        Assert.Equal(2, command.Calls);
+        Assert.Equal(1, command.Peak);
+    }
+
+    private sealed class CountingCommand : ICopilotCommand
+    {
+        private int active;
+        public int Calls { get; private set; }
+        public int Peak { get; private set; }
+        public async Task<CopilotCommandResult> RunAsync(ProcessStartInfo start, CancellationToken token)
+        {
+            Calls++;
+            Peak = Math.Max(Peak, Interlocked.Increment(ref active));
+            await Task.Delay(20, token);
+            Interlocked.Decrement(ref active);
+            return new(0, Output("{}"), "");
         }
     }
 }

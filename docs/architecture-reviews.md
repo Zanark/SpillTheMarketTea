@@ -1,5 +1,41 @@
 # Architecture review record
 
+## 2026-12-09 - Two independent preparation purposes, three reading depths
+
+The AKSI complaint exposed a category error: a small name directory answers
+which instruments are mentioned, not which listed businesses might be affected.
+Keep that path for reported mentions/movements, but add an independent
+IMarketAnalyzer for conditional direct/indirect economic transmission. Its
+restricted Copilot adapter discovers candidates; an official NSE CSV validates
+each symbol/company pair. A valid listing is not proof of business exposure.
+Require channel, rationale, condition, countercase, horizon and confidence;
+label model business background as unverified. Direct requires a source mention;
+indirect confidence is low. No orders, partnerships or price moves are inferred.
+
+Separate cache/worker/state prevents an analysis outage from withdrawing good
+Tea. A shared CopilotJsonClient serializes both workers and bounds actual calls;
+separate worker counters alone would double the intended allowance. Terminal
+run-limit failures pause rather than repeatedly consuming source attempts.
+The analysis cache owns its file exclusively, replaces atomically and is capped
+at256entries/four MB. Cache-only API reads never launch the model. The frontend
+isolates a malformed analysis receipt as a visible failure while retaining Tea.
+
+The ELI5 correction exposes the same issue at a different boundary: a keyword
+fallback is not a story explanation. New publication requires independently
+grounded2-3paragraph ELI5 as well as3-5paragraph Tea. v10 changes cache identity;
+legacy wire support does not weaken new server publication. Investor notes
+remain separate. Stronger voice instructions discourage repeated cautions and
+invented dialogue; factual qualifications remain embedded in ordinary verbs.
+
+93backend cases,57frontend unit cases/lint/types and eight related browser
+cases pass. Actual1440px/390px reading checks five current stories plus archived
+HPE, both generated modes, exact source text, Previous/count, Saved badges and
+zero browser writer calls/page errors. Actual AKSI images inspected privately.
+Rejected attempts included empty hypothesis discovery despite identifiable
+conditional channels, repetitive cautious writing and a portfolio/units analogy.
+These are bounded source/style checks, not owner approval, an exhaustive model
+evaluation, public-hosting qualification or a security audit.
+
 ## 2026-12-09 - Personality needs its own contract
 
 The owner's detailed HPE correction rejects an analyst-shaped narrative, not

@@ -73,6 +73,43 @@ then introduce opposing moves for the same instrument. None should acquire a
 reported-up arrow. With one instrument up and another down, each keeps its
 own direction. These cases are executable in `tests/unit/news.test.ts`.
 
+### Discover, then validate: economic exposure is not a name match
+
+The mention matcher above is intentionally narrow. After the owner's AKSI
+correction, a separate `IMarketAnalyzer` discovers possible direct/indirect
+NSE-equity effects. An empty mention set is not its stopping condition.
+Its inputs are the archived source, model/revision and analysis-prompt identity.
+The output is either an explicit unavailable/failure/pause state or a completed
+candidate set, which may genuinely be empty.
+
+First compute a SHA-256 key and reuse a compatible persisted analysis. Otherwise
+serialize generation with a120-second deadline and the shared Copilot allowance.
+For each of at most eight unique candidates, validate the symbol/legal-name
+pair against the fixed official NSE directory snapshot, exact source anchors,
+bounded fields, relationship/channel/direction/horizon and the explicit
+condition/countercase. Direct requires a source mention; indirect confidence
+must be low. Reject invalid candidates/output rather than repairing guessed
+names or silently losing the failed analysis.
+
+The invariant is **verified identity plus a labelled conditional mechanism,
+not verified exposure**. A quoted ₹100crore proposal does not verify its
+hypothetical supplier; a listing directory does not establish a contract.
+Store the accepted receipt separately from Tea so an analysis failure cannot
+withdraw a readable story. The browser independently checks its bounded wire
+contract and preserves valid Tea even if that receipt is malformed.
+
+For n bounded directory rows and c<=8candidates, snapshot parsing is O(n) time
+and space, then symbol dictionary lookup is average O(c), with bounded name
+normalization and source checks. Model latency is separate and not claimed
+as O(n). The CSV is capped at1MB/10,000identities; the daily in-memory snapshot
+and at-most256entry/four-MB result cache bound retained data.
+
+**Changed-condition retry:** a proposed supplier matches the directory but
+the facility makes everything in-house. The company identity stays valid,
+but the outsourced-demand condition does not. Do not retain an asserted
+beneficiary merely because the ticker exists. Chapter8.2a works through the
+actual AKSI proposal and explains this distinction with a linked answer.
+
 ### Indian-market scope before concept association
 
 The current RSS adapter first validates the publisher record, then matches its
