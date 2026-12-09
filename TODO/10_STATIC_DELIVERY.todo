@@ -1,7 +1,7 @@
 ID: MT-10
 Issue: https://github.com/Zanark/SpillTheMarketTea/issues/10
 Title: Educational GitHub Pages prototype
-Status: DONE
+Status: IN_PROGRESS
 Milestone: M01
 Dependencies: MT-09
 Purpose: Make the educational frontend accessible without pretending static hosting runs the backend.
@@ -11,13 +11,15 @@ Tasks:
 - Exclude private contexts, downloaded datasets, credentials and backend-only inputs.
 - Publish and verify exact deployment source, actual URL and deep links.
 - Publish the redesigned browser-only RSS reader with safe XML parsing/import, explicit per-feed access failures, deterministic source-limited context and no local API, secret proxy or fabricated AI readiness.
+- Restore automatic browser RSS through an explicitly disclosed, source-bound rss2json conversion after browser transport failure; preserve direct refusals, strict admission, original observations, tab reuse and XML import.
 Acceptance criteria:
 - Anonymous public URL and project-subpath assets/routes are verified.
 - No secret proxy, fictional data, commercial SaaS claim or live-data guarantee.
 - Provider outages remain explicit on the public prototype.
-- All eleven configured channels have direct original-feed access and browser XML import; blocked automatic fetching is disclosed rather than claimed successful.
-Completion evidence: Corrected source1a255000f8a05d6208cfa5da34967d8c68d8ab9a passed run48378667716 (118backend cases/format,55prepared-production browser cases and10separate browser-RSS cases). Deployment8419588957 read back success at https://zanark.github.io/SpillTheMarketTea/. Eight anonymous routes, all30font hashes/151708bytes and30canonical Git license blobs verified. Fresh public1440px/390px touch-enabled Edge contexts imported one actual49405-byte BusinessLine Economy XML file and read40admitted stories, exact original headline, all modes, menu destinations, default-off3D, outside dismissal/preserved search/Escape focus and Saved/reload; zero page errors, loopback API requests or page overflow. Actual renders inspected privately. All eleven automatic publisher requests remain unavailable in this browser; import does not authenticate publisher origin or expand personal/noncommercial rights.
+- All eleven configured channels retain original-feed links and XML import. Automatic results identify direct versus converted/cache provenance, never label cached service data real-time, and leave failed or filtered-empty feeds explicit.
+Completion evidence: Reopened for the owner's automatic-RSS requirement. Source-bound direct-first/rss2json Atom path implemented without credentials or new publishers. Eleven real Pages-origin converter requests return200/ten rows/exact feed identity/correct publisher links. Isolated prefix export passes62units/lint/types and13browser-RSS cases. Actual1440px/390px browsers obtain11converted/0unavailable sources and54admitted stories (10channels populated,1India-filtered empty), all12choices,3modes/receipts,save/reload/theme with11converter requests despite navigation, no API/writer/page errors or tested page overflow. Both private captures inspected. Exact new deployment and actual public-app verification remain pending. Earlier personal-file publication1a25500/run48378667716/deployment8419588957 remains historical evidence, not proof of the new path.
 Completion log:
+- 2026-12-10: Research direct alternatives without silently enabling rights-unclear publishers; select disclosed conversion of existing11. Preserve1MB/250rows/72hours/4workers, direct4s/converter8s/browser45s and unchanged local20s. No fallback on visible HTTP refusal/invalid bytes/XML or parent cancellation, no retry/key/quota evasion; five-minute tab reuse preserves original timestamps. Mint comparison matches10titles/times; attempted BusinessLine original comparison403 remains unverified. Correct new harness save/navigation/error-prefix assumptions and GET/HEAD classification rather than weakening product requirements. Public deployment/readback still pending at this source checkpoint.
 - 2026-12-10: First promoted run48373750614 passed53/55browser cases but failed narrow badge containment and wall-clock theme sampling; no artifact was published. Tightened only narrow rail gaps, tested fallback font metrics, sampled same-frame settled bounds and actual CSS-transition midpoint, and allowed bounded30-/20-minute CI jobs after a10m44sdependency fetch. Both rebuilt local artifacts and corrected Linux run48378667716passed before actual deployment8419588957/public readback. The first personal import attempt correctly reported waiting for active source requests; qualification then waited and imported the actual file. No public publisher snapshot, proxy, local API dependency or new inference.
 - 2026-12-09: Owner explicitly authorized redesign/Pages publication. All eleven direct RSS fetches failed from the actual Pages browser origin; source existence/server transport and browser access are separate gates. Browser RSS/XML-import implementation and nine dedicated browser cases are available; final combined verification/deployment remains open. Workflow now separates prepared-reader API fixtures from the no-API static artifact and retains main-only minimal-permission deployment.
 - 2026-12-08: Public repository/admin access verified; publication not yet performed.

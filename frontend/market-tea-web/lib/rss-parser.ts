@@ -1,13 +1,23 @@
 import { classify, safeSourceUrl, type Story } from "./news";
-import { rssSource } from "./rss-sources";
+import { rssRelayUrl, rssSource, type RssInput } from "./rss-sources";
 
 export const RSS_MAX_BYTES = 1_000_000;
 export const RSS_MAX_ROWS = 250;
 export const RSS_MAX_AGE = 72 * 60 * 60_000;
-export type RssInput = "direct" | "xml-import";
 export type RssSnapshot = { feedUrl: string; xml: string; observedAt: string; input: RssInput };
 export type RssResult = { stories: Story[]; skipped: number; marketExcluded: number };
 const india = /\b(India|Indian|NSE|BSE|RBI|SEBI|Nifty|Sensex|rupees?|INR|Dalal Street|FIIs?|FPIs?|DIIs?|GST|UPI|e-way|Aadhaar|Reliance|HDFC|ICICI|Infosys|TCS|Tata|Adani|Wipro|Bharti|Bajaj|Mahindra|Maruti|Hindustan|Vedanta|ITC|SBI|Zomato|Swiggy)\b|₹/i;
+const ATOM = "http://www.w3.org/2005/Atom";
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function children(element: Element, name: string, namespace: string | null) {
+  return [...element.children].filter(child => child.localName === name && child.namespaceURI === namespace);
+}
+
+function field(element: Element, name: string, namespace: string | null) {
+  const matches = children(element, name, namespace);
+  return matches.length === 1 ? matches[0].textContent?.trim() ?? "" : "";
+}
 
 // Decode only character references, never parse publisher HTML into a live DOM.
 function plainText(value: string): string {
@@ -40,7 +50,7 @@ function publicationTime(value: string, now: number): string | null {
 export function parseRss(snapshot: RssSnapshot, now = Date.now(), stored = false): RssResult {
   const source = rssSource(snapshot.feedUrl);
   const observed = Date.parse(snapshot.observedAt);
-  if (!source || !["direct", "xml-import"].includes(snapshot.input) || !Number.isFinite(observed)
+  if (!source || !["direct", "xml-import", "rss2json"].includes(snapshot.input) || !Number.isFinite(observed)
     || observed > now + 60_000 || observed < now - RSS_MAX_AGE) throw new Error("Unreviewed feed or expired/invalid observation receipt.");
   if (typeof snapshot.xml !== "string" || new TextEncoder().encode(snapshot.xml).byteLength > RSS_MAX_BYTES)
     throw new Error("RSS XML exceeds the 1 MB limit.");
@@ -48,24 +58,31 @@ export function parseRss(snapshot: RssSnapshot, now = Date.now(), stored = false
   const document = new DOMParser().parseFromString(snapshot.xml, "application/xml");
   if (document.getElementsByTagName("parsererror").length || document.doctype) throw new Error("Invalid or unsafe RSS XML.");
   const root = document.documentElement;
-  const channels = [...root.children].filter(element => element.tagName === "channel" && !element.namespaceURI);
-  if (root.tagName !== "rss" || root.namespaceURI || channels.length !== 1) throw new Error("Expected an RSS channel.");
-  const rows = [...channels[0].children].filter(element => element.tagName === "item");
+  const atom = snapshot.input === "rss2json";
+  const channels = children(root, "channel", null);
+  if (atom) {
+    const self = children(root, "link", ATOM).filter(link => link.getAttribute("rel") === "self");
+    const expected = rssRelayUrl(source.url);
+    if (root.localName !== "feed" || root.namespaceURI !== ATOM || field(root, "id", ATOM) !== expected
+      || self.length !== 1 || self[0].getAttribute("href") !== expected) throw new Error("Converted feed identity does not match the reviewed RSS URL.");
+  } else if (root.tagName !== "rss" || root.namespaceURI || channels.length !== 1) throw new Error("Expected an RSS channel.");
+  const rows = atom ? children(root, "entry", ATOM) : children(channels[0], "item", null);
   if (rows.length > RSS_MAX_ROWS) throw new Error("RSS exceeds the 250-record limit.");
   const stories: Story[] = [];
   const seen = new Set<string>();
   let skipped = 0, marketExcluded = 0;
   for (const row of rows) {
-    const field = (name: string) => {
-      const matches = [...row.children].filter(element => element.tagName === name && !element.namespaceURI);
-      return matches.length === 1 ? matches[0].textContent?.trim() ?? "" : "";
-    };
-    const title = plainText(field("title"));
-    const url = safeSourceUrl(field("link"));
-    const publishedAt = publicationTime(field("pubDate"), now);
+    const read = (name: string) => field(row, name, atom ? ATOM : null);
+    const title = plainText(read("title"));
+    const links = atom ? children(row, "link", ATOM).filter(link => (link.getAttribute("rel") ?? "alternate") === "alternate") : [];
+    const url = safeSourceUrl(atom ? links.length === 1 ? links[0].getAttribute("href") : null : read("link"));
+    // The converter's explicit-offset, whole-second Atom profile goes through the same strict calendar checks as RSS.
+    const iso = atom ? /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2}:\d{2})(Z|[+-]\d{2}:\d{2})$/.exec(read("published")) : null;
+    const date = atom ? iso ? `${iso[3]} ${months[Number(iso[2]) - 1]} ${iso[1]} ${iso[4]} ${iso[5] === "Z" ? "GMT" : iso[5]}` : "" : read("pubDate");
+    const publishedAt = publicationTime(date, now);
     if (!title || title.length > 600 || !url || !publishedAt || Date.parse(publishedAt) > observed + 60_000
       || ![source.host, source.host.replace(/^www\./, "")].includes(new URL(url).hostname)) { skipped++; continue; }
-    const excerpt = plainText(field("description")).split(/\s+/).slice(0, 75).join(" ").slice(0, 1200);
+    const excerpt = plainText(read(atom ? "content" : "description")).split(/\s+/).slice(0, 75).join(" ").slice(0, 1200);
     if (!india.test(`${title} ${excerpt}`)) { marketExcluded++; continue; }
     if (seen.has(url)) continue;
     seen.add(url);

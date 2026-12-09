@@ -1,5 +1,38 @@
 # Architecture review record
 
+## 2026-12-10 - Change the transport, not the source's meaning
+
+The static reader's manual import path was honest but did not satisfy automatic
+RSS. Research now distinguishes three observations: a feed exists server-side,
+a browser can read it directly, and a converter can return a cached account of
+it. Direct CNBC feeds worked technically but were not enabled without completed
+reuse review. All eleven existing feeds instead returned source-bound Atom from
+the named rss2json service on the actual Pages origin.
+
+Keep the catalogue and local publication gate unchanged. The source adapter has
+one direct attempt and, only on browser transport failure/own timeout, one
+credential-free converted attempt. Observable HTTP refusals, malformed content
+and decoding failures do not route around the original response. The parser
+accepts the new Atom profile only with the exact feed ID/self link, publisher
+article host and original strict publication/freshness checks. `updated` cannot
+masquerade as `published`. Invalid siblings remain rejected, not repaired.
+
+Cached conversion is an explicit new external dependency, not a free freshness
+upgrade. Its ten-entry default limits coverage, and its upstream age is unknown.
+Short tab reuse prevents reload/navigation fan-out while retaining observation
+times and a stored flag independent of transport. The local API still uses its
+original20-second frontend budget; only static mode has45seconds for at most
+three four-worker waves. Parent cancellation suppresses conversion, and failure
+does not retry or renew quota.
+
+The candidate passes the13 browser-RSS cases plus62 units/lint/types. Actual
+desktop/phone-emulated static browsers read54 admitted stories from eleven
+successful converted feeds; one channel has no India-admitted records. Both
+private renders were inspected. That is not independent publisher verification,
+human approval, a public deployment or guaranteed future converter availability.
+The live prepared reader,198 reviewed archive stories and exhausted allowances
+remain separate resources and were not regenerated.
+
 ## 2026-12-10 - Qualify the boundary, not a convenient observation
 
 The first promoted release passed locally but failed two Linux browser checks:

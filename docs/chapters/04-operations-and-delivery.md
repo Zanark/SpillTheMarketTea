@@ -297,6 +297,38 @@ HTTP/CORS cause.
 
 ## GitHub Pages
 
+### December10 automatic RSS candidate
+
+Static reading now tries direct publisher access, then a clearly disclosed
+rss2json Atom conversion only for browser network failures/own timeouts.
+The existing eleven source URLs, personal-use restrictions and strict admission
+rules are unchanged. Converted copies are not direct publisher observations or
+prepared AI. The sources panel and story receipts identify the service, cached
+upstream content, original direct failure, privacy and ten-entry coverage limit.
+Manual XML import remains available. See chapter6 for the dated rights,
+transport, validation and freshness decision.
+
+The isolated build lane for this change is
+`C:\devdesk\homedesk\SpillTheMarketTea\.local\rss-static-qualification-20261210`.
+It copies tracked frontend inputs, shares installed dependencies read-only and
+owns separate `.next`, `out`, browser profiles and test outputs. It does not
+overwrite the live3101 build or alter the active archive/preparation budgets.
+Its prefix export,62 units, lint/types and13 browser-RSS cases pass. The first
+new test saved the only card and then tried to open a card intentionally removed
+by Save & next; the correction follows Saved. A later selector looked for
+Brief-only source controls on Saved; the corrected case returns to Brief.
+An error assertion also needed the complete existing `RSS exceeds` prefix.
+These were harness corrections, not waived application requirements.
+
+Unintercepted1440px/390px browsers on that export obtained all eleven converted
+sources and54 admitted stories, with picker/modes/receipts/save/reload/theme
+and no local API, writer or page error. A first read-only-request assertion
+incorrectly rejected the app's same-origin HEAD navigation checks; the corrected
+classification permits GET/HEAD but still rejects mutation and API calls.
+Both actual captures were inspected privately. The separate Pages-origin probe
+also returned eleven matching HTTP200 Atom feeds. Public application deployment
+and actual target readback remain a separate gate.
+
 The workflow builds for `/SpillTheMarketTea` in two independent jobs.
 `verify` checks .NET, frontend units and the prepared reader using an API-origin
 build with isolated transport fixtures. `static` starts from a fresh checkout,

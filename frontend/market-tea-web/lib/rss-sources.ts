@@ -1,4 +1,6 @@
 export const RSS_CATALOG_URL = "https://github.com/Zanark/SpillTheMarketTea/blob/design/swipe-reader/docs/chapters/06-rss-sources.md";
+export type RssInput = "direct" | "xml-import" | "rss2json";
+export const RSS_RELAY_SITE = "https://rss2json.com";
 
 export const RSS_SOURCES = [
   { name: "Mint Markets", url: "https://www.livemint.com/rss/markets", publisher: "Mint", host: "www.livemint.com", terms: "https://www.livemint.com/rss" },
@@ -16,4 +18,9 @@ export const RSS_SOURCES = [
 
 export function rssSource(url: unknown) {
   return RSS_SOURCES.find(source => source.url === url);
+}
+
+export function rssRelayUrl(feedUrl: string) {
+  if (!rssSource(feedUrl)) throw new Error("Unreviewed RSS feed.");
+  return `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}&format=xml`;
 }

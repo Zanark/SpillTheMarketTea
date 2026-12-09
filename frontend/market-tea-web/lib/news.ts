@@ -1,4 +1,4 @@
-import { RSS_CATALOG_URL, RSS_SOURCES, rssSource } from "./rss-sources";
+import { RSS_CATALOG_URL, RSS_SOURCES, rssSource, type RssInput } from "./rss-sources";
 import { classifyEvent } from "./editorial";
 import { parseEditorial, type EditorialState } from "./ai-editorial";
 import { MarketAnalysisParseError, parseMarketAnalysis, type MarketAnalysisState } from "./market-analysis";
@@ -38,7 +38,7 @@ export type Story = {
   feedUrl?: string;
   feedUrls?: string[];
   archived?: boolean;
-  browserRss?: { input: "direct" | "xml-import"; stored: boolean };
+  browserRss?: { input: RssInput; stored: boolean };
   stockMentions?: StockMention[];
   editorial?: EditorialState;
   marketAnalysis?: MarketAnalysisState;
@@ -55,7 +55,7 @@ export type NewsFeed = {
   marketExcluded?: number;
   mode?: "browser-rss";
   feeds?: { name: string; url: string; status: "ok" | "unavailable" | "stored"; error: string | null;
-    input?: "direct" | "xml-import"; observedAt?: string }[];
+    input?: RssInput; observedAt?: string; directError?: string }[];
   skipped: number;
   preparation?: { pending: number; failed: number; lastError: { code: string; message: string } | null };
 };

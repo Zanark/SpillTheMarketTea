@@ -14,7 +14,8 @@ export function TeaWriter({ story }: { story: Story }) {
       <p className="reading-disclosure">Ordinary publisher RSS headline · original deterministic educational context, not a prepared AI narrative.</p>
       <p className="tea-hook">{story.title}</p>
       <p className="tea-story">{context.hook}</p>
-      <p className="reading-disclosure">{story.browserRss.input === "xml-import" ? "User-supplied XML; publisher origin not authenticated." : "Direct browser RSS observation."}
+      <p className="reading-disclosure">{story.browserRss.input === "xml-import" ? "User-supplied XML; publisher origin not authenticated." :
+        story.browserRss.input === "rss2json" ? "RSS via rss2json: cached upstream conversion, not a direct publisher fetch or real-time news." : "Direct browser RSS observation."}
         {story.browserRss.stored && " Personal tab copy; not fetched again. The original observation time is unchanged."}</p>
     </section>;
   }

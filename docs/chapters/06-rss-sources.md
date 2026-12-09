@@ -1,6 +1,6 @@
 # 6. RSS sources: useful coverage without invented news
 
-> Researched December8 and expanded/locally observed December9, 2026. This is a personal,
+> Researched December8 and expanded/observed through December10, 2026. This is a personal,
 > noncommercial local newsreader, not a licensed public aggregation service.
 > A working endpoint establishes transport access, not redistribution rights
 > or a guaranteed real-time wire. Publisher permissions can change.
@@ -80,9 +80,10 @@ directory snapshots, not proof that no additional unlisted endpoint exists.
 **Browser access is a separate gate:** from the actual Pages origin, direct
 browser fetches of all eleven enabled feeds failed with `TypeError: Failed to
 fetch`. This proves that browser could not read them, not an upstream HTTP
-status or that those feeds do not exist. Static mode must display those failures
-and offer browser XML-file import, not a hidden public proxy, `no-cors` opaque
-response, local API dependency or a publisher-content snapshot in the bundle.
+status or that those feeds do not exist. The initial static mode displayed those
+failures and offered browser XML-file import. Section6.5 supersedes its
+manual-only transport with a disclosed, validated conversion service; it still
+does not use opaque `no-cors` responses, a local API dependency or bundled news.
 
 | Candidate | Direct research result | Decision for this slice |
 | --- | --- | --- |
@@ -163,6 +164,34 @@ finished explanations. Copilot preparation and stock analysis share the
 reviewed actual-call ceiling; source polling continues after it pauses.
 
 ## 6.4 Actual observations versus test evidence
+
+### December10: automatic conversion, before publication
+
+The owner asked for automatic static RSS, including another publisher or a
+legitimate workaround rather than leaving Mint unavailable. Direct browser
+access also worked for CNBC-TV18 Markets/Economy and CNBC, but transport success
+did not complete their reuse review. They remain disabled. The narrower change
+retains the eleven existing source identities and personal-newsreader scope.
+
+At03:51IST, an unintercepted Edge page on the actual `zanark.github.io` origin
+requested all eleven exact rss2json Atom URLs. Each returned HTTP200, ten
+entries, matching feed/self identities and matching original-publisher article
+hosts. This is converter access, not successful direct publisher access.
+Ten Mint Markets article URLs matched the separately obtained original feed;
+their titles and publication instants matched exactly. An attempted equivalent
+BusinessLine original-feed comparison returned403 and was stopped, not bypassed
+or counted as a pass.
+
+The isolated production export then used its real automatic path at1440px and
+390px touch-enabled widths: eleven converted sources, zero unavailable sources
+and54 distinct admitted stories. Ten channels had an admitted story; Mint AI
+had none under the unchanged India/date rules. All twelve picker choices,
+Tea/ELI5/Investor, original receipts, Save/reload and theme worked without an API
+or writer request. Navigation/reload made no additional converter request inside
+the five-minute tab window. Both actual renders were inspected privately.
+Publisher XML, titles and captures were not added to the public repository.
+These are local-artifact and actual-origin transport observations; the changed
+public application still requires exact deployment and target verification.
 
 ### December 10: hosted personal-file reading
 
@@ -246,3 +275,75 @@ case explicitly skipped. Physical-device gestures, Safari, screen readers,
 licensed market prices, public feed redistribution and human acceptance remain
 separate gates. The active URL stays http://127.0.0.1:3101/; no new static
 deployment is part of this source expansion.
+
+## 6.5 A transport fallback must not become a provenance fallback
+
+**Question:** if the browser cannot read an offered public feed, can static
+hosting still provide useful personal reading without a hidden backend?
+Here the browser tries the original endpoint, then one named public conversion
+service for that same allowlisted URL. It never searches for a replacement
+story, repairs a source date, changes identity or scrapes a paywall.
+
+```mermaid
+flowchart TD
+  A[Exact reviewed RSS URL] --> B{Recent validated converted tab copy?}
+  B -->|Yes| C[Reuse original observation; label stored]
+  B -->|No| D[Direct credential-free browser request]
+  D -->|Valid RSS| E[Direct source receipt]
+  D -->|Browser network failure or own timeout| F[rss2json cached Atom for same feed]
+  D -->|HTTP refusal or invalid content| G[Explicit unavailable receipt]
+  F --> H{Feed identity, publisher, dates and safe text valid?}
+  H -->|Yes| I[Converted source receipt; preserve direct error]
+  H -->|No or service failure| G
+  C --> J[India filter, exact-URL union, newest-first bounded reader]
+  E --> J
+  I --> J
+```
+
+The selected endpoint is `https://api.rss2json.com/v1/api.json` with only
+`rss_url` and `format=xml`. Its [documentation](https://rss2json.com/docs)
+describes optional authentication and Atom output; the unauthenticated default
+returns ten entries. No key, account, custom count, subscription or proxy server
+is provisioned. The [terms](https://rss2json.com/terms),
+[privacy policy](https://rss2json.com/privacy-policy) and
+[request-limit explanation](https://rss2json.com/plans) were reviewed December10.
+The service caches publisher feeds, sees the feed URL/IP and ordinary request
+metadata, and does not grant publisher-content rights. Requests omit cookies,
+credentials and referrers; saves, local archives and private files are not sent.
+Existing Mint/BusinessLine personal/noncommercial RSS terms still bound use.
+This is not commercial redistribution clearance, guaranteed availability or
+authentication of a converter's account of the publisher.
+
+Only the `rss2json` input profile accepts Atom. Its root ID and exactly one
+self link must equal the constructed converter URL. Each entry needs a unique
+alternate article link on the correct publisher host and an explicit-zone
+publication instant. `updated` is not substituted for `published`. Original
+calendar,72-hour,1MB/250-row, plain-text and India checks still apply; enclosure
+images and embedded HTML never execute. Imports remain a distinct unauthenticated
+RSS-file profile. No article payload enters the static build.
+
+Four source operations run concurrently. Direct and converter deadlines are
+four/eight seconds, with a45-second browser-only parent budget; the local API's
+20-second frontend budget is unchanged. Explicit HTTP failures, malformed XML,
+invalid bytes and rejected records do not trigger conversion. Parent
+cancellation cannot launch a fallback. A failed converter is not retried:
+its error remains beside the original direct failure. The browser cannot infer
+an upstream status from a CORS/network `TypeError`.
+
+The service's cached upstream copy may be hours old. A five-minute personal-tab
+reuse window avoids eleven new service calls on every full navigation. Reuse
+retains the original observation and `rss2json` input while separately marking
+the story stored. Neither a newly downloaded conversion nor its feed `updated`
+time makes the news real-time. Free quotas, ten-entry truncation and this
+additional external dependency are real costs of remaining serverless.
+
+**Prediction6-A:** a converted story survives reload but the copy is reused.
+Should its observation become the reload time? **Answer:** no. That would turn
+cache projection into a fictitious fresh observation. The source receipt keeps
+its earlier time and says the personal copy was not fetched again.
+
+**Retry6-B:** direct access returns an observable HTTP403 rather than an unreadable
+browser response. **Answer:** retain403 and do not request the converter.
+A transport fallback is not permission to route around an explicit refusal.
+The browser suite covers this boundary,429, changed feed identities, ambiguous
+links, missing/duplicate publication dates, unsafe XML and unchanged tab receipts.

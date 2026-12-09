@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { RSS_SOURCES } from "../../lib/rss-sources";
+import { RSS_SOURCES, rssRelayUrl } from "../../lib/rss-sources";
 
 // Synthetic input is intercepted/imported only by this isolated browser suite, never exported by the app.
 const title = "Isolated India company reported earnings";
@@ -9,6 +9,9 @@ function item(options: { title?: string; url?: string; date?: string; descriptio
   return `<item><title>${options.title ?? title}</title><link>${options.url ?? articleUrl}</link><pubDate>${options.date ?? date}</pubDate><description><![CDATA[${options.description ?? "India company reported profit of INR 20 crore; the publisher attributes the result to sales."}]]></description></item>`;
 }
 const xml = (rows = item()) => `<?xml version="1.0"?><rss version="2.0"><channel>${rows}</channel></rss>`;
+const escape = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const atomEntry = () => `<entry><id>urn:uuid:isolated-test</id><title type="html">${title}</title><link rel="alternate" href="${articleUrl}"/><published>${new Date(date).toISOString().replace(".000Z", "+00:00")}</published><content type="html">${escape('India profit &amp; revenue <img src="https://example.com/never-load" onerror="alert(1)"><script>window.__rssExecuted=true</script>')}</content></entry>`;
+const atom = (feedUrl = RSS_SOURCES[0].url, rows = atomEntry()) => `<feed xmlns="http://www.w3.org/2005/Atom"><id>${escape(rssRelayUrl(feedUrl))}</id><link rel="self" href="${escape(rssRelayUrl(feedUrl))}"/>${rows}</feed>`;
 const controls = (page: Page) => page.locator(".brief-tools .browser-rss-controls");
 async function openImport(page: Page) {
   const control = controls(page);
@@ -24,19 +27,26 @@ async function upload(page: Page, content: string, feedUrl = RSS_SOURCES[0].url)
   });
   return control;
 }
-async function routeFeeds(page: Page, body?: (feedUrl: string) => string) {
-  const requests: string[] = [], unexpected: string[] = [];
+async function routeFeeds(page: Page, body?: (feedUrl: string) => string | undefined, relayBody?: (feedUrl: string) => string | undefined) {
+  const requests: string[] = [], relayRequests: string[] = [], unexpected: string[] = [];
   const appOrigin = new URL(String(test.info().project.use.baseURL)).origin;
   await page.route(/^https?:\/\//, async route => {
     const request = route.request(), url = request.url();
     if (RSS_SOURCES.some(source => source.url === url)) {
       requests.push(url);
-      if (body) await route.fulfill({ contentType: "application/rss+xml", body: body(url), headers: { "Access-Control-Allow-Origin": "*" } });
+      const content = body?.(url);
+      if (content !== undefined) await route.fulfill({ contentType: "application/rss+xml", body: content, headers: { "Access-Control-Allow-Origin": "*" } });
+      else await route.abort("failed");
+    } else if (RSS_SOURCES.some(source => rssRelayUrl(source.url) === url)) {
+      relayRequests.push(url);
+      const source = RSS_SOURCES.find(source => rssRelayUrl(source.url) === url)!;
+      const content = relayBody?.(source.url);
+      if (content !== undefined) await route.fulfill({ contentType: "application/atom+xml", body: content, headers: { "Access-Control-Allow-Origin": "*" } });
       else await route.abort("failed");
     } else if (new URL(url).origin === appOrigin && !new URL(url).pathname.includes("/api/")) await route.continue();
     else { unexpected.push(url); await route.abort("failed"); }
   });
-  return { requests, unexpected };
+  return { requests, relayRequests, unexpected };
 }
 async function openEmpty(page: Page) {
   await page.goto("./");
@@ -75,11 +85,11 @@ test("direct RSS keeps exact-feed union, India filtering and all three non-AI mo
   expect(seen.unexpected).toEqual([]);
 });
 
-test("all eleven direct failures stay explicit and manual XML is not claimed as automatic success", async ({ page }) => {
+test("all eleven direct and converter failures stay explicit and manual XML is not claimed as automatic success", async ({ page }) => {
   const seen = await routeFeeds(page);
   await openEmpty(page);
   const control = await openImport(page);
-  await expect(control.getByText("Direct request unavailable", { exact: false })).toHaveCount(11);
+  await expect(control.getByText("Automatic request unavailable", { exact: false })).toHaveCount(11);
   await expect(control.getByText(/CORS or network; the browser does not distinguish them/)).toHaveCount(11);
   await upload(page, xml());
   await expect(control.getByRole("status")).toContainText("not proof of a successful direct browser fetch");
@@ -87,6 +97,7 @@ test("all eleven direct failures stay explicit and manual XML is not claimed as 
   await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Spill the Tea", exact: true })).toContainText("publisher origin not authenticated");
   expect(seen.requests).toHaveLength(11);
+  expect(seen.relayRequests).toHaveLength(11);
   expect(seen.unexpected).toEqual([]);
 });
 
@@ -189,7 +200,7 @@ test("unreviewed or tampered personal storage is rejected and reported before an
   await expect(page.locator(".swipe-story")).toHaveCount(0);
 });
 
-test("direct transport is concurrency-bounded and reports oversized, unsafe and HTTP responses per feed", async ({ page }) => {
+test("direct transport bounds concurrency and rejects oversized, unsafe, invalid-byte and HTTP responses without conversion", async ({ page }) => {
   let active = 0, maximum = 0;
   const seen = await routeFeeds(page);
   for (const [index, source] of RSS_SOURCES.entries()) await page.route(source.url, async route => {
@@ -199,16 +210,92 @@ test("direct transport is concurrency-bounded and reports oversized, unsafe and 
       await route.fulfill(index === 0 ? { body: " ".repeat(1_000_001), contentType: "application/xml" } :
         index === 1 ? { body: '<!DOCTYPE rss><rss><channel/></rss>', contentType: "application/xml" } :
           index === 2 ? { status: 503, body: "Isolated upstream failure" } :
+            index === 3 ? { body: Buffer.from([0xc3, 0x28]), contentType: "application/rss+xml" } :
             { body: xml(""), contentType: "application/rss+xml" });
     } finally { active--; }
   });
   await openEmpty(page);
   const control = await openImport(page);
   expect(maximum).toBeLessThanOrEqual(4);
-  await expect(control.getByText("Direct request unavailable", { exact: false })).toHaveCount(3);
+  await expect(control.getByText("Automatic request unavailable", { exact: false })).toHaveCount(4);
   await expect(control.getByText("Mint Markets: RSS exceeds the 1 MB limit.", { exact: true })).toBeVisible();
   await expect(control.getByText("Mint Companies: DTD and entity declarations are not allowed.", { exact: true })).toBeVisible();
   await expect(control.getByText("Mint Economy: HTTP 503", { exact: true })).toBeVisible();
+  expect(seen.relayRequests).toEqual([]);
+  expect(seen.unexpected).toEqual([]);
+});
+
+test("converted Atom keeps source identity, safe text and truthful provenance, then reuses its unchanged tab receipt", async ({ page }) => {
+  const seen = await routeFeeds(page, feed => feed === RSS_SOURCES[0].url ? undefined : xml(""), () => atom());
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  const control = await openImport(page);
+  await expect(control.getByText("RSS via rss2json (cached conversion)", { exact: false })).toHaveCount(1);
+  await expect(control.getByText(/Direct access: browser request failed/)).toHaveCount(1);
+  await control.locator(":scope > summary").click();
+  await expect(page.getByRole("region", { name: "Spill the Tea", exact: true })).toContainText("cached upstream conversion");
+  await page.getByRole("button", { name: `Save ${title}`, exact: true }).click();
+  await page.goto("./saved/");
+  await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  await page.getByRole("heading", { name: title, exact: true }).click();
+  await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
+  await expect(page.locator(".publisher-excerpt blockquote")).toHaveText("India profit & revenue");
+  await page.getByRole("tabpanel").getByText("Show me the receipts", { exact: true }).click();
+  await expect(page.getByRole("tabpanel")).toContainText("Not a direct publisher fetch");
+  expect(await page.evaluate(() => "__rssExecuted" in window)).toBe(false);
+  const before = await page.evaluate(() => sessionStorage.getItem("market-tea.personal-rss.v1"));
+  await page.goto("./saved/");
+  await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  await page.goto("./");
+  const restored = await openImport(page);
+  await expect(restored.getByText("Personal tab copy; not fetched again · via rss2json", { exact: false })).toHaveCount(1);
+  const after = await page.evaluate(() => sessionStorage.getItem("market-tea.personal-rss.v1"));
+  const original = JSON.parse(before!).find((row: { input: string }) => row.input === "rss2json");
+  const copy = JSON.parse(after!).find((row: { input: string }) => row.input === "rss2json");
+  expect(copy).toEqual(original);
+  expect(seen.relayRequests).toEqual([rssRelayUrl(RSS_SOURCES[0].url)]);
+  expect(seen.unexpected).toEqual([]);
+});
+
+test("converted source mismatch, ambiguous links, missing timezone and unsafe XML stay unavailable", async ({ page }) => {
+  let response = "";
+  const seen = await routeFeeds(page, feed => feed === RSS_SOURCES[0].url ? undefined : xml(""), () => response);
+  const invalid = [
+    { xml: atom(RSS_SOURCES[1].url), message: "Converted feed identity" },
+    { xml: atom().replace('rel="self"', 'rel="alternate"'), message: "Converted feed identity" },
+    { xml: atom().replace(articleUrl, "https://example.com/not-the-publisher"), message: "No records passed" },
+    { xml: atom().replace("</published>", "</published><published>2026-12-09T12:00:00Z</published>"), message: "No records passed" },
+    { xml: atom().replace("+00:00</published>", "</published>"), message: "No records passed" },
+    { xml: atom().replace("</entry>", `<link rel="alternate" href="${articleUrl}"/></entry>`), message: "No records passed" },
+    { xml: `<!DOCTYPE feed>${atom()}`, message: "DTD and entity" },
+    { xml: atom(RSS_SOURCES[0].url, atomEntry().repeat(251)), message: "RSS exceeds the 250-record limit" },
+  ];
+  for (const sample of invalid) {
+    response = sample.xml;
+    await openEmpty(page);
+    const control = await openImport(page);
+    await expect(control.getByText("Automatic request unavailable", { exact: false })).toHaveCount(1);
+    await expect(control.getByText(`rss2json conversion unavailable: ${sample.message}`, { exact: false })).toHaveCount(1);
+  }
+  expect(seen.unexpected).toEqual([]);
+});
+
+test("HTTP access refusal and rate limits do not trigger conversion; converter limits are not retried", async ({ page }) => {
+  const seen = await routeFeeds(page, feed => feed === RSS_SOURCES[2].url ? undefined : xml(""));
+  await page.route(RSS_SOURCES[0].url, route => route.fulfill({ status: 403, body: "Forbidden" }));
+  await page.route(RSS_SOURCES[1].url, route => route.fulfill({ status: 429, body: "Limited", headers: { "Retry-After": "60" } }));
+  await page.route(rssRelayUrl(RSS_SOURCES[2].url), route => {
+    seen.relayRequests.push(route.request().url());
+    return route.fulfill({ status: 429, body: "Limited", headers: { "Retry-After": "60" } });
+  });
+  await openEmpty(page);
+  const control = await openImport(page);
+  await expect(control.getByText("Mint Markets: HTTP 403", { exact: true })).toBeVisible();
+  await expect(control.getByText("Mint Companies: HTTP 429", { exact: true })).toBeVisible();
+  await expect(control.getByText("rss2json conversion unavailable: HTTP 429", { exact: false })).toHaveCount(1);
+  expect(seen.relayRequests).toEqual([rssRelayUrl(RSS_SOURCES[2].url)]);
   expect(seen.unexpected).toEqual([]);
 });
 

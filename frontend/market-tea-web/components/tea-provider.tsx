@@ -66,15 +66,16 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
     setError(null);
     // A previous response must never appear to be a newly refreshed feed.
     if (!browserOnly) setFeed(null);
-    const timer = setTimeout(() => active.abort(), 20_000);
-    const request = browserOnly ? fetchBrowserRss(active.signal).then(result => {
+    const timer = setTimeout(() => active.abort(), browserOnly ? 45_000 : 20_000);
+    const request = browserOnly ? fetchBrowserRss(active.signal, snapshots.current).then(result => {
       if (!mounted.current || controller.current !== active) return result.feed;
       const current = new Set(result.snapshots.map(snapshot => snapshot.feedUrl));
       const copies = snapshots.current.filter(snapshot => !current.has(snapshot.feedUrl)).filter(snapshot => {
         try { parseRss(snapshot); return true; } catch { return false; }
       });
       snapshots.current = [...result.snapshots, ...copies];
-      storedFeeds.current = new Set(copies.map(snapshot => snapshot.feedUrl));
+      storedFeeds.current = new Set([...copies.map(snapshot => snapshot.feedUrl),
+        ...(result.feed.feeds ?? []).filter(receipt => receipt.status === "stored").map(receipt => receipt.url)]);
       persistContent(snapshots.current);
       return browserRssFeed(snapshots.current, result.feed.feeds ?? [], Date.now(), storedFeeds.current);
     }) : fetchFeed(active.signal);

@@ -5,6 +5,54 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-10 - The static reader finally has an automatic route
+
+The next request was not to improve the manual workaround. The owner wanted the
+public site to collect RSS by itself, trying another publisher if necessary.
+The local edition already had its reviewed writing; a public visitor should not
+need that machine or a downloaded XML file just to see a headline.
+
+The research found two different exits. CNBC-TV18 and CNBC could be read directly
+from the real Pages browser origin, but working transport had not settled their
+reuse terms. A public RSS converter could read the existing Mint and BusinessLine
+channels instead. That was the smaller change: keep the sources, change the route
+and tell the reader exactly what crossed it. All eleven converter requests
+returned ten entries with the expected feed identity and publisher links.
+A Mint Markets comparison preserved all ten matching titles and publication
+instants. The equivalent BusinessLine original-feed comparison returned403;
+it was left unverified, not pushed through with a different browser identity.
+
+The new path still tries each publisher first. Only an unreadable browser
+request or its own timeout can try the named converter; a visible refusal or
+invalid source is not an invitation to get around it. The converted XML passes
+the original text, host, date and India checks. A feed's update time cannot
+become an article's publication time. The service and its cached nature appear
+in the source panel and reading receipts, together with privacy and coverage
+limits. No publisher content was copied into the website.
+
+Navigation created another small trap. Asking for eleven conversions whenever
+the reader opened Saved would waste requests without improving the news.
+A five-minute tab copy now keeps both the source's transport and its original
+observation time. Reuse says it was not fetched again. The service can still
+be stale, limited or down; static hosting has not made those dependencies vanish.
+
+Two new test mistakes reflected real interaction rules rather than product bugs.
+Save & next deliberately removes the current card, so a test must open Saved
+before trying to read it again. The RSS control is on Brief, not Saved.
+Correcting those journeys and one complete-error-text assertion retained the
+requirements. Another actual-browser harness wrongly treated the app's harmless
+HEAD navigation checks as writes; the corrected check still rejects API calls
+and modifying requests.
+
+The isolated export then collected54 admitted stories in fresh desktop and
+phone-emulated browsers. All eleven sources succeeded; ten had India-admitted
+stories and one honestly remained empty. Every feed choice, all three reading
+modes, receipts, Save/reload and theme worked, and navigation did not spend
+another conversion request inside the tab window. Both actual renders were
+inspected privately. The public deployment still has to earn that same claim
+at its own address. The local reader and its198 reviewed stories remain in place,
+with no renewed inference allowance or promise that future arrivals are prepared.
+
 ## 2026-12-10 - The edition reaches the reader without losing its history
 
 The reviewed folder was finally ready to use, but copying its files over the
