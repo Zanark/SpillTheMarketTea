@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title description">
+  <title id="title">The Market tea</title>
+  <desc id="description">An original newspaper and steaming teacup illustration on warm paper. Finance is complicated. The tea isn't.</desc>
+  <defs>
+    <linearGradient id="paper" x2="1" y2="1">
+      <stop stop-color="#faf8f2"/>
+      <stop offset="1" stop-color="#f0f2e9"/>
+    </linearGradient>
+    <radialGradient id="wash">
+      <stop stop-color="#dce8dc" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#dce8dc" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="lift" x="-35%" y="-35%" width="180%" height="190%">
+      <feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#193e31" flood-opacity=".12"/>
+    </filter>
+    <pattern id="grain" width="19" height="19" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="5" r=".55" fill="#284c3c" opacity=".055"/>
+      <circle cx="13" cy="15" r=".4" fill="#284c3c" opacity=".045"/>
+    </pattern>
+  </defs>
+  <path fill="url(#paper)" d="M0 0h1200v360H0z"/>
+  <ellipse cx="1040" cy="180" rx="330" ry="285" fill="url(#wash)"/>
+  <path fill="url(#grain)" d="M0 0h1200v360H0z"/>
+  <g fill="#203d30">
+    <text x="66" y="61" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="600" letter-spacing="3.3">THE INDIAN EDITION</text>
+    <path d="M66 80h65" stroke="#71927b" stroke-width="1.5"/>
+    <text x="61" y="172" font-family="'Times New Roman', Times, serif" font-size="91" letter-spacing="-3">The Market<tspan dx="19" fill="#48705b" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="96">tea</tspan></text>
+    <text x="67" y="221" font-family="Georgia, 'Times New Roman', serif" font-size="25" fill="#59615f">Finance is complicated. The tea isn't.</text>
+    <g font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="600" letter-spacing="2.7">
+      <text x="68" y="302">BUSINESS</text>
+      <circle cx="171" cy="298" r="2" fill="#91ab95"/>
+      <text x="194" y="302">ECONOMY</text>
+      <circle cx="304" cy="298" r="2" fill="#91ab95"/>
+      <text x="327" y="302">MARKETS</text>
+    </g>
+  </g>
+  <g transform="translate(884 63) rotate(7 114 118)">
+    <rect x="3" y="18" width="218" height="226" rx="5" fill="#cfddcd" opacity=".5"/>
+    <path d="M16 3h185l20 22v206H16z" fill="#fbfaf4" stroke="#bfcebd" stroke-width="1.5" filter="url(#lift)"/>
+    <path d="M201 3v22h20" fill="#e1e9db" stroke="#bfcebd" stroke-width="1.5" stroke-linejoin="round"/>
+    <g stroke="#c4d2c0" stroke-width="2" stroke-linecap="round">
+      <path d="M37 183h51m-51 12h51m-51 12h72m22-24h48m-48 12h48m-48 12h48"/>
+    </g>
+    <g transform="translate(34 12) scale(2.55)" fill="none" stroke="#42694e" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 30h38l7 25H6z" fill="#dce6d5" stroke="none"/>
+      <path d="M16 30h-4L6 55h51l-7-25h-5M12 45h12m-13 5h17m8-5h12m-13 5h15"/>
+      <path d="M21 22h21v8c0 8-4 12-10.5 12S21 38 21 30z" fill="#fbfaf4"/>
+      <path d="M42 25h3a5 5 0 0 1 0 10h-4M18 42h27M27 17c-5-4 4-6 0-11m10 11c-5-4 4-6 0-11M35 23v10"/>
+      <path d="m32 33 3-2 3 2v5h-6z" fill="#78916e" stroke="none"/>
+    </g>
+  </g>
+  <path d="M800 266c14 7 28 8 40 4" fill="none" stroke="#a8bd9f" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="831" cy="63" r="3" fill="#9ab28f"/>
+  <circle cx="1143" cy="306" r="4" fill="#a9bd9e"/>
+</svg>

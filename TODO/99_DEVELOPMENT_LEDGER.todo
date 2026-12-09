@@ -1,5 +1,10 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-10 | A newspaper banner before the README title
+Action: Honor the owner's first-position banner request with original self-contained SVG artwork: paper/sage palette, Times-style name, lowercase italic tea, existing tagline and own newspaper/teacup mark. Follow-up requires absolute minimum README text and banner as heading: use one image heading, retain all six GIFs/tiny captions and link to existing operations/book/roadmap instead of repeating setup. Preserve historical assets and Git history.
+Evidence: Banner is the first rendered element. Actual Edge image decode at1440/390viewports has1200x360intrinsic dimensions, correct aspect ratio and no page overflow; both actual previews visually inspected. No scripts, external image/font references or publisher material.
+Limits: Decorative branding, not a fictional newspaper edition or market observation. Documentation-only; no runtime restart, inference or application deployment.
+
 2026-12-10 | GIF-led README and original-checkout documentation reconciliation
 Action: Follow the owner's explicit GIF-heavy direction with six real public UI recordings and folded technical setup; preserve the first desk as historical images. Recover the two still-unpublished December8journal/review entries without modifying the running original checkout.
 Evidence: Six source-pinned GIFs,1,679,667bytes total, canonical hashes/durations in docs/images/showcase/manifest.json. All frames decode, all README image references resolve and GitHub GFM renders. Sampled decoded contact sheets reviewed; only two transient opening frames required retakes. Actual interface capture produced no page errors/local API calls and included no publisher stories or synthetic records.

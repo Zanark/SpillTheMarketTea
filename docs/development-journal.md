@@ -5,6 +5,24 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-10 - A proper front page, before the title
+
+The owner asked for a nice banner as the very first thing in the README, then
+explicitly asked that work continue without questions while they slept.
+Added an original paper-and-sage vector banner before the Markdown title:
+Times-style name, lowercase italic tea, the existing tagline and our own
+newspaper/teacup mark. The newspaper is decorative artwork, not a fictional
+edition or current market observation. No publisher artwork, remote font,
+generated news, script or new inference was needed. The six actual-interface
+GIFs remain below it. A follow-up made the intent sharper: absolute minimum
+README text, with the banner itself as the heading. The image now sits inside
+the single accessible heading, without a repeated text title or tagline.
+Removed the long setup disclosure and historical screenshot section from this
+front page; existing operations/book chapters, old image assets and Git history
+retain their roles. Tiny GIF captions, reader/docs/roadmap links and one honest
+RSS-import note are all that accompany the artwork. This changes documentation,
+not the running reader or its prepared-story allowance.
+
 ## 2026-12-10 - Let the README move
 
 The owner asked for every change to be pushed and the README to become
