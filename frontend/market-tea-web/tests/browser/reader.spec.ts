@@ -294,6 +294,22 @@ test("square glowing instrument badges keep independent arrows above news in eve
       await expect(badges.nth(index)).toHaveCSS("border-radius", "0px");
       await expect(badges.nth(index)).not.toHaveCSS("box-shadow", "none");
       await expect(badges.nth(index).locator("svg:last-child")).toBeVisible();
+      const { arrow, background } = await badges.nth(index).evaluate(element => ({
+        arrow: getComputedStyle(element.querySelector(".stock-direction path")!).fill,
+        background: getComputedStyle(element).backgroundColor,
+      }));
+      const rgb = (color: string) => color.match(/[\d.]+/g)!.slice(0, 3).map(Number);
+      const luminance = (color: string) => rgb(color).reduce((total, channel, channelIndex) => {
+        const value = channel / 255;
+        return total + [0.2126, 0.7152, 0.0722][channelIndex]
+          * (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+      }, 0);
+      const foreground = luminance(arrow), fill = luminance(background);
+      expect(foreground, `${direction} arrow should not inherit dark label ink`).toBeGreaterThan(0.14);
+      expect((Math.max(foreground, fill) + 0.05) / (Math.min(foreground, fill) + 0.05)).toBeGreaterThanOrEqual(3);
+      const [red, green, blue] = rgb(arrow);
+      if (direction === "up") expect(green).toBeGreaterThan(Math.max(red, blue) + 20);
+      if (direction === "down") expect(red).toBeGreaterThan(Math.max(green, blue) + 20);
     }
     expect(await container.evaluate(element => element.firstElementChild?.classList.contains("stock-impacts"))).toBe(true);
   };
@@ -308,6 +324,7 @@ test("square glowing instrument badges keep independent arrows above news in eve
   await expect(page.locator(".story-opening .impact-explanation")).toContainText("BSE index SENSEX");
   await expect(page.locator(".story-opening .impact-explanation")).toContainText("not a live quote or forecast");
   await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme-motion", "");
   await check(page.locator(".story-opening"));
   await page.getByRole("heading", { name: article.title }).click();
   for (const mode of ["Spill the Tea", "Explain Like I'm Five", "Investor Mode"]) {
@@ -319,6 +336,10 @@ test("square glowing instrument badges keep independent arrows above news in eve
   await check(page.locator(".story-card").filter({ has: page.getByRole("heading", { name: article.title }) }));
   await navigate(page, /^Saved/);
   await check(page.locator(".story-card").filter({ has: page.getByRole("heading", { name: article.title }) }));
+  await page.emulateMedia({ forcedColors: "active" });
+  const badge = page.locator(".story-card .stock-badge").first();
+  await expect(badge).toHaveCSS("box-shadow", "none");
+  await expect(badge.locator(".stock-direction path")).toHaveCSS("fill", await badge.evaluate(element => getComputedStyle(element).color));
 });
 
 for (const width of [1280, 320]) {

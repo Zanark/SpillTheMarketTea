@@ -61,6 +61,23 @@ Green/red/grey use independent up/down/right triangles and accessible basis
 labels, so color is not the only signal. Explicit reported moves remain
 distinct from conditional AI interpretation; grey is not "unaffected."
 
+The owner's later arrow-color correction is separate from badge text: triangles
+must use a vivid shade of their badge's own color family, not inherit dark label
+ink. A dedicated `--badge-arrow` token now supplies bright green, pink/red or
+neutral grey-green, with theme-specific values. The actual light-theme red and
+green arrows retain more than 3:1 contrast against their pale badge fills; dark
+theme arrows use brighter highlights. Forced colors deliberately replaces these
+decorative hues with the operator's system foreground, preserving shape cues.
+
+The expanded appearance regression measures rendered SVG fill, directional hue,
+brightness and at least 3:1 contrast in both settled themes across Brief, detail,
+Markets and Saved. Its first run measured the existing palette fade mid-flight;
+the corrected assertion waits for actual theme motion to finish, not a looser
+contrast threshold. All three focused appearance/alignment cases and lint/types
+pass. Actual AKSI light/dark phone badge crops were inspected privately with
+no writer requests/page errors. This qualifies the final palettes, not every
+animation frame or human visual approval.
+
 The52px Brief track below is preserved. Compact spacing at the smallest phone
 width fits the three requested short names together; long company names still
 scroll rather than wrap or shift the headline. Focus remains visible, and

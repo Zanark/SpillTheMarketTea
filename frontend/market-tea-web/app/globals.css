@@ -57,18 +57,18 @@ html{scroll-padding-top:110px}.editorial-shell{display:block;max-width:none}.mas
 .story-opening>h2{grid-row:3}
 .story-opening>.reading-byline{grid-row:4}
 .story-opening .impact-explanation{grid-row:5}
-.stock-badge{--badge-ink:#c6cdcb;--badge-edge:#6f7a74;--badge-fill:#27302b;--badge-glow:rgb(161 179 167 / .18);display:inline-flex;align-items:center;gap:9px;max-width:100%;padding:7px 11px;border:1px solid var(--badge-edge);border-radius:0;background:var(--badge-fill);color:var(--badge-ink);box-shadow:0 0 10px var(--badge-glow),inset 0 0 8px var(--badge-glow);font:650 12px/1.5 var(--body);letter-spacing:.025em;text-transform:uppercase;text-align:left;transition:box-shadow .16s ease,border-color .16s ease}
-.stock-direction{width:12px;height:12px;flex:0 0 12px}
+.stock-badge{--badge-ink:#c6cdcb;--badge-arrow:#d9e7de;--badge-edge:#6f7a74;--badge-fill:#27302b;--badge-glow:rgb(161 179 167 / .18);display:inline-flex;align-items:center;gap:9px;max-width:100%;padding:7px 11px;border:1px solid var(--badge-edge);border-radius:0;background:var(--badge-fill);color:var(--badge-ink);box-shadow:0 0 10px var(--badge-glow),inset 0 0 8px var(--badge-glow);font:650 12px/1.5 var(--body);letter-spacing:.025em;text-transform:uppercase;text-align:left;transition:box-shadow .16s ease,border-color .16s ease}
+.stock-direction{width:12px;height:12px;flex:0 0 12px;color:var(--badge-arrow)}
 @media(max-width:380px){.story-opening .stock-badge{font-size:11px;gap:5px;padding-inline:6px}}
-html[data-theme=light] .stock-badge{--badge-ink:#49584f;--badge-edge:#889c8e;--badge-fill:#e7eee9;--badge-glow:rgb(98 125 107 / .18)}
+html[data-theme=light] .stock-badge{--badge-ink:#49584f;--badge-arrow:#5c7566;--badge-edge:#889c8e;--badge-fill:#e7eee9;--badge-glow:rgb(98 125 107 / .18)}
 .stock-badge:hover{box-shadow:0 0 14px var(--badge-glow),inset 0 0 12px var(--badge-glow)}
 button.stock-badge{cursor:pointer}
 .stock-badge small{font-size:10px;font-weight:400}
 .stock-badge:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-.stock-badge[data-direction=up]{--badge-ink:#a9efc3;--badge-edge:#3eae73;--badge-fill:#163b29;--badge-glow:rgb(50 209 121 / .25)}
-.stock-badge[data-direction=down]{--badge-ink:#ffc0ca;--badge-edge:#e4677c;--badge-fill:#49232e;--badge-glow:rgb(246 79 110 / .24)}
-html[data-theme=light] .stock-badge[data-direction=up]{--badge-ink:#145c35;--badge-edge:#469e68;--badge-fill:#d9f4e3;--badge-glow:rgb(36 172 98 / .22)}
-html[data-theme=light] .stock-badge[data-direction=down]{--badge-ink:#8b2034;--badge-edge:#cc526c;--badge-fill:#ffe1e8;--badge-glow:rgb(220 57 93 / .2)}
+.stock-badge[data-direction=up]{--badge-ink:#a9efc3;--badge-arrow:#52f59a;--badge-edge:#3eae73;--badge-fill:#163b29;--badge-glow:rgb(50 209 121 / .25)}
+.stock-badge[data-direction=down]{--badge-ink:#ffc0ca;--badge-arrow:#ff7593;--badge-edge:#e4677c;--badge-fill:#49232e;--badge-glow:rgb(246 79 110 / .24)}
+html[data-theme=light] .stock-badge[data-direction=up]{--badge-ink:#145c35;--badge-arrow:#009548;--badge-edge:#469e68;--badge-fill:#d9f4e3;--badge-glow:rgb(36 172 98 / .22)}
+html[data-theme=light] .stock-badge[data-direction=down]{--badge-ink:#8b2034;--badge-arrow:#e62e55;--badge-edge:#cc526c;--badge-fill:#ffe1e8;--badge-glow:rgb(220 57 93 / .2)}
 .impact-explanation{font-size:13px;line-height:1.8;color:var(--muted);padding:10px 0;overflow-wrap:anywhere}
 .ai-receipt{margin-block:28px;padding-block:12px;border-block:1px solid var(--line)}
 .ai-receipt details{overflow-wrap:anywhere}
@@ -76,7 +76,7 @@ html[data-theme=light] .stock-badge[data-direction=down]{--badge-ink:#8b2034;--b
 .market-analysis-receipt dl>div{padding-block:14px;border-bottom:1px solid var(--line)}
 .market-analysis-receipt dt{font-weight:600;margin-top:12px}
 .market-analysis-receipt dd{margin:5px 0 12px}
-@media(forced-colors:active){.stock-badge{border:1px solid ButtonText;color:ButtonText;background:Canvas;box-shadow:none}}
+@media(forced-colors:active){.stock-badge{border:1px solid ButtonText;color:ButtonText;background:Canvas;box-shadow:none}.stock-direction{color:ButtonText}}
 .reading-extra{border-top:1px solid var(--line);margin-top:20px}
 .reading-extra>summary{min-height:48px;padding:16px 0;cursor:pointer;font-size:14px;color:var(--text);font-weight:550}
 .reading-extra>summary:focus-visible{outline:2px solid var(--blue);outline-offset:4px}

@@ -5,6 +5,27 @@
 December9 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-09 - The arrows were borrowing the wrong ink
+
+The owner wanted the arrows to be bright versions of the badges beneath them,
+not black or nearly black. The badge backgrounds and glows already knew their
+direction, but the SVG triangles inherited the same text color as the label.
+That made light-theme arrows dark even when their badge was clearly green or red.
+
+I separated arrow color from label ink. Dark badges now have bright green or
+pink/red highlights, and light badges use vivid matching green/red with readable
+contrast against the pale fills. The neutral triangle stays in its own muted
+color family. The operating system's forced-color mode still owns its foreground;
+decorative color must not defeat that accessibility choice.
+
+The first expanded browser check caught the existing theme fade halfway through,
+not the settled light palette. Waiting for the actual motion flag to clear kept
+the new brightness/hue/3:1-contrast checks meaningful without weakening them.
+Three focused appearance/alignment cases and lint/types pass. Actual AKSI badge
+crops were inspected in both themes in an isolated phone reader, with no writer
+calls or page errors. Geometry, disclosure and stock-direction meaning did not
+change; no additional model generation or service restart was needed.
+
 ## 2026-12-09 - The missing badges were asking the wrong question
 
 The owner brought back the AKSI Aerospace proposal: a planned ₹100crore

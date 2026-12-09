@@ -1,5 +1,11 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-09 | Bright arrows are separate from readable label ink
+Action: Added theme/direction-specific arrow colors rather than inheriting badge text; retained forced-color system foreground and unchanged dimensions.
+Effect: Three focused browser cases and lint/types pass; final-theme hue/brightness/3:1 contrast, all news placements, forced colors and desktop/phone geometry checked. Actual AKSI dark/light phone crops inspected; no writer calls/page errors, generation or service restart.
+Reason: Owner requested bright matching arrows, not black or dark ones. Initial assertion sampled the existing theme fade; waiting for its actual completion fixed the check without reducing contrast.
+Evidence: MT-17; chapter5; causal journal; globals.css and reader.spec.ts.
+
 2026-12-09 | Named stocks are not exposure analysis; a fallback is not ELI5
 Action: Added independent backend market-transmission analysis, authoritative NSE symbol/name validation, separate bounded atomic/exclusive storage and cached analysis states. Shared one Copilot process slot/run budget across workers. Required source-specific ELI5 alongside stronger gossip Tea in grounded-tea-v10; preserve old cache/archive rather than relabelling old results.
 Effect:93backend tests,57frontend units/lint/types and eight affected browser cases pass. Actual desktop/phone reading covers five current stories plus archived HPE, exact Tea/ELI5/excerpts, mode separation, Previous/count and AKSI's two indirect badges including Saved. No browser writer calls/page errors; inspected actual AKSI desktop/phone captures.
