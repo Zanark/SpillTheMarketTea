@@ -1,5 +1,10 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-10 | An exhausted request is failed, not pending
+Action: Preserve original journal error/reason when ordinary resume finds an uncached request with three spent attempts and no replayable draft. Finish source review and bounded corrections without restarting attempt histories or allowances.
+Evidence: Two new regressions;32focused batch/runner cases and solution format pass. Actual zero-call resume corrects198ready/2pending to198ready/0pending/2failed at107/200calls. Review52changed pairs, withhold four, accept three subsequent corrections and use SAIL's final existing retry for its still-wrong Investor denominator.198exact accepted entries at110/200calls; storage-failed journal entry remains identical to original recovery backup. Previous6caa8a9Actions48406347498success verified.
+Limits: Two invalid-evidence-contract stories remain unavailable. This is a partial frozen edition, not all200or future arrivals. New cache not activated at this checkpoint; full archive/cache/analysis/budget preservation and actual reader qualification remain. Old API budget6/6unchanged; no source-quote repair, retry reset, public publisher snapshot, human acceptance or reviewed rendered-edition claim.
+
 2026-12-10 | Inspection is not a new inference attempt
 Action: After the original job stops on storage, add resume-only/no-inference inspection with separate report and actual compatible cache identities; prohibit concurrent mutable-cache review. Review all177initial drafts and exclusively quarantine31 identified failures before resuming the same job.
 Evidence: Actual stop177ready/19pending/4failed at82/200calls. Cache-only inspection177ready/23absent at unchanged82calls preserves preceding report.30focused batch/runner tests and format pass. Isolated maintenance fixture checks lock/interruption refusal, exact backups, original attempt/timestamp/sibling retention and unchanged budget bytes. Actual31-entry quarantine readback succeeds; samejob resumes146cached/54missing at82/200. Prior33edcd9Actions48402061445success verified.

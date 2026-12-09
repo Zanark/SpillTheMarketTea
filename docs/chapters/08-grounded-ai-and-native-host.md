@@ -595,6 +595,49 @@ refusal, exact original backups, untouched siblings and unchanged budget bytes.
 The same real job resumed from146 cached results and54 missing entries. No
 reviewed-job cache had yet been activated at this checkpoint.
 
+### Exhausted is not the same state as waiting
+
+The resumed edition reached198 mechanically complete stories and two absent
+ones after107/200 reserved calls. Its first report called the two absent
+stories pending, although their retained journals already contained three
+unsuccessful attempts each. There was no eligible next attempt. Calling that
+state pending concealed the stopping condition and suggested that waiting
+would finish the edition.
+
+An ordinary resume now reads the retained error code and reason alongside
+the attempt count. An uncached request with no completed journal draft and
+three spent attempts is failed, not pending. A completed journal draft remains
+eligible for replay even after three attempts; storage recovery must not
+become accidental regeneration. Inspection still answers cache presence and
+leaves the ordinary failure report untouched. These are deliberately different
+views, not competing totals.
+
+Two regression cases cover both invalid model output and a review-rejected
+draft. Each resumes an exhausted uncached request, preserves its exact reason
+and budget, and makes no additional command call. The focused batch/runner
+suite passes32 cases, and solution formatting passes. An actual ordinary
+resume corrected the stopped report to198 ready, zero pending and two failed
+without changing107 calls.
+
+The subsequent source review read all52 changed/new entries, accepted48 and
+held four. A later four-story review accepted three corrections but found that
+SAIL's Investor note still changed the denominator even though its Tea and
+ELI5 were fixed. Its final existing retry corrected all three modes. At the
+last stopped checkpoint,198 exact current entries have source-bound acceptance
+receipts; the same edition remains partial with two failed stories and110/200
+calls reserved. The recovered storage-failed draft's journal entry matches its
+original backup, confirming replay rather than another generation for that
+story.
+
+The two unavailable stories concern Indian debt mutual funds and a retail
+gold/silver rates roundup. Retained outputs contain nonliteral evidence
+anchors, including changed apostrophe punctuation or omitted source wording.
+They remain unavailable: neither quote repair under unchanged provenance nor
+a reset of attempts is a substitute for valid writer output. The older live
+API allowance remains6/6. Reviewed job output still requires a separate,
+backed-up activation and real reader qualification;198 accepted files do not
+yet establish198 readable cards in the running application.
+
 ### Copilot's text output was not a machine protocol
 
 The first CLI transport assumed ordinary `--prompt` would incorporate piped

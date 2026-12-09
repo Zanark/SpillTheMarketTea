@@ -5,6 +5,40 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-10 - The last two spaces stay empty
+
+The resumed writer reached198 completed stories, but the report still called
+the remaining two pending. Their journals told a different story: each had
+already spent its three attempts. There was no next attempt to wait for.
+The runner now carries that original failure into an ordinary resume instead
+of offering a queue that cannot move. Two regression cases preserve both the
+reason and spent allowance; all32 focused batch/runner cases and formatting
+pass. The real report changed to198 ready, zero pending and two failed without
+another model call.
+
+Completion still did not mean the writing was ready for the reader. Reading
+the52 new or corrected source/draft pairs exposed four more problems: an
+offer's maximum became a fixed amount, old expectations sounded current, and
+SAIL's stake percentage still acquired the wrong denominator. Those four were
+withheld with their existing attempts intact. Three later corrections passed,
+but SAIL needed one more turn: Tea and ELI5 explained the company's total
+equity correctly while Investor Mode still described a percentage of the
+government's holding. Its final permitted retry made every mode agree.
+
+There are now198 exact accepted entries, bound to the sources and drafts
+actually read, after110 of the same200-call allowance. The earlier
+storage-failed answer was recovered from its journal unchanged, not bought
+again. The two missing stories still fail the literal quotation contract;
+rewriting their anchors by hand or erasing their retry history would make
+the folder look fuller without respecting the preparation boundary.
+
+This is a qualified partial edition, not all200 stories finished. Its next
+step is controlled activation: preserve the entire live archive, old valid
+cache entries, stock-analysis cache and exhausted6/6 API allowance, then
+check the actual reader. At this checkpoint the new edition has not yet been
+imported. No shared Verona manager or replacement head has been started to
+hide the unavailable narration.
+
 ## 2026-12-10 - Stop the writer before opening its notebook
 
 The isolated writer eventually stopped rather than finishing the edition.

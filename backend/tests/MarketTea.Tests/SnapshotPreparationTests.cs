@@ -79,6 +79,44 @@ public sealed class SnapshotPreparationTests
     }
 
     [Theory]
+    [InlineData("EDITORIAL_REVIEW_REJECTED", "An isolated source comparison needs correction.")]
+    [InlineData("EDITORIAL_INVALID_OUTPUT", "An isolated model result failed validation.")]
+    public async Task Resume_reports_exhausted_uncached_attempts_as_failed_without_another_call(string code, string reason)
+    {
+        using var fixture = new Fixture();
+        await fixture.SeedAsync();
+        var job = new SnapshotPreparation(TimeProvider.System, fixture.Command);
+        var initial = await job.RunAsync(fixture.Options, default);
+        var key = initial.Stories[0].Key;
+        var cachePath = Path.Combine(fixture.Job, "editorial-cache.json");
+        var cache = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllTextAsync(cachePath))!.AsObject();
+        cache.Remove(key);
+        await File.WriteAllTextAsync(cachePath, cache.ToJsonString());
+        var statePath = Path.Combine(fixture.Job, "batches", "state.json");
+        var state = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllTextAsync(statePath))!;
+        var entry = state["Entries"]![key]!;
+        entry["Attempts"] = 3;
+        entry["Draft"] = null;
+        entry["ErrorCode"] = code;
+        entry["Error"] = reason;
+        await File.WriteAllTextAsync(statePath, state.ToJsonString());
+        var budgetPath = Path.Combine(fixture.Job, "call-budget.json");
+        var budget = await File.ReadAllTextAsync(budgetPath);
+
+        var resumed = await job.RunAsync(fixture.Options with { Resume = true }, default);
+
+        Assert.Equal("partial", resumed.Status);
+        Assert.Equal(2, resumed.Ready);
+        Assert.Equal(0, resumed.Pending);
+        Assert.Equal(1, resumed.Failed);
+        var failure = Assert.Single(resumed.Stories, story => story.Status == "failed");
+        Assert.Equal(code, failure.ErrorCode);
+        Assert.Equal(reason, failure.Error);
+        Assert.Equal(1, fixture.Command.Calls);
+        Assert.Equal(budget, await File.ReadAllTextAsync(budgetPath));
+    }
+
+    [Theory]
     [InlineData("budget")]
     [InlineData("limit")]
     [InlineData("profile")]

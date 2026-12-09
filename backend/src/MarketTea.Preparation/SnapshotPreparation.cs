@@ -19,7 +19,7 @@ public sealed record SnapshotJobReport(string JobId, DateTimeOffset ObservedAt, 
 public sealed class SnapshotPreparation(TimeProvider clock, ICopilotCommand command)
 {
     private sealed record Budget(int Limit, int Calls);
-    private sealed record Attempt(int Count, DateTimeOffset At, bool HasDraft);
+    private sealed record Attempt(int Count, DateTimeOffset At, bool HasDraft, string? ErrorCode, string? Error);
 
     public async Task<SnapshotJobReport> RunAsync(SnapshotJobOptions options, CancellationToken token)
     {
@@ -124,6 +124,17 @@ public sealed class SnapshotPreparation(TimeProvider clock, ICopilotCommand comm
         {
             token.ThrowIfCancellationRequested();
             var attempts = await ReadAttemptsAsync(batchesPath, token);
+            foreach (var article in remaining.Values)
+            {
+                if (attempts.TryGetValue(editorial.KeyFor(article), out var attempt)
+                    && !attempt.HasDraft && attempt.Count >= 3)
+                    stories[article.Url.AbsoluteUri] = stories[article.Url.AbsoluteUri] with
+                    {
+                        Status = "failed",
+                        ErrorCode = attempt.ErrorCode ?? "EDITORIAL_ATTEMPTS_EXHAUSTED",
+                        Error = attempt.Error ?? "The retained three-attempt limit is exhausted; no retry history was reset."
+                    };
+            }
             var retryable = remaining.Values.Where(article => !attempts.TryGetValue(editorial.KeyFor(article), out var attempt)
                 || attempt.HasDraft || attempt.Count < 3).ToArray();
             if (retryable.Length == 0) break;
@@ -180,7 +191,9 @@ public sealed class SnapshotPreparation(TimeProvider clock, ICopilotCommand comm
         return document.RootElement.GetProperty("Entries").EnumerateObject().ToDictionary(pair => pair.Name,
             pair => new Attempt(pair.Value.GetProperty("Attempts").GetInt32(),
                 pair.Value.GetProperty("TriedAt").GetDateTimeOffset(),
-                pair.Value.GetProperty("Draft").ValueKind != JsonValueKind.Null), StringComparer.Ordinal);
+                pair.Value.GetProperty("Draft").ValueKind != JsonValueKind.Null,
+                pair.Value.GetProperty("ErrorCode").GetString(),
+                pair.Value.GetProperty("Error").GetString()), StringComparer.Ordinal);
     }
 
     private static async Task CaptureBatchAsync(string batches, CancellationToken token)
