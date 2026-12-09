@@ -5,6 +5,32 @@
 December9 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-09 - Let the badges stand away from the page
+
+After correcting arrow colors, the owner wanted the badges to feel as though
+they floated above the page and might pop out of the screen. More glow alone
+would only make them brighter, not give them a visible relationship to the
+surface underneath.
+
+I added a small colored lower edge, a soft cast shadow and a restrained highlight
+across the face. The badges have depth at rest, including on phones. Hover or
+keyboard focus lifts them a little further; pressing brings them back toward
+the page. No idle bobbing or new animation library was needed.
+
+The important constraint was the reader, not the effect. Transforms preserve
+the existing reserved badge row and headline position. Reduced motion keeps
+static relief but removes the lift/scale; forced colors keeps the operating
+system's simpler foreground and border. Bright matching arrows and square
+corners remain. The raised focus ring also needs room inside the scrollable
+badge track: extra top clearance keeps that outline visible without increasing
+the track height, and keyboard focus does not enlarge the badge horizontally.
+
+Three focused appearance/alignment cases and lint/types pass. An isolated
+actual-news phone reader captured AKSI at rest and on hover in both themes;
+the comparison was inspected with no writer calls or page errors. This verifies
+the implemented treatment, not the owner's final aesthetic approval. No model
+generation or service restart was required.
+
 ## 2026-12-09 - The arrows were borrowing the wrong ink
 
 The owner wanted the arrows to be bright versions of the badges beneath them,

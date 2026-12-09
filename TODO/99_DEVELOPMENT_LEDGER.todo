@@ -1,5 +1,11 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-09 | Depth without a jumping headline
+Action: Added static beveled badge relief, cast shadow and restrained hover/keyboard lift/press feedback. Reduced motion removes transforms; forced colors removes decorative depth.
+Effect: Three focused browser cases and lint/types pass; actual AKSI light/dark rest/hover phone comparison inspected, zero writer calls/page errors. Fixed header layout, bright arrows and square corners preserved.
+Reason: Owner requested badges that feel floating and could pop out of the screen. Static depth also works on touch devices without continuous bobbing or another dependency.
+Evidence: MT-17; chapter5; public journal; globals.css and reader.spec.ts.
+
 2026-12-09 | Bright arrows are separate from readable label ink
 Action: Added theme/direction-specific arrow colors rather than inheriting badge text; retained forced-color system foreground and unchanged dimensions.
 Effect: Three focused browser cases and lint/types pass; final-theme hue/brightness/3:1 contrast, all news placements, forced colors and desktop/phone geometry checked. Actual AKSI dark/light phone crops inspected; no writer calls/page errors, generation or service restart.

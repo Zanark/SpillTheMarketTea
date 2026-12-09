@@ -78,6 +78,27 @@ pass. Actual AKSI light/dark phone badge crops were inspected privately with
 no writer requests/page errors. This qualifies the final palettes, not every
 animation frame or human visual approval.
 
+**Floating depth, without a moving reading surface:** the owner subsequently
+asked for badges that feel raised and could pop out of the screen. The shared
+badge now combines a soft directional shadow, a thin colored lower edge and a
+subtle upper-face highlight. A small resting lift creates depth on touch screens
+without requiring hover. Hover and visible keyboard focus lift it slightly more;
+pressing settles it back toward the surface.
+
+Depth comes from transforms and shadows, not an enlarged layout footprint.
+The fixed Brief track and category/headline anchors remain unchanged, as do
+bright arrows, square corners and directional meaning. There is no continuous
+bobbing animation. Reduced motion removes translation/scaling while retaining
+static relief; forced colors removes decorative depth and keeps system ink.
+Extra top clearance within the same52px track prevents the raised focus outline
+from being clipped; keyboard focus lifts without horizontal enlargement.
+Three focused browser cases and lint/types pass, including native keyboard
+focus, hover, reduced motion, both palettes, forced colors and desktop/phone
+header geometry. An actual AKSI phone comparison covers rest/hover in light
+and dark without writer requests/page errors; its private contact sheet was
+inspected. This is a qualified visual treatment, not owner approval or evidence
+of a physical 3D surface.
+
 The52px Brief track below is preserved. Compact spacing at the smallest phone
 width fits the three requested short names together; long company names still
 scroll rather than wrap or shift the headline. Focus remains visible, and
