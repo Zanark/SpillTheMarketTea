@@ -17,6 +17,7 @@ builder.Services.AddSingleton<IStoryArchive>(new JsonStoryArchive(
     Path.Combine(builder.Environment.ContentRootPath, ".local", "news-archive.json")));
 builder.Services.AddScoped<GetCurrentNews>();
 var writerProvider = builder.Configuration["Editorial:Provider"] ?? "openai-compatible";
+var enableMarketAnalysis = builder.Configuration.GetValue("Editorial:EnableMarketAnalysis", true);
 if (writerProvider == "copilot-cli")
 {
     builder.Services.AddSingleton(new CopilotEditorialOptions(
@@ -24,9 +25,15 @@ if (writerProvider == "copilot-cli")
         builder.Configuration["Editorial:CopilotHome"] ?? "",
         builder.Configuration["Editorial:ModelRevision"] ?? "",
         builder.Configuration["Editorial:Model"] ?? "auto",
-        builder.Configuration.GetValue("Editorial:MaxPreparationsPerRun", 12)));
+        builder.Configuration.GetValue("Editorial:MaxPreparationsPerRun", 12),
+        builder.Configuration["Editorial:BudgetPath"] ?? throw new InvalidOperationException("Copilot requires an explicitly initialized durable Editorial:BudgetPath.")));
     builder.Services.AddSingleton<ICopilotCommand, CopilotCommand>();
     builder.Services.AddSingleton<CopilotJsonClient>();
+    var batchSize = builder.Configuration.GetValue("Editorial:BatchSize", 4);
+    if (batchSize is < 2 or > 8) throw new InvalidOperationException("Editorial:BatchSize must be between 2 and 8.");
+    builder.Services.AddSingleton(services => new CopilotBatchStore(
+        Path.Combine(builder.Environment.ContentRootPath, ".local", "editorial-batches"), batchSize,
+        services.GetRequiredService<TimeProvider>()));
     builder.Services.AddSingleton<IEditorialWriter, CopilotEditorialWriter>();
     builder.Services.AddSingleton<IMarketAnalyzer, CopilotMarketAnalyzer>();
 }
@@ -64,7 +71,8 @@ if (generationLimit is < 1 or > 200)
     throw new InvalidOperationException("Editorial:MaxPreparationsPerRun must be between 1 and 200.");
 builder.Services.AddSingleton(new NewsPreparationOptions(generationLimit));
 builder.Services.AddHostedService<NewsPreparationWorker>();
-builder.Services.AddHostedService<MarketAnalysisWorker>();
+if (enableMarketAnalysis)
+    builder.Services.AddHostedService<MarketAnalysisWorker>();
 string[] readerOrigins = ["http://127.0.0.1:3100", "http://localhost:3100",
     "http://127.0.0.1:3101", "http://localhost:3101", "http://127.0.0.1:5100", "http://localhost:5100"];
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
@@ -72,6 +80,9 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
         .WithHeaders("Content-Type", "X-Market-Tea-Editorial")));
 builder.Services.AddProblemDetails();
 var app = builder.Build();
+if (!enableMarketAnalysis)
+    app.Services.GetRequiredService<MarketAnalysis>().Pause(new("MARKET_ANALYSIS_DISABLED",
+        "Optional per-story stock analysis is disabled to reserve the shared allowance for batch Tea. Existing validated analyses remain readable."));
 app.UseExceptionHandler();
 app.Use(async (context, next) =>
 {
@@ -169,7 +180,7 @@ app.MapMethods("/api/v1/editorial", ["GET", "POST"], async (string url, StoryEdi
         return Results.Problem(statusCode: 403, title: "Generation requires the local reader's request header and origin.");
     if (generate && writerProvider == "copilot-cli")
         return Results.Problem(statusCode: 405, title: "Copilot preparation is background-owned",
-            detail: "Read completed stories from the prepared collection. Direct generation cannot bypass this API run's preparation limit.");
+            detail: "Read completed stories from the prepared collection. Direct generation cannot bypass the durable shared call allowance.");
     if (url.Length > 2048 || !Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != "https")
         return Results.Problem(statusCode: 400, title: "An archived source URL is required.");
     try

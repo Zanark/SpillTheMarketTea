@@ -74,10 +74,12 @@ it helps; Investor Mode retains detailed evidence and conditional stock effects.
 ```mermaid
 flowchart TD
     A[Reviewed RSS metadata] --> B[Backend-owned archive]
-    B --> D[Server-owned preparation worker and per-run attempt budget]
-    D --> E[Shared inference slot and 120-second deadline]
-    E --> F[Copilot CLI machine events or parked HTTP adapter]
-    F --> G[Complete JSON and source-anchor validation]
+    B --> D[Pending source-keyed collection]
+    D --> K[Atomic bounded input batch file]
+    K --> E[Durable shared allowance and 120-second batch deadline]
+    E --> F[One prompt-only Copilot invocation for multiple stories]
+    F --> L[Atomic output file before publication]
+    L --> G[Independent complete-contract and source-anchor validation]
     G --> H[Bounded source/model/version cache]
     H --> C[Publish only completed stories with Tea and ELI5]
     C --> I[Reader opens or swipes without generation requests]
@@ -314,7 +316,8 @@ an unchanged source is not a reason to pay for another narrative. A changed
 excerpt or model revision is a different result.
 
 The worker refreshes source metadata/cache independently of readers and prepares
-missing narratives serially. Published feed/archive entries embed completed
+missing narratives in bounded batches through `IEditorialBatchWriter`. The parked
+HTTP writer retains its single-story path. Published feed/archive entries embed completed
 editorials. The frontend validates the embedded structure and source anchors;
 opening, Next and list rendering do not call the writer. An empty successful
 feed with pending preparation can recheck availability. Source errors and429
@@ -325,20 +328,84 @@ archived Indian-scoped URLs. It does not fetch arbitrary browser-supplied URLs.
 A missing archive record is404. With the Copilot provider, generation POST is405
 so direct callers cannot bypass the worker's budget. GET remains cache-only.
 
-One backend generation slot prevents an unbounded inference queue. The complete
-operation has a120second deadline. Transient failures receive at most three
-attempts with increasing two-/four-minute waits; invalid output is not retried.
-Every successful generation or editorial failure also consumes the worker's
-per-run attempt budget. At the limit, cached stories remain readable and the
-receipt reports `EDITORIAL_RUN_LIMIT`, retaining the latest failure if present.
-The source refresh continues; preparation does not. Restart resets this counter,
-so it is not a monetary, daily or account-wide quota.
+One backend generation slot prevents an unbounded inference queue. A complete
+batch has a120second deadline. The Copilot adapter collects complete source/schema
+entries until its configured count or prompt bound is reached; unselected stories
+remain pending. It does not shorten excerpts or omit required reading modes to
+fit more stories. A source that cannot fit alone gets an explicit
+`EDITORIAL_INPUT_TOO_LARGE` failure while smaller siblings can proceed.
 
-With the independent analysis worker, `CopilotJsonClient` owns the shared slot
-and actual-call allowance. Separate worker attempt counters are not additive
-model quotas. Both workers stop on terminal shared-budget exhaustion; analysis
-reports its own pause without erasing prepared narratives. A refresh can still
-collect source metadata while both generation purposes are paused.
+The API owns `.local\editorial-batches` beneath its unchanged content root.
+`input.json` contains the exact context/instructions plus source-keyed requests;
+one CLI invocation receives those contents through the existing explicit prompt
+argument. The model never reads or writes these files and receives no filesystem
+tools. `output.json` holds a batch-ID envelope and the exact extracted final JSON
+text, persisted before validation/cache publication. `state.json` records attempt
+counts, timestamps, successful drafts, errors and the active input/output identity.
+These are real runtime files, not paths mentioned in a model prompt.
+
+Each result must have a known unique `id` and a complete `draft`: Tea, ELI5 and all
+Investor notes/impacts. Missing/invalid entries fail individually; duplicate IDs
+invalidate that ID, not valid siblings. Unknown IDs are rejected and recorded in
+the journal's protocol error. Each accepted draft still passes the existing
+source-anchor/stock gates. `StoryEditorial` rechecks the archived source fingerprint
+immediately before independently saving each valid result in the existing cache.
+An analysis outage, malformed sibling or changed source cannot publish another
+story's draft or erase valid Tea.
+
+Writes use same-directory temporary files, flush-to-disk and replacement, with
+exclusive process ownership. The active batch ID prevents an old output from
+being paired with a newer input. On restart a completed active output is replayed
+without inference; a charged invocation without matching output is an interrupted
+attempt, not proof it never ran. Successful drafts are reused, including when a
+crash occurred before their ordinary cache save. Only missing/failed entries retry,
+after two-/four-minute waits and at most three attempts per unchanged key, including
+invalid JSON/contracts. Persisted state survives process restarts. This is bounded
+single-instance JSON recovery, not a transactional database or a universal
+power-loss guarantee.
+
+The batch count defaults to4, configurable2–8, and the actual prompt bound can
+produce a smaller batch, including one unusually large story. One pending request
+is limited to256 unique keys; the durable journal also retains at most256 keys and
+16,000,000 serialized bytes. Input reads/writes are capped at256,000bytes and output-file
+reads/writes at1,500,000bytes. Full/corrupt/locked storage fails visibly rather than evicting
+retry history, silently dropping stories or resetting files. Journal retirement
+after reaching that finite capacity requires an explicit reviewed maintenance step;
+no automatic retirement is implemented.
+
+`CopilotJsonClient` serializes both inference purposes and reserves each call in an
+explicit durable `Editorial:BudgetPath` before launching. The helper uses
+`.local\copilot-writer\home\call-budget.json`, with `Limit` and `Calls`.
+The historical `MaxPreparationsPerRun` configuration name now selects that total
+allowance, not a restart-renewed counter. Missing, invalid, locked or differently
+configured budgets fail closed. Restart neither restores spent calls nor increases
+the configured allowance. A crash after reservation may conservatively consume a
+call that never launched. This is a local invocation ceiling, not token/cost,
+daily, provider-account or subscription-quota accounting.
+
+An exhausted allowance still permits staging one bounded `input.json` from the
+pending source snapshot for local inspection. Staging precedes the allowance
+check, but creating an active job and incrementing per-key attempts do not.
+The worker then pauses generation once on `EDITORIAL_RUN_LIMIT` (or budget error),
+without repeated job creation or burning story retries. Source/cache refresh
+continues, but does not continuously rewrite that paused inspection input.
+Existing output replay remains available independently of a new-call allowance.
+The December9 controlled upgrade also exercised actual live-data staging:
+the configured four-story ceiling selected two complete inputs within the
+command-line bound. The25,212-byte input was persisted; no output or attempt
+journal was created because the durable allowance remained6/6 consumed.
+Source refresh and cached reading stayed available. This is actual staging,
+not actual multi-story inference: the owner explicitly selected no new calls.
+
+Per-story stock analysis remains enabled by default, preserving the previous
+reader's feature access. Explicit `Editorial:EnableMarketAnalysis=false` (or helper
+`-EnableMarketAnalysis:$false`) disables new analysis, reported as
+`MARKET_ANALYSIS_DISABLED` while compatible cached analyses remain readable.
+The enabled worker waits until every currently collected Tea entry is complete,
+with neither pending nor failed entries. It shares the remaining durable
+allowance; it cannot race ahead of the initial Tea backlog. Already-running optional
+analysis cannot be preempted by a newly arriving source. Analysis failures remain
+separate from Tea publication and do not synthesize stock conclusions.
 
 The cache retains at most256 entries/four MB, with exclusive single-process
 ownership and same-directory replacement. Corruption/permissions failures
@@ -366,7 +433,7 @@ Only the final assistant message is extracted. A completed assistant turn,
 successful terminal result and clean process exit are required; missing records,
 tool requests/events, malformed fields, duplicate final messages and output
 after completion are rejected. The machine envelope is bounded to1,000,000
-characters and narrative content to48,000characters. Other event payloads,
+characters and final batch content to200,000characters. Other event payloads,
 including reasoning and opaque provider metadata, are not application content
 or evidence. The unchanged strict narrative parser and source/impact gates
 then run independently. Nothing strips Markdown, repairs malformed JSON or
@@ -391,13 +458,34 @@ Cancellation/oversized output stops only the adapter's owned process tree.
 From the candidate root, with standalone Copilot installed and already signed in:
 
 ```powershell
-.\tools\start-local-api.ps1 -MaxPreparations 12
+# Migration example: preserve an exhausted six-call allowance, buying no inference.
+.\tools\start-local-api.ps1 -InitializeBudget -MaxPreparations 6 -CallsAlreadyUsed 6 -BatchSize 4
+# Later starts reuse the same spent allowance; never initialize it again.
+.\tools\start-local-api.ps1 -MaxPreparations 6 -BatchSize 4
+# Analysis stays enabled by default, after Tea completes, sharing the allowance.
+# To explicitly opt out for a controlled Tea-only batch: -EnableMarketAnalysis:$false
+# To build/run an isolated candidate path: -ArtifactsPath '.local\batch-reader-api'
 ```
 
 The helper refuses an occupied5100port, builds into ignored isolated artifacts
 and preserves the archive's original contentRoot. It does not install a CLI,
-model or inference server. The default twelve attempts are a deliberate local
-budget, not a promise of twelve accepted stories. The qualified review used six.
+model or inference server. `-InitializeBudget` refuses an existing file; omission
+refuses a missing file. First initialization also requires an explicit
+`-CallsAlreadyUsed` value reconciled by the operator against the previous worker.
+It must not exceed the chosen limit; zero is never assumed automatically.
+Neither switching binaries nor initialization renews account quota or authorizes
+an increase to the previously reviewed allowance.
+For the actual December9 switch, only the identified owned5100 API was stopped.
+Its archive and both caches were copied to a new ignored recovery directory
+before the qualified batch build started against the same content root.
+Process health and staged-input receipts were read back; the3101 reader was
+not restarted or rebuilt in place. The complete backend suite passed110 cases,
+including23 focused batch cases, and solution formatting passed. Fake
+`ICopilotCommand` tests exercise real file persistence, validation, independent
+publication and restart reuse; they are not a real CLI subprocess or a model
+quality/latency measurement.
+The default twelve invocations are a deliberate local ceiling, not a promise
+of twelve accepted stories or batches. The earlier qualified single-story review used six.
 `auto` uses the working `balance` tier; the service rejected the documented
 `efficiency` tier during discovery. This is dated observed behavior, not a
 universal capability claim.
@@ -567,6 +655,28 @@ has not been rebuilt or qualified with the new Copilot adapter.
 | AI-11 | https://www.nse.in/static/products-services/indices-nifty50-index; https://www.bseindices.com/indices/IndexArchiveData.html | Official indexed Nifty50 description and BSE Indices page metadata identify index references. Direct NSE body requests timed out; no prices, full index data or redistribution permission were obtained |
 | AI-12 | December9 owner HPE/Gen-Z correction; EditorialTests.cs, ai-editorial.test.ts, reader.spec.ts; actual HPE/ADB/SAT probes | Explicit project voice and mode boundary, negative structural cases and bounded agent review; not human acceptance or universal semantic quality |
 | AI-13 | Application/MarketAnalysis.cs; Infrastructure/CopilotMarketAnalyzer.cs, NseInstrumentDirectory.cs, JsonMarketAnalysisCache.cs; Api/MarketAnalysisWorker.cs; MarketAnalysisTests.cs; frontend lib/market-analysis.ts | Independent conditional discovery, exact identity/anchor/condition gates, separate bounded state/cache, shared call budget and failure isolation; not verified economic exposure |
+| AI-14 | Infrastructure/CopilotBatchStore.cs, AtomicJson.cs, CopilotEditorialWriter.cs; Application/EditorialContracts.cs, PreparedNews.cs; Api/NewsPreparationWorker.cs; CopilotBatchTests.cs, PreparedNewsTests.cs, ApiTests.cs; tools/start-local-api.ps1 | API-owned bounded input/output files, independent result admission, restart replay/retry ceilings and durable shared allowance; simulated command transport, not a new live Copilot qualification |
+
+The bounded-batch change was checked with110passing backend tests using the new
+isolated `--artifacts-path .local\batch-validation-20261209-2238` beneath the candidate.
+Focused cases cover multiple stories in one prompt, bounded overflow, partial
+success, duplicate/unknown IDs, restart replay before cache admission, missing/failed
+retry isolation, corruption/ownership failure, oversized sources, source changes,
+missing budgets and refused implicit allowance increases. A file-flow regression
+executes the real archive, writer, input/output/journal persistence, validation,
+editorial cache and prepared publication paths with a fake `ICopilotCommand`, then
+reopens their persisted files with an exhausted one-call budget. It admits the valid
+sibling, withholds invalid/missing siblings and launches no further fake command
+on restart. This is not a real CLI subprocess or hosted inference qualification.
+API regressions verify analysis is enabled when configuration is omitted and is
+disabled only by explicit opt-out. The startup helper passed PowerShell parsing
+and isolated parameter-default/opt-out checks; solution-wide
+`dotnet format --verify-no-changes --no-restore` passed after formatting owned tests.
+The exhausted six-of-six regression stages an input file without a command,
+output, active job or retry entry. A fast-clock host regression verifies the
+paused worker does not repeatedly submit work or mark pending stories failed.
+No Copilot invocation, live API restart, live-data migration
+or new model-output quality assessment was performed for this change.
 | AI-14 | EditorialContracts.cs, OpenAiEditorialWriter.cs, ai-editorial.ts, story-content.tsx and affected tests; December9 owner ELI5/master-prompt correction | Required independent ELI5 and stronger v10 voice; old-wire compatibility does not waive new publication; no guarantee of humour or entailment |
 | AI-15 | https://archives.nseindia.com/content/equities/EQUITY_L.csv; https://www.dynamatics.com/aerospace.aspx; https://mtar.in/aerospace/; reviewed December9 | Exact NSE identities and broad company aerospace capabilities; not AKSI orders, relationships, material effects or public redistribution clearance |
 

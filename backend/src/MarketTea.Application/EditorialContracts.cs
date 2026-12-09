@@ -32,6 +32,15 @@ public interface IEditorialCache
     Task SaveAsync(EditorialEntry entry, CancellationToken token);
 }
 
+public sealed record EditorialBatchItem(string Id, SourceArticle Article, IReadOnlyList<ListedStock> Stocks);
+public sealed record EditorialBatchResult(string Id, NarrativeDraft? Draft, EditorialException? Error);
+public sealed record EditorialPreparationResult(SourceArticle Article, EditorialState? State, EditorialException? Error);
+
+public interface IEditorialBatchWriter
+{
+    Task<IReadOnlyList<EditorialBatchResult>> WriteBatchAsync(IReadOnlyList<EditorialBatchItem> items, CancellationToken token);
+}
+
 public sealed class EditorialException(string code, string message, int statusCode = 503, Exception? inner = null)
     : Exception(message, inner)
 {
@@ -46,6 +55,60 @@ public sealed class StoryEditorial(IStoryArchive archive, IEditorialWriter write
     private readonly SemaphoreSlim generation = new(1, 1);
     public bool IsConfigured => writer.IsConfigured;
     public string KeyFor(SourceArticle article) => Fingerprint(article, writer.ProviderIdentity, writer.Model, writer.Revision);
+    public bool SupportsBatches => writer is IEditorialBatchWriter;
+
+    public async Task<IReadOnlyList<EditorialPreparationResult>> PrepareBatchAsync(
+        IReadOnlyList<SourceArticle> articles, CancellationToken token)
+    {
+        if (writer is not IEditorialBatchWriter batch) throw new InvalidOperationException("Writer does not support batches.");
+        await generation.WaitAsync(token);
+        try
+        {
+            var requests = new List<EditorialBatchItem>();
+            var results = new List<EditorialPreparationResult>();
+            foreach (var article in articles)
+            {
+                try
+                {
+                    var existing = await ReadAsync(article.Url.AbsoluteUri, false, token);
+                    if (existing?.Editorial?.Key == KeyFor(article))
+                        results.Add(new(article, existing, null));
+                    else if (string.IsNullOrWhiteSpace(article.Excerpt) || article.Publisher is null || article.FeedUrl is null)
+                        results.Add(new(article, null, new("EDITORIAL_INSUFFICIENT_SOURCE", "No usable publisher excerpt.")));
+                    else requests.Add(new(KeyFor(article), article, ListedStocks.Match(article)));
+                }
+                catch (EditorialException error) { results.Add(new(article, null, error)); }
+            }
+            if (requests.Count == 0) return results;
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+            deadline.CancelAfter(TimeSpan.FromSeconds(120));
+            IReadOnlyList<EditorialBatchResult> written;
+            try { written = await batch.WriteBatchAsync(requests, deadline.Token); }
+            catch (OperationCanceledException error) when (!token.IsCancellationRequested)
+            {
+                throw new EditorialException("EDITORIAL_TIMEOUT", "The batch writer exceeded its time limit.", inner: error);
+            }
+            foreach (var result in written)
+            {
+                var request = requests.Single(item => item.Id == result.Id);
+                try
+                {
+                    if (result.Error is not null) throw result.Error;
+                    if (result.Draft is null) continue;
+                    EditorialValidation.Validate(result.Draft, request.Article, request.Stocks);
+                    var stored = await archive.FindAsync(request.Article.Url.AbsoluteUri, token);
+                    if (stored is null || KeyFor(stored.Article) != request.Id)
+                        throw new EditorialException("EDITORIAL_SOURCE_CHANGED", "Source changed before batch publication.");
+                    var entry = new EditorialEntry(request.Id, writer.Model, writer.Revision, PromptVersion, clock.GetUtcNow(), result.Draft);
+                    await cache.SaveAsync(entry, token);
+                    results.Add(new(request.Article, new("ready", true, request.Stocks, entry), null));
+                }
+                catch (EditorialException error) { results.Add(new(request.Article, null, error)); }
+            }
+            return results;
+        }
+        finally { generation.Release(); }
+    }
 
     public async Task<EditorialState?> ReadAsync(string url, bool generate, CancellationToken token)
     {

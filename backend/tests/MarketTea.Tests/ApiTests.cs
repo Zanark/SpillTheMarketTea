@@ -165,10 +165,65 @@ public sealed class ApiTests
         Assert.Equal(1, ((StubWriter)app.Services.GetRequiredService<IEditorialWriter>()).Calls);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Host_uses_batches_and_preserves_analysis_by_default_unless_explicitly_disabled(bool enableAnalysis)
+    {
+        var writer = new StubBatchWriter();
+        await using var app = CreateApp(false, seeded: false, articleCount: 2, limit: 1).WithWebHostBuilder(builder =>
+        {
+            if (!enableAnalysis) builder.UseSetting("Editorial:EnableMarketAnalysis", "false");
+            builder.UseSetting("Editorial:Provider", "copilot-cli")
+                .UseSetting("Editorial:BudgetPath", Path.Combine(Directory.GetCurrentDirectory(), ".local", "unused-stub-budget.json"))
+                .ConfigureServices(services =>
+                {
+                    services.RemoveAll<IEditorialWriter>();
+                    services.AddSingleton<IEditorialWriter>(writer);
+                });
+        });
+        _ = app.Server;
+        var prepared = app.Services.GetRequiredService<PreparedNews>();
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        while ((await prepared.ReadAsync(deadline.Token)).Source.Articles.Count < 2)
+            await Task.Delay(10, deadline.Token);
+        Assert.Equal(1, writer.BatchCalls);
+        Assert.Equal(enableAnalysis, app.Services.GetServices<Microsoft.Extensions.Hosting.IHostedService>()
+            .Any(service => service is MarketAnalysisWorker));
+    }
+
+    [Fact]
+    public async Task Exhausted_batch_worker_pauses_without_repeated_jobs_or_per_story_failures()
+    {
+        var writer = new StubBatchWriter { Exhausted = true };
+        await using var app = CreateApp(false, seeded: false, articleCount: 2).WithWebHostBuilder(builder =>
+            builder.UseSetting("Editorial:Provider", "copilot-cli")
+                .UseSetting("Editorial:EnableMarketAnalysis", "false")
+                .UseSetting("Editorial:BudgetPath", Path.Combine(Directory.GetCurrentDirectory(), ".local", "unused-stub-budget.json"))
+                .ConfigureServices(services =>
+                {
+                    services.RemoveAll<IEditorialWriter>();
+                    services.AddSingleton<IEditorialWriter>(writer);
+                    services.RemoveAll<TimeProvider>();
+                    services.AddSingleton<TimeProvider, FastClock>();
+                }));
+        _ = app.Server;
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        while (writer.BatchCalls == 0) await Task.Delay(10, deadline.Token);
+        await Task.Delay(150, deadline.Token);
+        Assert.Equal(1, writer.BatchCalls);
+        var snapshot = await app.Services.GetRequiredService<PreparedNews>().ReadAsync(deadline.Token);
+        Assert.Equal(2, snapshot.Preparation.Pending);
+        Assert.Equal(0, snapshot.Preparation.Failed);
+        Assert.Equal("EDITORIAL_RUN_LIMIT", snapshot.Preparation.LastError!.Code);
+    }
+
     [Fact]
     public async Task Direct_generation_cannot_bypass_the_Copilot_preparation_limit()
     {
-        await using var app = CreateApp(false).WithWebHostBuilder(builder => builder.UseSetting("Editorial:Provider", "copilot-cli"));
+        await using var app = CreateApp(false).WithWebHostBuilder(builder =>
+            builder.UseSetting("Editorial:Provider", "copilot-cli")
+                .UseSetting("Editorial:BudgetPath", Path.Combine(Directory.GetCurrentDirectory(), ".local", "unused-stub-budget.json")));
         using var client = app.CreateClient();
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/editorial?url=https%3A%2F%2Fexample.com%2Fa");
         request.Headers.Add("Origin", "http://127.0.0.1:3101");
@@ -251,6 +306,13 @@ public sealed class ApiTests
     {
         public override DateTimeOffset GetUtcNow() => new(2026, 12, 8, 8, 0, 0, TimeSpan.Zero);
     }
+    private sealed class FastClock : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => new FixedClock().GetUtcNow();
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) =>
+            TimeProvider.System.CreateTimer(callback, state, TimeSpan.FromMilliseconds(10),
+                period == Timeout.InfiniteTimeSpan ? period : TimeSpan.FromMilliseconds(10));
+    }
     private sealed class StubMarketAnalyzer : IMarketAnalyzer
     {
         public bool IsConfigured => true;
@@ -285,6 +347,24 @@ public sealed class ApiTests
         {
             Calls++;
             return Task.FromResult(Draft());
+        }
+    }
+    private sealed class StubBatchWriter : IEditorialWriter, IEditorialBatchWriter
+    {
+        public bool IsConfigured => true;
+        public string Model => "isolated-api-model";
+        public string Revision => "isolated-api-revision";
+        public string ProviderIdentity => "isolated-api-provider";
+        public int BatchCalls { get; private set; }
+        public bool Exhausted { get; init; }
+        public Task<NarrativeDraft> WriteAsync(SourceArticle article, IReadOnlyList<ListedStock> stocks, CancellationToken token) =>
+            throw new InvalidOperationException("The batch worker must not use the single-story path.");
+        public Task<IReadOnlyList<EditorialBatchResult>> WriteBatchAsync(IReadOnlyList<EditorialBatchItem> items, CancellationToken token)
+        {
+            BatchCalls++;
+            if (Exhausted) throw new EditorialException("EDITORIAL_RUN_LIMIT", "Isolated exhausted budget.");
+            return Task.FromResult<IReadOnlyList<EditorialBatchResult>>(items.Select(item =>
+                new EditorialBatchResult(item.Id, StubWriter.Draft(), null)).ToArray());
         }
     }
     private sealed class MemoryEditorialCache : IEditorialCache

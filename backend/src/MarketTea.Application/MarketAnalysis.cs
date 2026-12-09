@@ -43,7 +43,7 @@ public sealed class MarketAnalysis(IStoryArchive archive, IMarketAnalyzer analyz
     private readonly ConcurrentDictionary<string, PreparationIssue> failures = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim generation = new(1, 1);
     private PreparationIssue? paused;
-    public void Pause() => paused = new("MARKET_ANALYSIS_RUN_LIMIT",
+    public void Pause(PreparationIssue? reason = null) => paused = reason ?? new("MARKET_ANALYSIS_RUN_LIMIT",
         "Backend market analysis is paused at this run's call limit. Completed Tea and cached analyses remain readable.");
     public string KeyFor(SourceArticle article) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
         JsonSerializer.Serialize(new

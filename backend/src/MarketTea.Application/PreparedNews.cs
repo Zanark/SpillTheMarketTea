@@ -9,6 +9,41 @@ public sealed record PreparedSnapshot(NewsSnapshot Source, IReadOnlyDictionary<s
 
 public sealed class PreparedNews(StoryEditorial editorial, TimeProvider clock)
 {
+    public bool SupportsBatches => editorial.SupportsBatches;
+
+    public async Task<bool> PrepareBatchAsync(CancellationToken token)
+    {
+        SourceArticle[] articles;
+        lock (gate)
+        {
+            if (sourceFailure is not null || storageFailure is not null || !editorial.IsConfigured) return false;
+            articles = current?.Articles.Where(item => !completed.ContainsKey(item.Url.AbsoluteUri)
+                && (!attempts.TryGetValue(item.Url.AbsoluteUri, out var attempt)
+                    || (attempt.Count < 3 && clock.GetUtcNow() >= attempt.TriedAt.AddMinutes(2 * attempt.Count)))).ToArray() ?? [];
+        }
+        if (articles.Length == 0) return false;
+        var results = await editorial.PrepareBatchAsync(articles, token);
+        lock (gate)
+        {
+            foreach (var result in results)
+            {
+                var url = result.Article.Url.AbsoluteUri;
+                var key = editorial.KeyFor(result.Article);
+                if (current?.Articles.Any(item => item.Url == result.Article.Url && editorial.KeyFor(item) == key) != true) continue;
+                if (result.State?.Editorial?.Key == key)
+                {
+                    completed[url] = result.State;
+                    attempts.Remove(url);
+                }
+                else if (result.Error is not null)
+                {
+                    var count = attempts.TryGetValue(url, out var previous) ? previous.Count + 1 : 1;
+                    attempts[url] = new(key, count, clock.GetUtcNow(), result.Error);
+                }
+            }
+        }
+        return results.Count != 0;
+    }
     private sealed record Attempt(string Key, int Count, DateTimeOffset TriedAt, EditorialException Error);
     private readonly object gate = new();
     private readonly TaskCompletionSource initialized = new(TaskCreationOptions.RunContinuationsAsynchronously);

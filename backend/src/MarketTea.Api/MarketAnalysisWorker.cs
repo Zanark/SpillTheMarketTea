@@ -11,6 +11,11 @@ public sealed class MarketAnalysisWorker(PreparedNews prepared, MarketAnalysis a
             try
             {
                 var snapshot = await prepared.ReadAsync(stoppingToken);
+                if (prepared.SupportsBatches && (snapshot.Preparation.Pending > 0 || snapshot.Preparation.Failed > 0))
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(5), clock, stoppingToken);
+                    continue;
+                }
                 foreach (var article in snapshot.Source.Articles)
                 {
                     var state = await analysis.ReadAsync(article.Url.AbsoluteUri, false, stoppingToken);

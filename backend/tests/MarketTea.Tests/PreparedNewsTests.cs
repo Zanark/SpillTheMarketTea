@@ -16,6 +16,49 @@ public sealed class PreparedNewsTests
     };
 
     [Fact]
+    public async Task Batch_publishes_valid_siblings_independently_and_reuses_the_normal_cache()
+    {
+        var second = Article with { Url = new("https://www.livemint.com/test-only-batch-second") };
+        using var fixture = new Fixture(Article, second);
+        fixture.Writer.Run = (article, _) => Task.FromResult(article.Url == Article.Url
+            ? Draft(article) with { Eli5 = null } : Draft(article));
+        await fixture.Prepared.RefreshAsync(fixture.Snapshot(), default);
+        Assert.True(await fixture.Prepared.PrepareBatchAsync(default));
+        var snapshot = await fixture.Prepared.ReadAsync(default);
+        Assert.Equal(second.Url, Assert.Single(snapshot.Source.Articles).Url);
+        Assert.Equal(1, snapshot.Preparation.Failed);
+        Assert.Equal("EDITORIAL_INVALID_OUTPUT", snapshot.Preparation.LastError!.Code);
+        var cached = await fixture.Editorial.ReadAsync(second.Url.AbsoluteUri, false, default);
+        Assert.NotNull(cached!.Editorial);
+        Assert.Equal(1, fixture.Writer.BatchCalls);
+        var restarted = new PreparedNews(fixture.Editorial, fixture.Clock);
+        await restarted.RefreshAsync(fixture.Snapshot(), default);
+        Assert.Equal(second.Url, Assert.Single((await restarted.ReadAsync(default)).Source.Articles).Url);
+    }
+
+    [Fact]
+    public async Task Source_changed_during_batch_is_not_cached_or_published_but_its_sibling_is()
+    {
+        var second = Article with { Url = new("https://www.livemint.com/test-only-batch-second") };
+        using var fixture = new Fixture(Article, second);
+        fixture.Writer.Run = async (article, _) =>
+        {
+            if (article.Url == Article.Url)
+                await fixture.Archive.SaveAsync(fixture.Snapshot() with
+                {
+                    Articles = [Article with { Excerpt = "The isolated Indian company corrected this report." }, second]
+                }, default);
+            return Draft(article);
+        };
+        await fixture.Prepared.RefreshAsync(fixture.Snapshot(), default);
+        await fixture.Prepared.PrepareBatchAsync(default);
+        var snapshot = await fixture.Prepared.ReadAsync(default);
+        Assert.Equal(second.Url, Assert.Single(snapshot.Source.Articles).Url);
+        Assert.Equal("EDITORIAL_SOURCE_CHANGED", snapshot.Preparation.LastError!.Code);
+        Assert.Null((await fixture.Editorial.ReadAsync(Article.Url.AbsoluteUri, false, default))!.Editorial);
+    }
+
+    [Fact]
     public async Task Reads_never_generate_and_only_completed_validated_stories_are_published()
     {
         using var fixture = new Fixture(Article);
@@ -165,13 +208,21 @@ public sealed class PreparedNewsTests
         public DateTimeOffset Now { get; set; } = DateTimeOffset.UtcNow;
         public override DateTimeOffset GetUtcNow() => Now;
     }
-    private sealed class Writer : IEditorialWriter
+    private sealed class Writer : IEditorialWriter, IEditorialBatchWriter
     {
         public bool IsConfigured => true;
         public string Model => "isolated-model";
         public string Revision => "isolated-revision";
         public string ProviderIdentity => "isolated-provider";
         public int Calls { get; private set; }
+        public int BatchCalls { get; private set; }
+        public async Task<IReadOnlyList<EditorialBatchResult>> WriteBatchAsync(IReadOnlyList<EditorialBatchItem> items, CancellationToken token)
+        {
+            BatchCalls++;
+            var results = new List<EditorialBatchResult>();
+            foreach (var item in items) results.Add(new(item.Id, await Run(item.Article, token), null));
+            return results;
+        }
         public Func<SourceArticle, CancellationToken, Task<NarrativeDraft>> Run { get; set; } =
             (article, _) => Task.FromResult(Draft(article));
         public Task<NarrativeDraft> WriteAsync(SourceArticle article, IReadOnlyList<ListedStock> stocks, CancellationToken token)

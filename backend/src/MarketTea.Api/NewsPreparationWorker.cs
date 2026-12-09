@@ -10,6 +10,7 @@ public sealed class NewsPreparationWorker(IServiceScopeFactory scopes, PreparedN
         var nextSourceCheck = DateTimeOffset.MinValue;
         var attempts = 0;
         var limitReported = false;
+        var batchPaused = false;
         while (!stoppingToken.IsCancellationRequested)
         {
             var delay = TimeSpan.FromSeconds(5);
@@ -22,7 +23,11 @@ public sealed class NewsPreparationWorker(IServiceScopeFactory scopes, PreparedN
                     await prepared.RefreshAsync(snapshot, stoppingToken);
                     nextSourceCheck = clock.GetUtcNow().AddMinutes(1);
                 }
-                if (attempts < options.MaxPreparationsPerRun)
+                if (prepared.SupportsBatches)
+                {
+                    if (!batchPaused && await prepared.PrepareBatchAsync(stoppingToken)) delay = TimeSpan.FromSeconds(1);
+                }
+                else if (attempts < options.MaxPreparationsPerRun)
                 {
                     try
                     {
@@ -48,6 +53,11 @@ public sealed class NewsPreparationWorker(IServiceScopeFactory scopes, PreparedN
             catch (EditorialException error)
             {
                 logger.LogWarning(error, "Story withheld from publication: {Code}", error.Code);
+                if (prepared.SupportsBatches && error.Code is "EDITORIAL_RUN_LIMIT" or "EDITORIAL_BUDGET_ERROR")
+                {
+                    prepared.Pause(new(error.Code, error.Message));
+                    batchPaused = true;
+                }
                 delay = TimeSpan.FromSeconds(30);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
