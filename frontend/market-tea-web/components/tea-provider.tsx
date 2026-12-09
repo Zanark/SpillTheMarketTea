@@ -108,8 +108,8 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (market === "IN" && ready && !loading && now >= nextRefreshAt && document.visibilityState === "visible"
-      && (error || (feed?.stories.length === 0 && (feed.preparation?.pending ?? 0) > 0))) refresh();
-  }, [market, ready, loading, now, nextRefreshAt, error, feed, refresh]);
+      && feed?.stories.length === 0 && (feed.preparation?.pending ?? 0) > 0) refresh();
+  }, [market, ready, loading, now, nextRefreshAt, feed, refresh]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

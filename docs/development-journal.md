@@ -2,6 +2,51 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-09 - The model answered correctly; the terminal broke its answer
+
+The next instruction was practical: park local models, use Copilot for now,
+push the work first, and remove what had been installed. I pushed the ready-first
+checkpoint as `ebc0dc9` before touching the native installation. Then I removed
+the exact owned runtime and remaining model directories:4.44GiB across57files.
+The source archive and generated-story cache survived unchanged through cleanup.
+The native research stayed in source; the running model did not.
+
+Copilot authenticated through the existing OS keychain after the new private
+profile was given only the existing account selectors. That success was useful,
+but it did not mean a story could be delivered. The first news attempts failed.
+Looking at the actual model-visible message showed that my stdin assumption
+was wrong: the ordinary prompt had not brought the schema and source with it.
+I changed the input to one explicit, bounded argument instead of guessing at
+what the model had received.
+
+The next failure was more surprising. Copilot's own event log contained a
+complete, valid story, while the app still rejected invalid JSON. Its
+human-readable terminal output had wrapped long lines inside quoted strings.
+The model's answer and the bytes consumed by the application were not the same
+thing. Stripping line breaks would have hidden that boundary problem and risked
+changing evidence. The fix was to consume the CLI's machine event stream and
+require a finished final message, completed turn and successful result before
+running the existing strict story validation.
+
+The corrected run finally prepared six real stories without failures. The
+reader opened and advanced completed Tea without asking the writer to do more
+work. Investor Mode retained the original excerpt, and the new receipt made
+an important tradeoff clear: the app is local, but Copilot inference is remote
+and uses the account's quota. After six attempts the worker paused visibly in
+the receipts rather than spending indefinitely. A restart resets that budget;
+it is not a daily or monetary cap.
+
+The final backend gate passed77tests, with49frontend unit tests, lint/types and
+five affected browser cases. An additional browser session used actual news,
+not fixture responses, checked the first two stories and original excerpt,
+and inspected desktop and320px views without page errors or writer calls.
+Earlier selector ambiguities had been corrected separately; that is not
+retrospectively one clean full-suite run. The six generated stories were also
+compared with their supplied source text. That small check does not settle
+the larger question of writing quality or factual reliability, and the owner
+has not accepted the voice. The local Copilot path now works; broad review,
+hosting rights/costs and refreshed PDF editions remain separate work.
+
 ## 2026-12-09 - The story should be ready before the reader arrives
 
 The owner sent the part of the reader that still defeated its purpose: the

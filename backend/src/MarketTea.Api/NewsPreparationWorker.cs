@@ -1,11 +1,15 @@
 using MarketTea.Application;
 
-public sealed class NewsPreparationWorker(IServiceScopeFactory scopes, PreparedNews prepared, TimeProvider clock,
+public sealed record NewsPreparationOptions(int MaxPreparationsPerRun);
+
+public sealed class NewsPreparationWorker(IServiceScopeFactory scopes, PreparedNews prepared, TimeProvider clock, NewsPreparationOptions options,
     ILogger<NewsPreparationWorker> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var nextSourceCheck = DateTimeOffset.MinValue;
+        var attempts = 0;
+        var limitReported = false;
         while (!stoppingToken.IsCancellationRequested)
         {
             var delay = TimeSpan.FromSeconds(5);
@@ -18,7 +22,22 @@ public sealed class NewsPreparationWorker(IServiceScopeFactory scopes, PreparedN
                     await prepared.RefreshAsync(snapshot, stoppingToken);
                     nextSourceCheck = clock.GetUtcNow().AddMinutes(1);
                 }
-                if (await prepared.PrepareNextAsync(stoppingToken)) delay = TimeSpan.FromSeconds(1);
+                if (attempts < options.MaxPreparationsPerRun)
+                {
+                    try
+                    {
+                        if (await prepared.PrepareNextAsync(stoppingToken))
+                        {
+                            attempts++;
+                            delay = TimeSpan.FromSeconds(1);
+                        }
+                    }
+                    catch (EditorialException)
+                    {
+                        attempts++;
+                        throw;
+                    }
+                }
             }
             catch (SourceUnavailableException error)
             {
@@ -34,6 +53,14 @@ public sealed class NewsPreparationWorker(IServiceScopeFactory scopes, PreparedN
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
                 break;
+            }
+            if (attempts >= options.MaxPreparationsPerRun && !limitReported)
+            {
+                prepared.Pause(new("EDITORIAL_RUN_LIMIT",
+                    $"Preparation paused at this API run's {options.MaxPreparationsPerRun}-attempt limit to bound Copilot usage. Completed Tea remains readable; review the budget before restarting preparation."));
+                logger.LogWarning("Preparation paused at this API run's {Limit}-attempt limit. Cached stories remain readable; further Copilot use requires a reviewed restart/budget change.",
+                    options.MaxPreparationsPerRun);
+                limitReported = true;
             }
             try { await Task.Delay(delay, clock, stoppingToken); }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }

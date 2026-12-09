@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { classify, fetchFeed, filterStories, isStale, parseFeed, parseSeenAt, safeSourceUrl } from "../../lib/news";
 import { RSS_CATALOG_URL, RSS_SOURCES } from "../../lib/rss-sources";
+import { withPreparedEditorial } from "../fixtures/prepared";
 
 const now = Date.parse("2026-12-08T08:00:00Z");
 // Isolated test metadata; never imported by application code or exported as news.
@@ -43,6 +44,30 @@ describe("source metadata boundary", () => {
     const mock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("x".repeat(1_000_001)));
     try { await expect(fetchFeed(new AbortController().signal)).rejects.toThrow("exceeded"); }
     finally { mock.mockRestore(); }
+  });
+  it("accepts embedded completed Tea and keeps preparation failures out of the story list", () => {
+    const prepared = withPreparedEditorial(article);
+    const preparation = { pending: 2, failed: 1, lastError: { code: "EDITORIAL_TIMEOUT", message: "No partial story was published." } };
+    const result = parseFeed({ articles: [prepared], preparation, receivedAt: "2026-12-08T07:58:00Z", skipped: 0,
+      source: "GDELT DOC 2.0", dataStatus: "indexed-news-not-guaranteed-realtime" }, now, true);
+    expect(result.stories[0].editorial?.editorial?.draft.happened.text).toBe(article.title);
+    expect(result.preparation).toEqual(preparation);
+    expect(result.stories).toHaveLength(1);
+  });
+  it("rejects unfinished published stories, mismatched source anchors and malformed preparation receipts", () => {
+    const prepared = withPreparedEditorial(article);
+    const payload = { articles: [prepared], preparation: { pending: 0, failed: 0, lastError: null },
+      receivedAt: "2026-12-08T07:58:00Z", skipped: 0, source: "GDELT DOC 2.0",
+      dataStatus: "indexed-news-not-guaranteed-realtime" };
+    expect(() => parseFeed({ ...payload, articles: [article] }, now, true)).toThrow("unfinished");
+    expect(() => parseFeed({ ...payload, articles: [{ ...prepared,
+      editorial: { status: "not-generated", configured: true, stocks: [], editorial: null } }] }, now, true)).toThrow("unfinished");
+    expect(() => parseFeed({ ...payload, articles: [{ ...prepared, title: "An entirely different isolated report" }] }, now, true)).toThrow("invalid evidence receipt");
+    for (const preparation of [
+      { pending: -1, failed: 0, lastError: null },
+      { pending: 0, failed: 251, lastError: null },
+      { pending: 0, failed: 1, lastError: { code: "bad code", message: "Failure" } },
+    ]) expect(() => parseFeed({ ...payload, preparation }, now, true)).toThrow("invalid preparation receipt");
   });
   it("preserves publisher excerpts, publication and observation times with explicit partial-feed receipts", () => {
     const publisherArticle = { ...article, url: "https://www.livemint.com/test", publishedAt: "2026-12-08T06:00:00Z",

@@ -128,11 +128,41 @@ public sealed class ApiTests
         Assert.Equal(1, ((StubWriter)app.Services.GetRequiredService<IEditorialWriter>()).Calls);
     }
 
-    private static WebApplicationFactory<Program> CreateApp(bool fail, bool seeded = true) =>
+    [Fact]
+    public async Task Preparation_limit_stops_new_calls_but_preserves_completed_news()
+    {
+        await using var app = CreateApp(false, seeded: false, articleCount: 2, limit: 1);
+        _ = app.Server;
+        var prepared = app.Services.GetRequiredService<PreparedNews>();
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        while ((await prepared.ReadAsync(deadline.Token)).Source.Articles.Count == 0)
+            await Task.Delay(10, deadline.Token);
+        await Task.Delay(1200, deadline.Token);
+        var snapshot = await prepared.ReadAsync(deadline.Token);
+        Assert.Single(snapshot.Source.Articles);
+        Assert.Equal(1, snapshot.Preparation.Pending);
+        Assert.Equal("EDITORIAL_RUN_LIMIT", snapshot.Preparation.LastError!.Code);
+        Assert.Equal(1, ((StubWriter)app.Services.GetRequiredService<IEditorialWriter>()).Calls);
+    }
+
+    [Fact]
+    public async Task Direct_generation_cannot_bypass_the_Copilot_preparation_limit()
+    {
+        await using var app = CreateApp(false).WithWebHostBuilder(builder => builder.UseSetting("Editorial:Provider", "copilot-cli"));
+        using var client = app.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/editorial?url=https%3A%2F%2Fexample.com%2Fa");
+        request.Headers.Add("Origin", "http://127.0.0.1:3101");
+        request.Headers.Add("X-Market-Tea-Editorial", "1");
+        using var response = await client.SendAsync(request);
+        Assert.Equal(HttpStatusCode.MethodNotAllowed, response.StatusCode);
+        Assert.Equal(0, ((StubWriter)app.Services.GetRequiredService<IEditorialWriter>()).Calls);
+    }
+
+    private static WebApplicationFactory<Program> CreateApp(bool fail, bool seeded = true, int articleCount = 1, int limit = 12) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.ConfigureServices(services =>
         {
             services.RemoveAll<INewsSource>();
-            services.AddSingleton<INewsSource>(new StubSource(fail));
+            services.AddSingleton<INewsSource>(new StubSource(fail, articleCount));
             services.RemoveAll<IStoryArchive>();
             services.AddSingleton<IStoryArchive, MemoryArchive>();
             services.RemoveAll<TimeProvider>();
@@ -141,6 +171,8 @@ public sealed class ApiTests
             services.AddSingleton<IEditorialWriter, StubWriter>();
             services.RemoveAll<IEditorialCache>();
             services.AddSingleton<IEditorialCache>(new MemoryEditorialCache(seeded));
+            services.RemoveAll<NewsPreparationOptions>();
+            services.AddSingleton(new NewsPreparationOptions(limit));
         }));
 
     [Fact]
@@ -172,7 +204,7 @@ public sealed class ApiTests
             Task.FromResult(entries.GetValueOrDefault(url));
     }
 
-    private sealed class StubSource(bool fail) : INewsSource
+    private sealed class StubSource(bool fail, int count) : INewsSource
     {
         public static readonly SourceArticle Article = new("Isolated Indian company earnings headline",
             new Uri("https://example.com/a"), new DateTimeOffset(2026, 12, 8, 7, 0, 0, TimeSpan.Zero))
@@ -185,7 +217,10 @@ public sealed class ApiTests
         {
             if (fail) throw new SourceUnavailableException("SOURCE_RATE_LIMITED", "Isolated test rate limit");
             return Task.FromResult(new NewsSnapshot(
-                [Article],
+                Enumerable.Range(0, count).Select(index => Article with
+                {
+                    Url = index == 0 ? Article.Url : new Uri($"https://example.com/isolated-{index}")
+                }).ToArray(),
                 new DateTimeOffset(2026, 12, 8, 8, 0, 0, TimeSpan.Zero), 0));
         }
     }

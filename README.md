@@ -38,11 +38,21 @@ Set-Location C:\devdesk\homedesk\SpillTheMarketTea\.local\swipe-reader-candidate
 npm run dev:review
 ```
 
-**Writer migration in progress, December9:** the owner has parked local-model
-inference and selected Copilot for this personal local app. Do not start or
-download llama.cpp/Qwen. The existing native startup helpers are historical
-research, not the current recommended startup. Copilot startup will be documented
-after its adapter is implemented and verified.
+In a separate terminal, start the Copilot-backed API if port5100 is not already
+owned:
+
+```powershell
+.\tools\start-local-api.ps1 -MaxPreparations 12
+```
+
+This requires installed standalone Copilot CLI and an existing signed-in account.
+The helper uses an ignored isolated profile and the OS keychain; it does not
+copy credentials or change global sign-ins. Generation runs remotely and uses
+your Copilot quota. The limit counts attempts per API run, not daily/account-wide
+spend; restarting resets it. Completed Tea is persisted and reused. Preparation
+pauses at the limit, with the reason in Investor Mode's receipts.
+**Local models are parked:** the owned llama.cpp installation and Qwen weights
+were removed. Do not download/start them; their source helper is historical.
 
 Open **http://127.0.0.1:3101/**. Do not start a second server if this URL already
 responds. This is the URL kept current while development continues; the original
@@ -89,10 +99,12 @@ The owner's later storytelling correction permits a server-side AI writer.
 **The current direction is Copilot-backed preparation before publication**,
 not making a reader wait for inference. The new backend worker publishes only
 completed, contract-validated Tea and embeds it in the news response. Browser
-rendering no longer starts generation. This is an in-progress checkpoint:
-backend66tests and frontend47unit/lint/type checks passed; the browser fixtures
-still need migration and the Copilot adapter is not yet implemented. Earlier
-native-model findings are retained as history, not the selected current runtime.
+rendering no longer starts generation. The December9 Copilot run prepared six
+actual stories with zero failures, then paused at its six-attempt review budget.
+An unintercepted browser opened and advanced completed Tea without writer
+requests; original excerpts and remote-Copilot receipts were checked at320px.
+This establishes local delivery, not broad factual reliability or acceptance
+of the writing voice. Earlier native-model findings are history, not the current runtime.
 Failures remain explicit instead of substituting the rejected hook-plus-excerpt.
 The implemented writer
 contract has four connected beats, bounded quote anchors and conditional badges
@@ -104,7 +116,7 @@ information, related references and RSS/version receipts. Home keeps ELI5 and
 Investor Mode collapsed until requested; detail has keyboard-operable tabs.
 A Fed preview is never upgraded to a confirmed decision.
 [Editorial engine and evidence gates](docs/chapters/07-editorial-engine.md).
-[AI boundary, local model configuration and standalone .NET packaging](docs/chapters/08-grounded-ai-and-native-host.md).
+[Copilot preparation, parked native research and standalone .NET packaging](docs/chapters/08-grounded-ai-and-native-host.md).
 
 For a local standalone package, `tools\build-native.ps1` builds an isolated
 source snapshot and places the prebuilt UI in the published API's `wwwroot`.

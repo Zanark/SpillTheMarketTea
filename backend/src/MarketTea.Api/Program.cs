@@ -16,19 +16,38 @@ builder.Services.AddHttpClient<INewsSource, RssNewsSource>(client =>
 builder.Services.AddSingleton<IStoryArchive>(new JsonStoryArchive(
     Path.Combine(builder.Environment.ContentRootPath, ".local", "news-archive.json")));
 builder.Services.AddScoped<GetCurrentNews>();
-builder.Services.AddSingleton(new EditorialOptions(builder.Configuration["Editorial:Endpoint"],
-    builder.Configuration["Editorial:Model"], builder.Configuration["Editorial:ModelRevision"],
-    builder.Configuration["Editorial:ApiKey"]));
-builder.Services.AddHttpClient<IEditorialWriter, OpenAiEditorialWriter>(client =>
-    client.Timeout = Timeout.InfiniteTimeSpan).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
-    {
-        AllowAutoRedirect = false,
-        AutomaticDecompression = DecompressionMethods.None
-    });
+var writerProvider = builder.Configuration["Editorial:Provider"] ?? "openai-compatible";
+if (writerProvider == "copilot-cli")
+{
+    builder.Services.AddSingleton(new CopilotEditorialOptions(
+        builder.Configuration["Editorial:CopilotExecutable"] ?? "",
+        builder.Configuration["Editorial:CopilotHome"] ?? "",
+        builder.Configuration["Editorial:ModelRevision"] ?? "",
+        builder.Configuration["Editorial:Model"] ?? "auto"));
+    builder.Services.AddSingleton<ICopilotCommand, CopilotCommand>();
+    builder.Services.AddSingleton<IEditorialWriter, CopilotEditorialWriter>();
+}
+else if (writerProvider == "openai-compatible")
+{
+    builder.Services.AddSingleton(new EditorialOptions(builder.Configuration["Editorial:Endpoint"],
+        builder.Configuration["Editorial:Model"], builder.Configuration["Editorial:ModelRevision"],
+        builder.Configuration["Editorial:ApiKey"]));
+    builder.Services.AddHttpClient<IEditorialWriter, OpenAiEditorialWriter>(client =>
+        client.Timeout = Timeout.InfiniteTimeSpan).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+        {
+            AllowAutoRedirect = false,
+            AutomaticDecompression = DecompressionMethods.None
+        });
+}
+else throw new InvalidOperationException("Unknown Editorial:Provider. Use copilot-cli or the parked openai-compatible adapter.");
 builder.Services.AddSingleton<IEditorialCache>(new JsonEditorialCache(
     Path.Combine(builder.Environment.ContentRootPath, ".local", "editorial-cache.json")));
 builder.Services.AddSingleton<StoryEditorial>();
 builder.Services.AddSingleton<PreparedNews>();
+var generationLimit = builder.Configuration.GetValue("Editorial:MaxPreparationsPerRun", 12);
+if (generationLimit is < 1 or > 200)
+    throw new InvalidOperationException("Editorial:MaxPreparationsPerRun must be between 1 and 200.");
+builder.Services.AddSingleton(new NewsPreparationOptions(generationLimit));
 builder.Services.AddHostedService<NewsPreparationWorker>();
 string[] readerOrigins = ["http://127.0.0.1:3100", "http://localhost:3100",
     "http://127.0.0.1:3101", "http://localhost:3101", "http://127.0.0.1:5100", "http://localhost:5100"];
@@ -128,6 +147,9 @@ app.MapMethods("/api/v1/editorial", ["GET", "POST"], async (string url, StoryEdi
     if (generate && (context.Request.Headers["X-Market-Tea-Editorial"] != "1"
         || (origin.Length > 0 && !readerOrigins.Contains(origin, StringComparer.Ordinal))))
         return Results.Problem(statusCode: 403, title: "Generation requires the local reader's request header and origin.");
+    if (generate && writerProvider == "copilot-cli")
+        return Results.Problem(statusCode: 405, title: "Copilot preparation is background-owned",
+            detail: "Read completed stories from the prepared collection. Direct generation cannot bypass this API run's preparation limit.");
     if (url.Length > 2048 || !Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != "https")
         return Results.Problem(statusCode: 400, title: "An archived source URL is required.");
     try

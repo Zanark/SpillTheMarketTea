@@ -1,18 +1,21 @@
 # 8. A writer boundary is not a working writer
 
-**Question:** how can Tea become a lively story without inventing why an event
-happened, and without making Copilot CLI part of the application?
+**Question:** how can Tea be ready before a reader arrives, while a replaceable
+writer stays bounded and does not invent why an event happened?
 
 Read chapters2 and7 first. By the end, distinguish a source receipt, generated
 interpretation, actual model readiness and a self-hostable application package.
-This chapter covers the December8 implementation, not accepted model quality.
+This chapter covers the December9 Copilot migration and preserves the earlier
+native experiment as history, not accepted model quality.
 
-## December9 direction and in-progress checkpoint
+## December9 direction and actual local delivery
 
 The owner rejected the per-story "Brewing" wait, then explicitly parked local
 models in favor of Copilot for the personal local app. Native setup below is
-historical research; do not reinstall or restart it as the default. Copilot is
-the selected next adapter, not an already working runtime in this checkpoint.
+historical research; do not reinstall or restart it as the default. The
+checkpoint was pushed as `ebc0dc9` before cleanup. The owned runtime/model
+directories were then removed:57files,4,766,688,588bytes (4.44GiB). The news
+archive, editorial cache, source code and recovery backup were preserved.
 
 `PreparedNews` and `NewsPreparationWorker` now collect source metadata independently
 of a browser, reuse compatible persisted narratives, and withhold unfinished or
@@ -22,12 +25,14 @@ Source/model/prompt identities still control cache reuse. Transient failures hav
 bounded delayed retries; invalid output is withheld. Original report links and
 timestamps remain independent of model output.
 
-Backend66tests and formatting passed; frontend47unit tests, lint and types passed.
-An actual pre-migration API read returned four ready narratives in134ms, with
-152pending and one timeout withheld. Browser fixtures still describe the former
-on-demand writer and have not yet been migrated or qualified. The owner requested
-this checkpoint be pushed before stopping/removing the installed native runtime
-and model; cleanup and Copilot integration are subsequent work, not claimed here.
+The corrected Copilot run produced six actual narratives with zero failures.
+It then paused at its six-attempt review limit;149source records remained
+pending in that receipt. The unintercepted3101reader opened and advanced Tea
+without calling the writer, preserved the exact original excerpt in Investor
+Mode and disclosed remote Copilot use. Desktop and320px captures were inspected
+privately. These observations establish local delivery, not comprehensive
+semantic reliability, human tone acceptance or permission to host a Copilot
+subscription as a public inference service.
 
 ## 8.1 The change in direction
 
@@ -37,30 +42,29 @@ permitted redesign around AI. Tea must connect what happened, why, conditional
 relevance for holders of named companies, and what to watch next. This
 supersedes the original no-runtime-AI restriction, not the ban on invented news.
 
-The boundary is ordinary server-side HTTP. A local OpenAI-compatible runtime
-can implement it; Copilot CLI, a logged-in chat or a subscription is not an
-inference entitlement or a process to launch per article. ELI5 remains an
-illustrative toy/game explanation; Investor Mode retains source evidence.
+`IEditorialWriter` is the replaceable boundary. The owner subsequently selected
+Copilot CLI for bounded, personal-local preparation; the earlier HTTP adapter
+remains parked for a future deliberate hosting decision. This choice does not
+establish unlimited quota, production automation rights or public RSS rights.
+ELI5 remains an illustrative toy/game explanation; Investor Mode retains evidence.
 
 ```mermaid
 flowchart TD
     A[Reviewed RSS metadata] --> B[Backend-owned archive]
-    B --> C[GET editorial: inspect status/cache only]
-    B --> D[Active story POST: local origin and request header]
+    B --> D[Server-owned preparation worker and per-run attempt budget]
     D --> E[Single inference slot and 120-second deadline]
-    E --> F[Replaceable server-side HTTP model adapter]
+    E --> F[Copilot CLI machine events or parked HTTP adapter]
     F --> G[Complete JSON and source-anchor validation]
     G --> H[Bounded source/model/version cache]
-    H --> I[Shared Tea and conditional stock badges]
-    C --> I
-    E --> J[Explicit unavailable, timeout or busy response]
+    H --> C[Publish only completed stories with embedded Tea]
+    C --> I[Reader opens or swipes without generation requests]
+    E --> J[Withhold failure and retain preparation receipt]
     G --> J
 ```
 
-*Figure08-01. The server owns source selection and inference. Opening a card
-reads cached status and automatically requests missing Tea once. Lists do not
-start inference for their cards. A failed gate does
-not route to a template disguised as a generated story.*
+*Figure08-01. Preparation precedes publication. Browser GETs do not buy
+inference; Copilot diagnostic generation POSTs are disabled. Failed or unfinished
+stories do not enter the feed, and no template stands in for generated Tea.*
 
 ## 8.2 Four beats, several different claims
 
@@ -95,44 +99,105 @@ readable below the byline. See chapter5's badge-alignment receipt.
 ## 8.3 Identity, concurrency and failure
 
 The SHA-256 cache key includes original title/excerpt/URL, publisher, publication
-time, primary feed, provider endpoint, model, declared revision, prompt version
+time, primary feed, provider identity, model, declared revision, prompt version
 and reviewed-stock version. Observation/receipt time is excluded: refreshing
 an unchanged source is not a reason to pay for another narrative. A changed
 excerpt or model revision is a different result.
 
-The browser shares at most256 source-keyed status records. It makes GET requests
-when an ungenerated story becomes active. A configured `not-generated` response
-triggers one POST with `X-Market-Tea-Editorial: 1`; failures stop and expose an
-explicit **Brew this story** retry. Unmounting aborts owned work. Unconfigured
-status is rechecked on a later activation rather than cached forever.
-The API accepts configured fixed loopback reader
-origins and reads only archived Indian-scoped URLs. It does not fetch arbitrary
-URLs supplied by the browser. A missing archive record is404.
+The worker refreshes source metadata/cache independently of readers and prepares
+missing narratives serially. Published feed/archive entries embed completed
+editorials. The frontend validates the embedded structure and source anchors;
+opening, Next and list rendering do not call the writer. An empty successful
+feed with pending preparation can recheck availability. Source errors and429
+do not enter that automatic refresh path.
 
-One backend generation slot returns429when busy instead of building an
-unbounded queue. The complete model operation has a120second deadline. The
-adapter rejects redirects, oversized responses above48,000bytes, partial
-completion, tool-call termination and malformed/extra JSON fields. The browser
-also bounds its response to64,000bytes and deadlines to20/125seconds.
-No retry loop is installed. Endpoint configuration is server-owned: HTTPS,
-or loopback HTTP; no embedded credentials/query/fragment.
+The API accepts configured fixed loopback reader origins and reads only
+archived Indian-scoped URLs. It does not fetch arbitrary browser-supplied URLs.
+A missing archive record is404. With the Copilot provider, generation POST is405
+so direct callers cannot bypass the worker's budget. GET remains cache-only.
+
+One backend generation slot prevents an unbounded inference queue. The complete
+operation has a120second deadline. Transient failures receive at most three
+attempts with increasing two-/four-minute waits; invalid output is not retried.
+Every successful generation or editorial failure also consumes the worker's
+per-run attempt budget. At the limit, cached stories remain readable and the
+receipt reports `EDITORIAL_RUN_LIMIT`, retaining the latest failure if present.
+The source refresh continues; preparation does not. Restart resets this counter,
+so it is not a monetary, daily or account-wide quota.
 
 The cache retains at most256 entries/four MB, with exclusive single-process
 ownership and same-directory replacement. Corruption/permissions failures
 surface explicitly, never reset silently. This is prototype JSON persistence,
 not a multi-instance database or a power-loss durability guarantee.
 
+### Copilot's text output was not a machine protocol
+
+The first CLI transport assumed ordinary `--prompt` would incorporate piped
+stdin. Actual owned event logs showed neither schema nor source reached the
+model. That assumption was removed: schema and bounded title/excerpt/stock
+inputs are serialized into one explicit argument, never a shell command.
+The conservative30,000UTF-16 command-line bound includes quote expansion;
+oversized inputs fail before launch rather than silently losing source text.
+
+The next run delivered source and returned valid JSON in the model's actual
+message, yet still failed parsing. Its human-oriented `--silent` output had
+inserted line breaks inside JSON strings around column100. Removing newlines
+would have been response repair, with no reliable way to distinguish damaged
+formatting from actual content. Instead the adapter requests `--output-format
+json` with streaming off and decodes the JSONL event protocol verified against
+installed Copilot CLI1.0.122.
+
+Only the final assistant message is extracted. A completed assistant turn,
+successful terminal result and clean process exit are required; missing records,
+tool requests/events, malformed fields, duplicate final messages and output
+after completion are rejected. The machine envelope is bounded to1,000,000
+characters and narrative content to48,000characters. Other event payloads,
+including reasoning and opaque provider metadata, are not application content
+or evidence. The unchanged strict narrative parser and source/impact gates
+then run independently. Nothing strips Markdown, repairs malformed JSON or
+substitutes a generic story.
+
+The executable launches directly with no shell. The ignored owned profile
+disables ordinary hooks/extensions/MCP configuration, advertises no tools and
+disables child process spawning; inherited token/telemetry overrides are removed.
+Only host/login selectors are seeded from the existing CLI account state.
+Authentication stays in the OS keychain, not a copied token, browser bundle
+or repository file. Managed organization policy is not claimed to be overridden.
+Cancellation/oversized output stops only the adapter's owned process tree.
+
+From the candidate root, with standalone Copilot installed and already signed in:
+
+```powershell
+.\tools\start-local-api.ps1 -MaxPreparations 12
+```
+
+The helper refuses an occupied5100port, builds into ignored isolated artifacts
+and preserves the archive's original contentRoot. It does not install a CLI,
+model or inference server. The default twelve attempts are a deliberate local
+budget, not a promise of twelve accepted stories. The qualified review used six.
+`auto` uses the working `balance` tier; the service rejected the documented
+`efficiency` tier during discovery. This is dated observed behavior, not a
+universal capability claim.
+
+Receipts identify `github-copilot/auto`, the installed CLI revision and prompt
+version. Auto is a routing alias, not immutable model weights or proof of the
+exact hosted model on a later call. Investor Mode explicitly discloses remote
+inference and account usage. Successful authentication or a subscription does
+not prove free, unlimited or public-server inference entitlement.
+
 <a id="08-q1"></a>
 
 **Predict08-Q1:** a source's receipt changes but its excerpt does not. Should
 opening its detail generate a second story? [Answer08-A1](#answer08-a1).
 
-## 8.4 Connect and qualify the actual native writer
+## 8.4 Historical native writer, now parked and removed
 
-The review now runs an actual CPU-only llama.cpp server and Qwen3.5-9B model.
-No news is sent to an external inference service and no paid API or Copilot
-process is involved. Nothing in the startup helpers downloads weights, silently
-substitutes a model or activates a provider.
+Before the December9 direction change, the review ran a CPU-only llama.cpp
+server and Qwen3.5-9B model. That experiment sent no news to external inference.
+The owned installed runtime and all remaining model directories described below
+have since been removed, and8081was verified without a listener. Source adapters,
+license/hash research and recovery data remain; none is a running local model.
+The following is historical evidence, not the current startup procedure.
 
 The earlier2.9GiB free-RAM observation was real, but not a permanent resource
 limit. A later7.8GiB snapshot allowed a bounded larger-model trial. Likewise,
@@ -167,10 +232,10 @@ validates the actual fields instead of rejecting every revision afterv1.
 | Model | unsloth/Qwen3.5-9B-GGUF, revision `3885219b6810b007914f3a7950a8d1b469d598a5` |
 | Weight file | `Qwen3.5-9B-Q3_K_M.gguf`,4,673,643,744bytes |
 | Weight SHA-256 | `8fed90306e4f019e2bf35f3766470b7bc59ea1a9dae00f5ceb20b43cb5514393` |
-| Original model license | Apache2.0, Qwen/Qwen3.5-9B `LICENSE`, retained beside local weights |
+| Original model license | Apache2.0, Qwen/Qwen3.5-9B `LICENSE`, verified beside weights before cleanup |
 
-Prepare these ignored locations under the checkout; do not commit binaries,
-weights, archives, caches or news bodies:
+These were the ignored installation locations, removed on December9.
+They are not prerequisites for the current Copilot app:
 
 ```text
 .local\writer-runtime\b13075\bin\llama-server.exe
@@ -194,20 +259,14 @@ bounded batches and no additional RAM prompt cache. Built-in web UI, agents and 
 are disabled; CORS is restricted. Thinking is explicitly disabled through the
 verified chat-template option and zero reasoning budget.
 
-From the candidate root, use separate terminals:
+The historical `start-local-writer.ps1` source remains for a future explicit
+native-model revisit and fails without the removed dependencies. It is not
+part of the recommended current startup. `start-local-api.ps1` now selects
+Copilot and no longer checks or starts8081.
+The old HTTP experiment's backend configuration was:
 
 ```powershell
-.\tools\start-local-writer.ps1
-# After http://127.0.0.1:8081/health reports ok:
-.\tools\start-local-api.ps1
-```
-
-The API helper refuses an occupied5100port, checks model health/alias, builds
-into separate ignored artifacts and preserves the original backend contentRoot
-and archive. It sets actual model identity/revision without client credentials.
-The equivalent backend-only configuration is:
-
-```powershell
+$env:Editorial__Provider='openai-compatible'
 $env:Editorial__Endpoint='http://127.0.0.1:8081/v1/chat/completions'
 $env:Editorial__Model='market-tea-qwen35-9b'
 $env:Editorial__ModelRevision='qwen3.5-9b-q3_k_m-8fed90306e4f019e2bf35f3766470b7bc59ea1a9dae00f5ceb20b43cb5514393'
@@ -255,17 +314,18 @@ active preview's `.next`, start a service or replace its archive.
 Run the published `MarketTea.Api.dll` from its `app` directory with .NET10
 and `--urls http://127.0.0.1:5100` after coordinating any existing process.
 The same process serves default/deep HTML routes, static assets and API routes.
-Node is a build prerequisite, not a production server requirement. A local
-model remains a **separate** runtime; no inference binary/weights are bundled.
+Node is a build prerequisite, not a production server requirement. Any future
+local model remains a **separate** runtime; no inference binary/weights are bundled.
 This is not Native AOT, a self-contained .NET runtime or a public deployment.
-The model must stay private; personal RSS rights and loopback middleware remain.
+Inference credentials stay private; personal RSS rights and loopback middleware remain.
 
-An isolated release package was exercised on5103without changing the active
+Before the Copilot migration, an isolated release package was exercised on5103without changing the active
 3101/5100review lane: eight actual HTML routes, same-origin news/editorial
 requests,160actual stories including14with recognized companies, exact source
 excerpt preservation and320pxcontainment. Dark desktop and light mobile
 captures were inspected privately. These are one environmental observation,
-not fixed feed counts, a live model result or human visual approval.
+not fixed feed counts, a live model result or human visual approval. That package
+has not been rebuilt or qualified with the new Copilot adapter.
 
 ## 8.6 Source and qualification register
 
@@ -275,12 +335,14 @@ not fixed feed counts, a live model result or human visual approval.
 | AI-02 | Infrastructure/OpenAiEditorialWriter.cs and JsonEditorialCache.cs | Strict schema/source-anchor HTTP boundary and bounded storage; not semantic truth |
 | AI-03 | Domain/ListedStocks.cs, official EQUITY_L.csv reference | Ten reviewed identities; incomplete mention coverage, not price impact evidence |
 | AI-04 | Api/Program.cs, ApiTests.cs and EditorialTests.cs | GET/POST/origin and failure contracts; isolated test reporting never ships |
-| AI-05 | components/editorial-session.tsx, lib/ai-editorial.ts and reader.spec.ts | Active-only auto-brew, explicit retry, provenance revisions and leading/empty badges |
+| AI-05 | components/editorial-session.tsx, lib/ai-editorial.ts and reader.spec.ts | Embedded ready-only Tea, remote/alias receipts and leading/empty badges |
 | AI-06 | tools/build-native.ps1, next.config.ts and actual isolated release run | Same-origin standalone .NET package and two build workers; no Node production server, model or public rights claim |
 | AI-07 | https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md, reviewed December8 | Runtime protocol/CPU capability; not an installed binary, resource benchmark or model license |
-| AI-08 | Pinned public dependency receipts in8.4; tools/start-local-writer.ps1 and start-local-api.ps1 | Actual licensed local runtime, bounded launch and API wiring; not bundled inference or public RSS rights |
+| AI-08 | Pinned public dependency receipts in8.4; tools/start-local-writer.ps1 | Historical licensed local runtime, now removed; not the current startup |
+| AI-09 | CopilotEditorialWriter.cs, CopilotEditorialTests.cs, start-local-api.ps1; actual CLI1.0.122 probes | Bounded JSONL process transport, restricted owned profile and actual local news generation; not semantic truth or production entitlement |
+| AI-10 | PreparedNews.cs, NewsPreparationWorker.cs, ApiTests.cs, tea-provider.tsx | Ready-first publication, attempt budget/pause receipts and no error auto-refresh |
 
-Sources are the December8working implementation on `design/swipe-reader`.
+The following paragraphs retain historical December8 qualification on `design/swipe-reader`.
 The initial backend gate passed59cases; frontend46unit cases/lint/types pass.
 The integrated21-case development run passed19, skipped the production-export
 case and failed a narrow Learn navigation assertion during concurrent build.
@@ -300,6 +362,16 @@ navigation failure, real inference or public-deployment readiness.
 No PDF/offline book edition or diary edition is delivered by this chapter.
 Those companion production/review gates remain outstanding.
 
+December9 migration evidence:77backend tests and formatting,49frontend unit
+tests/lint/types, and five affected browser cases passed after the final
+transport change. The earlier full browser attempt passed21cases and exposed
+two ambiguous test selectors; both corrected cases then passed. This is not
+represented as a single fresh full-suite run. An additional unintercepted
+browser checked two real completed Copilot stories, exact original excerpt,
+remote/Auto disclosure, no writer calls/page errors and320px containment.
+All six live generated stories were compared with their supplied source
+metadata; this small agent review is not broad factual or human tone acceptance.
+
 The later native-writer gate passed60backend cases/format,47frontend unit
 cases/lint/types and23development browser cases, with the production-prefix
 case intentionally skipped. Section8.4 records the distinct actual-model
@@ -317,7 +389,8 @@ generation and variable wording without new evidence.
 
 ### Answer08-A2
 
-[Back to08-Q2](#08-q2). An explicit writer
-failure with no partial narrative or directional badges. Reachability is not
-successful completion. Preserve the original report in Investor Mode and
-diagnose token limits/model output before another explicit attempt.
+[Back to08-Q2](#08-q2). Withhold that unfinished story from publication and retain
+the explicit failure in the preparation receipt. Previously completed stories
+remain readable; saved original links remain available independently.
+Reachability is not successful completion. Diagnose token limits/transport
+before spending another bounded preparation attempt.

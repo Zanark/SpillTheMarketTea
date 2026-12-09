@@ -1,5 +1,12 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-09 | Copilot Tea works locally; native installation removed
+Action: Pushed checkpoint ebc0dc9 before removing the exact owned llama/model installation; implemented isolated Copilot CLI preparation, bounded attempts/pause receipts and migrated ready-first browser fixtures.
+Effect:57files/4,766,688,588bytes removed without archive/cache loss. Corrected transport prepared six actual narratives with zero failures, then paused at its six-attempt review budget.77backend tests/format,49frontend units/lint/types and five affected browser cases pass. Actual unmocked reader opens/advances prepared Tea, preserves original excerpt, discloses remote Copilot and fits320px without writer calls/page errors.
+Reason: Owner parked local models, selected Copilot for personal local use, and required the checkpoint push before cleanup. Real CLI messages exposed two false assumptions: ordinary prompt did not ingest stdin, and human text output wrapped inside JSON strings.
+Limits: Remote quota is consumed; per-run cap is not daily/account/monetary enforcement and restart resets it. Auto/CLI revision is not immutable hosted model identity. Six source comparisons do not establish broad factual reliability or human tone approval. No new Pages/native package or PDF/offline edition.
+Evidence: MT-17; chapter8 Copilot protocol and historical native sections; December9 journal; CopilotEditorialTests and actual source/browser receipts.
+
 2026-12-09 | Checkpoint before parking native inference
 Action: Added server-owned source/Tea preparation, ready-only publication and embedded browser rendering; owner then requested a push before native runtime/model cleanup and Copilot migration.
 Effect:66backend tests/format and47frontend unit/lint/types pass. Actual API returned four completed narratives in134ms,152pending and one timeout withheld.

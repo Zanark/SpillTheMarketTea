@@ -17,6 +17,7 @@ public sealed class PreparedNews(StoryEditorial editorial, TimeProvider clock)
     private Dictionary<string, Attempt> attempts = new(StringComparer.Ordinal);
     private SourceUnavailableException? sourceFailure;
     private EditorialException? storageFailure;
+    private PreparationIssue? pause;
 
     public async Task RefreshAsync(NewsSnapshot snapshot, CancellationToken token)
     {
@@ -54,6 +55,11 @@ public sealed class PreparedNews(StoryEditorial editorial, TimeProvider clock)
         initialized.TrySetResult();
     }
 
+    public void Pause(PreparationIssue reason)
+    {
+        lock (gate) pause = reason;
+    }
+
     public async Task<PreparedSnapshot> ReadAsync(CancellationToken token)
     {
         await initialized.Task.WaitAsync(token);
@@ -69,9 +75,12 @@ public sealed class PreparedNews(StoryEditorial editorial, TimeProvider clock)
                     "The reader requires a configured story writer. No unfinished stories were published.");
             var articles = current.Articles.Where(article => completed.ContainsKey(article.Url.AbsoluteUri)).ToArray();
             var latest = attempts.Values.MaxBy(attempt => attempt.TriedAt);
+            var issue = latest is null ? null : new PreparationIssue(latest.Error.Code, latest.Error.Message);
+            if (pause is not null)
+                issue = pause with { Message = pause.Message + (issue is null ? "" : $" Latest failure: {issue.Code}: {issue.Message}") };
             return new(current with { Articles = articles }, new Dictionary<string, EditorialState>(completed),
                 new(current.Articles.Count - articles.Length - attempts.Count, attempts.Count,
-                    latest is null ? null : new(latest.Error.Code, latest.Error.Message)));
+                    issue));
         }
     }
 

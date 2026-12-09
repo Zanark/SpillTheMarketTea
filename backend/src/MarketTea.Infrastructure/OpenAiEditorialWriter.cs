@@ -12,11 +12,6 @@ public sealed record EditorialOptions(string? Endpoint, string? Model, string? M
 
 public sealed class OpenAiEditorialWriter(HttpClient client, EditorialOptions options) : IEditorialWriter
 {
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
-    {
-        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-        RespectRequiredConstructorParameters = true
-    };
     private readonly Uri? endpoint = Endpoint(options);
     public bool IsConfigured => endpoint is not null;
     public string Model => options.Model ?? "";
@@ -38,16 +33,12 @@ public sealed class OpenAiEditorialWriter(HttpClient client, EditorialOptions op
             response_format = new
             {
                 type = "json_schema",
-                json_schema = new { name = "market_tea_editorial", strict = true, schema = ResponseSchema(article, stocks) }
+                json_schema = new { name = "market_tea_editorial", strict = true, schema = EditorialPrompt.ResponseSchema(article, stocks) }
             },
             messages = new object[]
             {
-                new { role = "system", content = Prompt },
-                new { role = "user", content = JsonSerializer.Serialize(new
-                {
-                    article.Title, article.Excerpt,
-                    stocks = stocks.Select(stock => new { stock.Symbol, stock.Name })
-                }) }
+                new { role = "system", content = EditorialPrompt.Instructions },
+                new { role = "user", content = JsonSerializer.Serialize(EditorialPrompt.SourceInput(article, stocks)) }
             }
         });
         try
@@ -71,8 +62,7 @@ public sealed class OpenAiEditorialWriter(HttpClient client, EditorialOptions op
             if (choices.GetArrayLength() != 1 || choices[0].GetProperty("finish_reason").GetString() != "stop")
                 throw new JsonException("Incomplete writer response.");
             var result = choices[0].GetProperty("message").GetProperty("content").GetString();
-            return JsonSerializer.Deserialize<NarrativeDraft>(result ?? "", Json)
-                ?? throw new JsonException("Missing narrative.");
+            return EditorialPrompt.Parse(result ?? "");
         }
         catch (HttpRequestException error)
         {
@@ -103,7 +93,27 @@ public sealed class OpenAiEditorialWriter(HttpClient client, EditorialOptions op
         return uri;
     }
 
-    private static object ResponseSchema(SourceArticle article, IReadOnlyList<ListedStock> stocks)
+}
+
+internal static class EditorialPrompt
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+        RespectRequiredConstructorParameters = true
+    };
+
+    internal static NarrativeDraft Parse(string text) => JsonSerializer.Deserialize<NarrativeDraft>(text, Json)
+        ?? throw new JsonException("Missing narrative.");
+
+    internal static object SourceInput(SourceArticle article, IReadOnlyList<ListedStock> stocks) => new
+    {
+        article.Title,
+        article.Excerpt,
+        stocks = stocks.Select(stock => new { stock.Symbol, stock.Name })
+    };
+
+    internal static object ResponseSchema(SourceArticle article, IReadOnlyList<ListedStock> stocks)
     {
         var anchors = new[] { article.Title, article.Excerpt ?? "" }
             .SelectMany(text => Regex.Split(text, @"(?<=[.!?;])\s+"))
@@ -156,7 +166,7 @@ public sealed class OpenAiEditorialWriter(HttpClient client, EditorialOptions op
         };
     }
 
-    private const string Prompt = """
+    internal const string Instructions = """
         Write Spill the Tea: a friend catching an Indian reader up on this specific news,
         not a formal summary or analyst note. Four connected paragraphs, 80-140 words total.
         Use natural contractions, varied sentences and a light narrative turn where deserved.

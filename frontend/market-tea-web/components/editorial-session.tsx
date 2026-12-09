@@ -48,6 +48,7 @@ export function AiReceipt({ story }: { story: Story }) {
     <StockBadges story={story} />
     <p>{entry ? `Model ${entry.model}; revision ${entry.modelRevision}; prompt ${entry.promptVersion}. Generated ${new Date(entry.generatedAt).toLocaleString("en-IN")}.`
       : "No prepared narrative is stored for this source. No AI narrative or directional stock assessment is being claimed."}</p>
+    {entry?.model.startsWith("github-copilot/") && <p className="reading-disclosure">Copilot runs remotely through the local CLI and uses your account quota. This receipt identifies the requested model or Auto routing alias and CLI revision, not immutable hosted model weights.</p>}
     {entry && <details><summary>AI evidence anchors</summary><dl>
       {Object.entries({ Happened: entry.draft.happened, Cause: entry.draft.why, Shareholder: entry.draft.shareholder, Watch: entry.draft.watchNext }).map(([label, beat]) =>
         <div key={label}><dt>{label} · {beat.basis}</dt><dd>{beat.evidenceQuotes.length ? beat.evidenceQuotes.map(quote => <blockquote key={quote}>{quote}</blockquote>) : "Not established by the supplied source."}</dd></div>)}
