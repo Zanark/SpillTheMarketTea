@@ -266,11 +266,25 @@ export function SwipeReader() {
   const { feed, loading, error, selectedFeed, setSelectedFeed, readyByFeed, depthView, browserOnly } = useTea();
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState<Topic | undefined>();
+  const options = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const dismiss = (event: Event) => {
+      if (options.current?.open && event.target instanceof Node && !options.current.contains(event.target))
+        options.current.open = false;
+    };
+    document.addEventListener("pointerdown", dismiss, true);
+    return () => document.removeEventListener("pointerdown", dismiss, true);
+  }, []);
   const stories = filterStories(feed?.stories ?? [], query, topic);
   const selectedReceipt = feed?.feeds?.find(receipt => receipt.url === selectedFeed);
   return <main id="main-content" className="reader-main swipe-main" data-depth={depthView}>
     <h1 className="sr-only">The Brief</h1>
-    <div className="brief-tools"><SourceStatus compact /><details className="reader-options"><summary aria-label="Search and filter news"><SlidersHorizontal size={18} /></summary><div className="reader-search"><label className="feed-picker">RSS feed<select value={selectedFeed} onChange={event => setSelectedFeed(event.target.value)}><option value="all">All feeds</option>{RSS_SOURCES.map(source => {
+    <div className="brief-tools"><SourceStatus compact /><details ref={options} className="reader-options" onKeyDown={event => {
+      if (event.key === "Escape" && event.currentTarget.open) {
+        event.currentTarget.open = false;
+        event.currentTarget.querySelector("summary")?.focus();
+      }
+    }}><summary aria-label="Search and filter news"><SlidersHorizontal size={18} /></summary><div className="reader-search"><label className="feed-picker">RSS feed<select value={selectedFeed} onChange={event => setSelectedFeed(event.target.value)}><option value="all">All feeds</option>{RSS_SOURCES.map(source => {
       const receipt = feed?.feeds?.find(item => item.url === source.url);
       return <option key={source.url} value={source.url}>{source.name}{receipt?.status === "unavailable"
         ? ` · unavailable${readyByFeed[source.url] ? " · personal copy" : ""}` : receipt ? ` · ${readyByFeed[source.url]} ${browserOnly ? "RSS records" : "ready"}` : " · not checked"}</option>;

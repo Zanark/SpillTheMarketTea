@@ -517,6 +517,38 @@ test("navbar theme remains accessible at 320px with reduced motion and forced co
   await expect(page.getByRole("button", { name: "Switch to light theme" })).toBeFocused();
 });
 
+for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
+  test.describe(`filter popup at ${viewport.width}px`, () => {
+    test.use({ viewport, hasTouch: viewport.width < 700 });
+    test("dismisses outside clicks and taps, preserves inside controls and supports Escape", async ({ page }) => {
+      await page.goto("./");
+      const options = page.locator(".reader-options");
+      const toggle = page.getByLabel("Search and filter news", { exact: true });
+      const search = page.getByRole("searchbox", { name: "Search current headlines" });
+      await toggle.click();
+      await search.click();
+      await search.fill("RBI");
+      await page.getByRole("button", { name: "All", exact: true }).click();
+      await expect(options).toHaveAttribute("open", "");
+      await expect(page.locator(".story-count")).toHaveText("1 / 1 story");
+      const outside = page.locator(".masthead-edition");
+      if (viewport.width < 700) await outside.tap();
+      else await outside.click();
+      await expect(options).not.toHaveAttribute("open", "");
+      await toggle.click();
+      await expect(search).toHaveValue("RBI");
+      await search.press("Escape");
+      await expect(options).not.toHaveAttribute("open", "");
+      await expect(toggle).toBeFocused();
+      await toggle.click();
+      await search.fill("");
+      await page.getByRole("button", { name: "Next story", exact: true }).click();
+      await expect(options).not.toHaveAttribute("open", "");
+      await expect(page.locator(".story-count")).toHaveText("2 / 3 stories");
+    });
+  });
+}
+
 test("searches and filters current results and never invents market quotes", async ({ page }) => {
   await page.goto("./");
   await expect(page.locator(".story-count")).toHaveText("1 / 3 stories");

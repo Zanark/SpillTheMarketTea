@@ -15,6 +15,16 @@ requests/page errors. The isolated visual context intentionally blocked
 publisher transport; the separate actual Pages-origin probe established the
 eleven direct access failures. No test fixture is bundled as news.
 
+**Later settings dismissal correction:** the RSS/search/topic disclosure now
+closes on an outside mouse or touch pointerdown, including nonfocusable page
+background. Listening in capture phase avoids depending on another control's
+bubbling or focus behavior. Pointer input within the disclosure stays native;
+outside actions are not prevented. Escape closes and returns focus to the
+trigger. The listener is removed on unmount, and closing preserves selected
+filters. Two desktop/phone regressions and the existing search/filter case
+pass against the live preview, with lint/types; final release qualification
+must include this later source change.
+
 ## Candidate implementation receipt
 
 **Latest December9 masthead corrections:** the owner kept the centered

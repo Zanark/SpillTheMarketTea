@@ -5,6 +5,21 @@
 December9 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-09 - The settings should get out of the way
+
+The owner's screenshot showed the RSS, search and topic panel still covering
+the reader after they clicked elsewhere. It was an ordinary native disclosure,
+not a light-dismiss popup: moving focus was not enough, particularly when the
+outside target could not take focus at all.
+
+The correction closes it on outside mouse or touch input without swallowing
+that action. Inside searches and filter choices remain usable; reopening keeps
+the current choices. Escape closes it and returns to the settings trigger.
+Desktop and touch-enabled phone regressions deliberately click nonfocusable
+edition text, then check preserved search and a Next click that both dismisses
+the popup and advances the story. Those two cases and existing filtering pass,
+with lint/types. This local correction precedes the final release build.
+
 ## 2026-12-09 - Files can be ready without buying another call
 
 The owner wanted a visible pipeline: collect stories, write an input file,
