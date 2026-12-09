@@ -1,7 +1,7 @@
 ID: MT-10
 Issue: https://github.com/Zanark/SpillTheMarketTea/issues/10
 Title: Educational GitHub Pages prototype
-Status: IN_PROGRESS
+Status: DONE
 Milestone: M01
 Dependencies: MT-09
 Purpose: Make the educational frontend accessible without pretending static hosting runs the backend.
@@ -16,8 +16,9 @@ Acceptance criteria:
 - No secret proxy, fictional data, commercial SaaS claim or live-data guarantee.
 - Provider outages remain explicit on the public prototype.
 - All eleven configured channels have direct original-feed access and browser XML import; blocked automatic fetching is disclosed rather than claimed successful.
-Completion evidence: Run 48003197911 passed verification/publication for c67d84d; deployment 8370831769 read back success at https://zanark.github.io/SpillTheMarketTea/. Eight anonymous routes and root JS/CSS assets returned 200; public Edge/mobile check passed with explicit source network failure, not invented news.
+Completion evidence: Corrected source1a255000f8a05d6208cfa5da34967d8c68d8ab9a passed run48378667716 (118backend cases/format,55prepared-production browser cases and10separate browser-RSS cases). Deployment8419588957 read back success at https://zanark.github.io/SpillTheMarketTea/. Eight anonymous routes, all30font hashes/151708bytes and30canonical Git license blobs verified. Fresh public1440px/390px touch-enabled Edge contexts imported one actual49405-byte BusinessLine Economy XML file and read40admitted stories, exact original headline, all modes, menu destinations, default-off3D, outside dismissal/preserved search/Escape focus and Saved/reload; zero page errors, loopback API requests or page overflow. Actual renders inspected privately. All eleven automatic publisher requests remain unavailable in this browser; import does not authenticate publisher origin or expand personal/noncommercial rights.
 Completion log:
+- 2026-12-10: First promoted run48373750614 passed53/55browser cases but failed narrow badge containment and wall-clock theme sampling; no artifact was published. Tightened only narrow rail gaps, tested fallback font metrics, sampled same-frame settled bounds and actual CSS-transition midpoint, and allowed bounded30-/20-minute CI jobs after a10m44sdependency fetch. Both rebuilt local artifacts and corrected Linux run48378667716passed before actual deployment8419588957/public readback. The first personal import attempt correctly reported waiting for active source requests; qualification then waited and imported the actual file. No public publisher snapshot, proxy, local API dependency or new inference.
 - 2026-12-09: Owner explicitly authorized redesign/Pages publication. All eleven direct RSS fetches failed from the actual Pages browser origin; source existence/server transport and browser access are separate gates. Browser RSS/XML-import implementation and nine dedicated browser cases are available; final combined verification/deployment remains open. Workflow now separates prepared-reader API fixtures from the no-API static artifact and retains main-only minimal-permission deployment.
 - 2026-12-08: Public repository/admin access verified; publication not yet performed.
 - 2026-12-08: Enabled authorized Pages configuration; not yet claiming a successful deployment.

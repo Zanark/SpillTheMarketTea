@@ -300,6 +300,39 @@ The static host never runs
 the .NET API. Direct-source CORS, availability and public feed service limits
 continue to apply for each reader.
 
+### December 10 redesign release
+
+Source `1a255000f8a05d6208cfa5da34967d8c68d8ab9a` passed
+[run 48378667716](https://github.com/Zanark/SpillTheMarketTea/actions/runs/48378667716).
+The prepared job passed 118 backend cases/format and 55 browser cases; the separate
+no-API artifact passed 10 browser-RSS cases. Deployment 8419588957 returned
+`success` at the public URL. Eight anonymous routes, all thirty font hashes
+(151,708 bytes) and all thirty license files matched canonical Git bytes.
+Windows checkout text line endings are not the deployed Git blob identity.
+
+Fresh 1440px and 390px touch-enabled Edge contexts imported one actual 49,405-byte
+BusinessLine Economy feed and displayed 40 admitted stories. Source-title identity,
+all modes/menu destinations, default-off 3D, outside settings dismissal with
+preserved search/Escape focus and Saved/reload passed without page errors,
+loopback API requests or page overflow. Both actual renders were inspected
+privately; publisher story screenshots/XML are not bundled in this repository.
+This is emulated-phone/browser evidence, not physical-device acceptance.
+
+To use the manual alternative, open **Browser RSS sources & XML import**, wait
+for pending source requests to finish, save the original reviewed feed yourself,
+select that same feed and import its XML. A single import is bounded to 1MB;
+tab-scoped storage is bounded to 2MB. Import during an active request explicitly
+asks the reader to wait. Direct requests to all eleven feeds remained unavailable
+in these actual browsers. Successful personal import is not automatic CORS
+access, authenticated publisher origin or permission to redistribute the feed.
+
+The preceding run 48373750614 failed two visual checks and published nothing.
+Narrow fallback-font badge fit and real transition-midpoint sampling corrected
+those checks without numerical tolerances or skipped gates. Its dependency
+download took 10m44s, so verification/static ceilings are now bounded to 30/20 minutes.
+The corrected successful run remains the application release identity even if
+a later docs-only main commit records this receipt.
+
 ## Failure and recovery boundaries
 
 Keep old/invented observations out of failed refreshes. Wait through the visible
@@ -307,8 +340,9 @@ one-minute cooldown and manually retry after a source failure. If source/schema
 or licensing changes, disable that feed rather than weaken validation. Preserve
 source receipt, rejected-row evidence and actual error logs.
 
-After the owner's +30-minute correction, architecture/design review schedules
-run every60minutes, documentation every75minutes and Verona every45minutes.
+After the owner's +30-minute correction, the active-work review cadence is
+every 60 minutes for architecture/design, 75 minutes for documentation and 45 minutes
+for Verona when available. This is not a claim that a scheduler is active.
 These build-scoped schedules
 must stop when the build pauses. Private context, narration membership and
 credentials remain outside public Git/Pages. Local Verona narration must be

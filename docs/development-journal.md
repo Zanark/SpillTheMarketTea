@@ -2,8 +2,36 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
-December9 scenes have date-only precision; their within-day order is narrative,
+December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
+
+## 2026-12-10 - A public page could read a personal feed
+
+The replacement hosted run passed, then the static artifact actually reached
+Pages. That was not the final check. The anonymous URL still had to load its
+routes, original branding and all thirty licensed handwriting assets without
+calling the developer's local API. Eight routes and every font/hash/license
+passed against the deployed bytes. The release identity is `1a25500`,
+run 48378667716 and deployment 8419588957, not a later documentation commit.
+
+Direct publisher requests still failed in these browsers; their exact
+CORS/network cause was not independently established. Instead of hiding that
+behind a proxy or shipping a copy to everyone,
+I used the explicit personal-file path with one actual BusinessLine Economy
+download. An early attempt was correctly refused while requests were active.
+After waiting, the 49,405-byte file produced forty admitted stories in both a
+fresh desktop browser and a touch-enabled phone-sized browser. Their displayed
+headline matched the source XML; all three modes, the full menu and saved-story
+reload remained usable.
+
+The owner's latest correction survived the actual target too: clicking or
+tapping outside settings closed it without losing search, and Escape returned
+focus. Both real rendered states were inspected privately, with no page error,
+page overflow or loopback API request. This is a working browser-only personal
+RSS reader, not automatic eleven-feed coverage or authenticated imported
+provenance. No new Copilot call was used; the local allowance stayed six of six.
+Physical-device and human acceptance, broader model-quality review and refreshed
+reviewed PDF/offline book/journal editions remain separate from this release.
 
 ## 2026-12-10 - The release had to survive another machine
 

@@ -164,6 +164,24 @@ reviewed actual-call ceiling; source polling continues after it pauses.
 
 ## 6.4 Actual observations versus test evidence
 
+### December 10: hosted personal-file reading
+
+The redesigned browser-only Pages artifact is published from `1a25500`,
+run 48378667716/deployment 8419588957. A real 49,405-byte BusinessLine Economy RSS
+download was imported privately through the anonymous site's normal file picker.
+Fresh 1440px and 390px touch-enabled browsers each admitted 40 stories, matched the
+displayed title to the actual XML, navigated all reading modes and preserved a
+save across navigation/reload. Both renders were inspected privately; no
+publisher XML or story screenshot was included in the public artifact.
+
+All eleven direct publisher requests still reported unavailable in those
+contexts. The first early import explicitly asked the reader to wait for active
+requests; after those requests finished, the normal import succeeded. The result
+qualifies one actual personal feed file, not every publisher payload or automatic
+access. It does not authenticate a user-selected file's publisher, expand rights
+or represent RSS-derived context as prepared AI Tea. No local API request,
+hidden proxy, page error or new inference was involved.
+
 ### December9: five additional channels
 
 The five chosen endpoints each returned200 and35 XML items in bounded direct

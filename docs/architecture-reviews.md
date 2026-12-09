@@ -1,5 +1,29 @@
 # Architecture review record
 
+## 2026-12-10 - Qualify the boundary, not a convenient observation
+
+The first promoted release passed locally but failed two Linux browser checks:
+a 320px badge exceeded its rail by 1.3125px and a wall-clock theme sample still
+showed the starting color. Keep the containment/interpolation requirements.
+Tighten only narrow rail gaps, exercise fallback fonts and sample related bounds
+in one settled frame. Inspect actual CSS-transition progress and require both
+palette/orbit motion plus a color distinct from either endpoint. A delayed frame
+is not an animation midpoint. The corrected run 48378667716 passed 118 backend,
+55 prepared-reader and 10 browser-RSS cases before deployment 8419588957.
+
+The anonymous target then passed eight routes and all thirty font/hash/license
+checks. A fresh desktop and phone-emulated browser imported an actual personal
+BusinessLine Economy file and displayed forty admitted stories, preserving
+source identity, mode access, Saved/reload and outside settings dismissal.
+No loopback API request or page error occurred. Direct requests to all eleven
+publishers still failed; the successful file path must not be reported as
+automatic RSS coverage, authenticated publisher origin or redistribution rights.
+
+The exhausted six-of-six preparation allowance and unchanged local caches are
+independent of this static deployment. Nothing in public qualification launched
+inference. Physical-device/Safari/screen-reader qualification, human tone/design
+acceptance and refreshed reviewed book/journal editions remain separate work.
+
 ## 2026-12-09 - One artifact cannot qualify two deployment modes
 
 The local reader requires completed Tea/ELI5 and source/model receipts.

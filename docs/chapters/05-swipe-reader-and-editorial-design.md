@@ -727,8 +727,9 @@ Automated pointer dispatch is not proof of native touch scroll or browser-edge
 behavior; real-device Safari/Chromium and screen-reader qualification remain
 separate gates.
 
-The owner requested recurring review during active development: 30-minute
-architecture/design reviews and 45-minute documentation updates. Review actual
+The owner's later +30-minute correction sets the active-development cadence to
+60-minute architecture/design reviews and 75-minute documentation updates, with
+45-minute Verona updates when available. Review actual
 rendered states and make focused improvements that preserve feature access and
 data honesty; document actual changes and use Verona when available. This
 cadence is a work contract, not evidence that a scheduler is currently running.

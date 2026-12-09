@@ -11,10 +11,11 @@ without a local API or an account-backed writer.
 
 **Live local redesign:** http://127.0.0.1:3101/ — the active development preview,
 with automatic updates as source changes. The single-story reader and compact
-feature-preserving navigation are implemented in the `design/swipe-reader`
-candidate, not yet published to Pages. [Design and qualification contract](docs/chapters/05-swipe-reader-and-editorial-design.md).
+feature-preserving navigation are also published in the browser-only Pages
+edition. [Verified release](https://github.com/Zanark/SpillTheMarketTea/actions/runs/48378667716)
+from `1a25500`; [design and qualification contract](docs/chapters/05-swipe-reader-and-editorial-design.md).
 The masthead below shows the current local candidate. The full-page images
-after it show the first published desk, not the local redesign.
+after it show the first published desk, not the current redesign.
 
 ![Current newspaper-style masthead with original tea/newspaper mark and corner controls](docs/images/newspaper-masthead.png)
 
@@ -165,6 +166,12 @@ when available. Imported provenance is disclosed; choosing a feed does not
 authenticate a file's publisher. No publisher snapshots are shipped in the
 site, and automatic coverage of every feed is not promised.
 
+The published edition was checked with an actual personal BusinessLine Economy
+XML file: forty admitted stories, all three reading modes, saves/reload and
+outside settings dismissal in fresh desktop and touch-enabled mobile browsers.
+Wait for the initial requests to finish before importing. This is one verified
+file/channel, not successful automatic access to all eleven feeds.
+
 **Real observations only.** No fictional news or market prices. A source outage
 stays visible. Latest-published, delayed, historical and real-time are different
 states; access to a public page is not a redistribution license.
@@ -180,16 +187,17 @@ requests; original excerpts and remote-Copilot receipts were checked at320px.
 This establishes local delivery, not broad factual reliability or acceptance
 of the writing voice. Earlier native-model findings are history, not the current runtime.
 Failures remain explicit instead of substituting the rejected hook-plus-excerpt.
-The implemented writer
-contract has four connected beats, bounded quote anchors and conditional badges
-for a reviewed subset of17NSE equities and two benchmark indices, including
+The implemented writer requires independent Tea and story-specific ELI5, bounded
+quote anchors and four separate Investor notes. Reported-mention matching covers
+a reviewed subset of17NSE equities and two benchmark indices, including
 ETERNAL, SENSEX and NIFTY50 (displayed as NIFTY). This is not a complete market
 directory. Square, softly glowing badges lead Brief, list, saved and detail
 views, with a solid direction arrow after the name. An explicit source-reported
 rise/fall takes precedence over a conditional AI interpretation; neither is a
 live quote or guaranteed forecast. Grey is unclear/not assessed. No match means
 no badge, and the Brief's reserved header track does not change height.
-**ELI5** uses toys, friends, lemonade, marbles and games.
+**ELI5** explains the actual event in two or three simple, source-anchored
+paragraphs; any everyday analogy must return to the story, not replace it.
 **Investor Mode** contains the deeper context, original report/excerpt, missing
 information, related references and RSS/version receipts. Home keeps ELI5 and
 Investor Mode collapsed until requested; detail has keyboard-operable tabs.
