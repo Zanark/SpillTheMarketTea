@@ -586,6 +586,53 @@ test("carousel motion follows Next, Save and Previous, ignores repeated input an
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("market-tea.reader.v1")!).saved)).toEqual([payload.articles[1].url]);
 });
 
+for (const [width, height] of [[1440, 1000], [390, 844], [320, 900]]) {
+  test(`comfortable Brief preserves the complete narrative with bounded reading travel at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const article = { ...payload.articles[0],
+      title: "Isolated test company publishes quarterly earnings while readers await the board's next update" };
+    const text = [
+      "The isolated test company has published a quarterly earnings update. This is the reported development in this test story, not a prediction that its share price will rise or that the next quarter will repeat the same result.",
+      "The supplied test report does not explain every reason behind the results. Keep that missing explanation separate from the event itself instead of filling the gap with a confident account that the source never supplied.",
+      "For someone following the company, the next useful step is to compare the original figures and their reporting periods. This test narrative does not establish a price direction, a valuation or a personalized investment recommendation.",
+      "Watch for the next board update and any original documents that clarify the unanswered questions. Until then, the complete source and its limitations remain available in Investor Mode without making this brief pretend to contain the full report.",
+    ];
+    const beat = (index: number): NarrativeBeat => ({ text: text[index], basis: "unknown", evidenceQuotes: [] });
+    await page.unroute(sourceRoute);
+    await page.route(sourceRoute, route => route.fulfill({ json: { ...responsePayload, articles: [
+      withPreparedEditorial(article, { happened: { ...beat(0), basis: "reported", evidenceQuotes: [article.title] },
+        why: beat(1), shareholder: beat(2), watchNext: beat(3), impacts: [] }),
+    ] } }));
+    await page.goto("./");
+    const card = page.locator(".swipe-story");
+    const paragraphs = card.locator(".tea-narrative > p");
+    await expect(paragraphs).toHaveText(text);
+    const layout = await card.evaluate(element => {
+      const paragraphs = element.querySelectorAll(".tea-narrative > p");
+      const body = getComputedStyle(paragraphs[1]);
+      return {
+        height: element.getBoundingClientRect().height,
+        bodySize: parseFloat(body.fontSize), lineHeight: parseFloat(body.lineHeight),
+        overflow: document.documentElement.scrollWidth > innerWidth,
+        nestedScroller: Array.from(element.querySelectorAll("*")).some(child => {
+          const overflow = getComputedStyle(child).overflowY;
+          return (overflow === "auto" || overflow === "scroll") && child.scrollHeight > child.clientHeight;
+        }),
+      };
+    });
+    expect(layout.bodySize).toBeGreaterThanOrEqual(18);
+    expect(layout.lineHeight).toBeGreaterThanOrEqual(layout.bodySize * 1.6);
+    expect(layout.overflow).toBe(false);
+    expect(layout.nestedScroller).toBe(false);
+    expect(layout.height).toBeLessThan(height * (width === 1440 ? 1.2 : 2.2));
+    await card.locator("summary", { hasText: /^Explain Like I'm Five$/ }).click();
+    await expect(card.getByRole("region", { name: "Explain Like I'm Five", exact: true })).toBeVisible();
+    await card.locator("summary", { hasText: /^Investor Mode$/ }).click();
+    await expect(card.getByRole("link", { name: "Read the original report", exact: true })).toBeVisible();
+    await expect(paragraphs).toHaveText(text);
+  });
+}
+
 test("filtering cancels an outgoing card and resets response-local history and count", async ({ page }) => {
   await page.goto("./");
   await expect(page.locator(".swipe-story")).toBeVisible();
@@ -624,6 +671,11 @@ test("horizontal mouse drags follow swipe directions; vertical, cancelled and bl
     if (cancel === "blur") await page.evaluate(() => window.dispatchEvent(new Event("blur")));
     await page.mouse.up();
   };
+  await card.locator(".tea-hook").dblclick({ position: { x: 20, y: 20 } });
+  expect(await page.evaluate(() => window.getSelection()?.toString().length)).toBeGreaterThan(0);
+  await drag(220, 0);
+  await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
+  await page.evaluate(() => window.getSelection()?.removeAllRanges());
   await drag(220, 0);
   await expect(page.getByRole("heading", { name: payload.articles[1].title })).toBeVisible();
   await drag(-220, 0, "pointercancel");

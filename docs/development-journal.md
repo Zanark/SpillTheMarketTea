@@ -2,6 +2,43 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-09 - Less scrolling was not permission to make it cramped
+
+The next request was to reduce the up-and-down travel needed to read a card.
+I first tightened the padding, headline and narrative considerably. It did
+make the cards shorter, but the owner immediately corrected the result:
+"na it feels to cramped now, please keep it comfy". A smaller screenshot was
+not the actual goal. The reader still had to feel comfortable.
+
+I kept the useful width on desktop and let the publisher and timestamp share
+a row when they fit. Then I brought back larger narrative text, breathing room
+between paragraphs and comfortable controls. The final body is 18px on desktop
+and phone, with generous leading. Long stories remain long enough to read:
+there is no clipping, shortened Tea, fixed-height card or second scrollbar.
+ELI5 and Investor Mode stay available beneath the complete narrative.
+
+Testing found a less obvious consequence of changing the layout. A deliberate
+padding drag began selecting the category as the card moved. The reader's
+selection guard then cancelled the swipe, exactly as it was supposed to for
+someone copying text. A native pointer trace made the cause visible: "COM"
+grew into "COMPANIES". I made only the container's empty space nonselectable,
+explicitly retaining native selection in its content. The regression now
+selects a real Tea word before checking the protected state, then clears it
+and verifies the deliberate swipe.
+
+For the final comparison I used three actual prepared stories, applying the
+previous committed stylesheet and the revised one to the same mounted content.
+Card heights fell 26-31% on the 1440px desktop and 14-18% on 390px/320px phones,
+while all four paragraphs stayed exactly equal. That smaller reduction than
+the rejected dense version is deliberate. It is not a promise that every
+story fits one screen or that the owner has accepted the final appearance.
+
+52 unit cases, lint/types and 14 related browser cases passed. Actual Previous
+and Investor access remained intact, with no writer requests or page errors.
+Final desktop and 390px images were inspected privately. Physical-device,
+screen-reader and owner acceptance, production export and reviewed PDF/offline
+editions remain open; the public Pages desk is unchanged.
+
 ## 2026-12-09 - Next no longer means gone
 
 After the instrument badges, the owner wanted to return to a story they had

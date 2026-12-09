@@ -1,5 +1,12 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-09 | Less scrolling, without the rejected cramped typography
+Action: Retained useful desktop width/inline wrapping metadata but restored 18px body, generous leading/gaps and original-sized controls after the owner rejected the first dense pass. Preserve complete Tea, 52px badge track, modes and natural page scrolling.
+Effect: Identical-story A/B against ed5f9d7 across three actual narratives gives 26-31% lower desktop card heights and 14-18% lower 390px/320px heights. All four paragraphs remain equal. 52 units/lint/types and 14 related browser cases pass; actual back/Investor has no writer calls/page errors. Final desktop/390px images inspected privately.
+Reason: Owner said less scrolling, then explicitly said the compact version felt cramped. Native trace also exposed whitespace drags selecting the category and cancelling; scope nonselection to container whitespace while retaining native content selection and the existing guard.
+Limits: Sample card heights are not universal scroll/time/comfort guarantees. Long stories still scroll. Human/device acceptance, production export and reviewed PDF/offline editions remain open; no new Pages deployment.
+Evidence: MT-13; chapter5 comfort correction; newest journal; globals.css and reader.spec.ts; actual unintercepted same-story stylesheet comparison.
+
 2026-12-09 | Next no longer discards access to the response
 Action: Added external repeatable Previous, current/total prepared-story count, directional carousel motion and owned cancellation/reduced-motion handling; retained left-save/right-next, Undo and exact badge layout.
 Effect:52frontend units/lint/types and12 related browser cases pass. Actual seven-ready-story response passes repeated back/forward and native mouse release at the same180px drag displacement; desktop dark/320px light controls inspected privately, with no writer calls/page errors/overflow.

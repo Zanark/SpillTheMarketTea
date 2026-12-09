@@ -78,7 +78,10 @@ The Brief opens directly on the story with a simple **Refresh** button. Its
 count. Revisit passed stories repeatedly, including from the end of the response;
 Next and Save retain their right/left directions with short carousel transitions.
 Reduced motion switches immediately. History and count belong to the current
-prepared response and selected filters, not a permanent browsing archive. The
+prepared response and selected filters, not a permanent browsing archive.
+The wider desktop card reduces excess scrolling while keeping comfortable text
+and paragraph spacing. Tea stays complete; long stories still scroll naturally,
+without a cramped fixed-height card or an inner scrollbar. The
 filter icon opens search, topics and **RSS feed**: **All feeds** by default,
 or one of six Markets/Companies/Economy channels from the two publishers.
 The choice persists across reloads and applies to current-news sections.

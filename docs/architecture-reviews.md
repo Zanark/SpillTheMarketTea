@@ -1,5 +1,25 @@
 # Architecture review record
 
+## 2026-12-09 - Comfort before one-screen fitting
+
+The owner asked for less scrolling but rejected the first dense layout as
+cramped. Keep this as a presentation correction, not an excuse to shorten the
+stored narrative or introduce a second reading scroller. Wider useful desktop
+space and wrapping metadata reduce overhead; 18px prose and generous leading
+protect readability. Preserve the fixed badge track and all existing actions.
+
+Native testing exposed a coupled selection defect: the moving padding selected
+nearby category text, triggering the existing cancellation guard. Make container
+whitespace nonselectable and explicitly retain selection on content children,
+rather than weakening that guard or blocking all copying. A native selection
+plus gesture regression covers the boundary.
+
+52 units/lint/types and 14 related browser cases pass. Same-story stylesheet A/B
+against ed5f9d7 on three actual narratives shows 26-31% lower desktop card heights
+and 14-18% lower phone heights without text changes, writer calls or page errors.
+These are bounded observations, not proof of universal fit or human comfort.
+No backend, model, persistence, route or public-host boundary changes.
+
 ## 2026-12-09 - Reversible reading without another data owner
 
 The owner requested repeatable back navigation, external controls, directional

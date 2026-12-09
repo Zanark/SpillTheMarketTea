@@ -3,9 +3,26 @@
 > State: initial candidate implemented and locally hosted on port 3101;
 > production export and device qualification remain open. The public Pages
 > interface remains the original reading desk.
-> Written December 8, 2026. No human usability or visual acceptance is claimed.
+> Written December 8; updated December 9, 2026. No human usability or visual acceptance is claimed.
 
 ## Candidate implementation receipt
+
+**December 9 comfort correction:** the owner asked for less scrolling, then
+explicitly rejected the first dense version as cramped. The final candidate
+keeps a wider desktop surface and wrapping single-line byline where space
+allows, but restores 18px narrative text, generous leading, paragraph gaps and
+comfortable controls. Complete Tea remains readable in the native page flow;
+long stories and phones still require scrolling. No clamp, truncation,
+fixed-height article or nested reading scroller is introduced.
+
+An isolated A/B comparison applies the original committed stylesheet from
+`ed5f9d7` and the current stylesheet to each identical actual story. For three
+narratives, card heights were 26-31% lower at 1440px and 14-18% lower at 390px/320px.
+All four paragraphs remained exactly equal. These are sample card-height
+reductions, not reading-time, universal one-screen-fit or comfort guarantees.
+52 unit cases/lint/types and 14 related browser cases pass. Final desktop and
+390px actual-news captures were inspected privately; device/human acceptance
+and the existing production/PDF/offline publication gates remain open.
 
 **December9 reversible carousel and count:** an outside Previous story button
 now revisits every passed item in the current response, including from its end
@@ -250,6 +267,38 @@ for the enabled control, then verifies focus and repeated navigation. Separate
 tests deliberately repeat input while busy and confirm that it cannot skip a
 second card. Animation timings remain candidate parameters, not a measured
 frame-rate or human-comfort guarantee.
+
+### Reading comfort is a constraint
+
+Less scrolling does not mean making every line smaller. The first proposed
+16px mobile/17px desktop body and tighter paragraphs achieved a larger height
+reduction, but the owner rejected the rendered result. The revised Brief uses
+18px body text with 1.75 desktop/1.7 phone leading, a 24-26px opening paragraph
+and a 30-40px headline. The desktop container grows from 860px to 980px while body
+lines stay bounded; phones keep generous side padding. The byline can share
+a row with its timestamp, but wraps normally when it cannot. These are current
+Market Tea design choices, not universal typography guidance or human approval.
+
+The fixed 52px badge track stays intact across zero/one/many badges; saving
+space must not reintroduce the previous headline jump. All four Tea paragraphs
+remain in order. ELI5, Investor Mode, provenance, Previous, count and the
+original-sized action controls remain reachable. A long story is allowed to
+grow rather than being squeezed into a screenshot.
+
+The layout also exposed a real browser interaction: a padding-started mouse
+drag selected the nearby category as the card moved. The existing text-selection
+guard correctly cancelled, making a deliberate swipe seem inactive. A native
+trace showed the selection growing from "COM" to "COMPANIES". Container
+whitespace is now nonselectable, with explicit native selection restored on
+every content child. The guard itself is not weakened. The regression first
+double-clicks a Tea word and verifies selection prevents navigation, then
+clears selection and exercises deliberate right/left and cancelled drags.
+
+The comfortable-content fixture checks full text, type/leading, bounded
+reading travel and both detail modes at 1440px, 390px and 320px. It does not impose
+one-screen fit at the expense of reading comfort. Actual-news A/B qualification
+compares the same mounted story under both stylesheets; it is separate from
+fixture coverage and owner acceptance.
 
 ### Sunrise/sunset theme: reference and adaptation
 

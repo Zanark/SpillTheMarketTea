@@ -16,7 +16,7 @@ MT-09 09_QUALITY_AND_ACCESSIBILITY.todo  DONE         M01  Unit, browser, access
 MT-10 10_STATIC_DELIVERY.todo            DONE         M01  Educational GitHub Pages prototype
 MT-11 11_EDITIONS_AND_NEWSLETTERS.todo   NOT_STARTED  M05  Reproducible editions and consent
 MT-12 12_ENGINEERING_DOCUMENTATION.todo DONE         M00  Source-backed baseline chapters, journal and review
-MT-13 13_SWIPE_READER_AND_EDITORIAL_DESIGN.todo IN_PROGRESS M01 Reversible single-story carousel, visible count and editorial design
+MT-13 13_SWIPE_READER_AND_EDITORIAL_DESIGN.todo IN_PROGRESS M01 Comfortable single-story carousel, Previous and visible count
 MT-14 14_MARKET_SELECTION.todo           DONE         M01  Default Indian market and site-wide US coming soon
 MT-15 15_REVIEWED_RSS_SELECTION.todo      DONE         M01  Six reviewed RSS channels and persistent selection
 MT-16 16_EDITORIAL_READING_MODES.todo      DONE         M01  Source-grounded Tea, playful ELI5 and detailed Investor Mode

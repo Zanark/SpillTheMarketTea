@@ -88,6 +88,30 @@ html[data-theme=light] .stock-badge[data-direction=down]{--badge-ink:#8b2034;--b
 .editorial-shell .reader-main.article-main{max-width:900px}.article-provenance-details>summary{display:flex;align-items:center;gap:8px}.tea-narrative>p,.publisher-excerpt{max-width:68ch}
 @media(max-width:480px){.publisher-excerpt{padding-left:14px}.publisher-excerpt blockquote{font-size:17px}.tea-narrative .tea-hook{font-size:24px}}
 
+.swipe-main{max-width:980px!important}
+/* Padding starts a swipe; story content keeps native text selection. */
+.swipe-main .swipe-story{padding:32px 36px;user-select:none}
+.swipe-main .swipe-story>*{user-select:text}
+.swipe-main .story-opening{padding-bottom:22px}
+.swipe-main .story-opening .topic-label{margin-bottom:14px}
+.swipe-main .story-opening h2{font-size:clamp(30px,3vw,40px);line-height:1.25;margin-bottom:18px}
+.swipe-main .reading-byline{display:flex;flex-wrap:wrap;gap:4px 12px;line-height:1.5}
+.swipe-main .reading-byline>span{display:inline;margin-top:0}
+.swipe-main .tea-narrative{padding:24px 0 0}
+.swipe-main .tea-narrative h3{margin-bottom:16px}
+.swipe-main .tea-narrative>p{font-size:18px;line-height:1.75;margin-bottom:18px;max-width:72ch}
+.swipe-main .tea-narrative .tea-hook{font-size:26px;line-height:1.45;margin-bottom:18px;max-width:none}
+.swipe-main .tea-narrative>p:last-child{margin-bottom:0}
+.swipe-main .reading-extra{margin-top:16px}
+.swipe-main .reading-extra>summary{padding:14px 0;min-height:48px}
+@media(max-width:600px){
+  .swipe-main .swipe-story{padding:24px 22px}
+  .swipe-main .story-opening{padding-bottom:18px}
+  .swipe-main .tea-narrative{padding-top:20px}
+  .swipe-main .tea-narrative>p{font-size:18px;line-height:1.7}
+  .swipe-main .tea-narrative .tea-hook{font-size:24px;line-height:1.45}
+}
+
 /* Career OS-inspired orbit; palette fades never animate layout or swipe transforms. */
 :root[data-theme-motion] body,:root[data-theme-motion] body *,:root[data-theme-motion] body *::before,:root[data-theme-motion] body *::after{
   transition-property:background-color,color,border-color,fill,stroke,box-shadow;
