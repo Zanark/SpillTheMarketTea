@@ -456,6 +456,45 @@ ownership and same-directory replacement. Corruption/permissions failures
 surface explicitly, never reset silently. This is prototype JSON persistence,
 not a multi-instance database or a power-loss durability guarantee.
 
+### A frozen edition is a job, not an endlessly refreshed queue
+
+On December10 the owner explicitly requested Copilot file batches for all
+collected local stories and asked to proceed without questions. That is a new
+preparation authorization, not evidence that the earlier six calls were free or
+that restarting the API renews them. `MarketTea.Preparation` runs separately:
+freeze the most recent source-receipt group and seed cache, assign an independent
+finite allowance, and use the existing `CopilotBatchStore`/`StoryEditorial`
+pipeline against private job-owned files. The exhausted API run stays6/6.
+
+The stopping set is the exact frozen source keys, not a live feed that can gain
+new work while being drained. A manifest binds source and seed-cache hashes,
+CLI revision, source-receipt time and allowance. Resume requires those frozen
+identities and the existing budget/cache; a missing budget is an error, never a
+first-run initialization. An ownership lock prevents overlapping job writers.
+Each batch has its own retained input/output/state subdirectory in addition to
+the ordinary active recovery files. This provides auditable file handoffs
+without giving the model filesystem tools.
+
+Compatible completed stories are reused first. Missing stories enter bounded
+complete-contract batches, source fingerprints are rechecked before each cache
+save, and each validated sibling is independently reusable. Durable per-key
+attempt counts/backoff retain the existing three-attempt ceiling. A provider,
+authentication or storage failure stops instead of spending the rest of the
+allowance across hundreds of equivalent failures. `report.json` accounts for
+every collected key as ready, pending or failed. The runner does not silently
+drop an incomplete story, publish directly into a process-owned cache, or
+pretend that an anchor match establishes semantic correctness.
+
+The first isolated run froze200 real collected stories, reused six validated
+entries and admitted actual three-story Copilot outputs through the unchanged
+v10 contract. Four early results were compared with their exact input excerpts,
+including hiring forecasts, scam alerts, a broker opinion and listing gains.
+This is actual multi-story preparation, unlike the earlier staging-only
+receipt. The complete-edition outcome and activation must be recorded after
+the run, not inferred from those early samples. Seven new isolated runner cases
+and the combined26-case batch/runner suite pass; their synthetic inputs do not
+qualify real-model factual quality or human writing approval.
+
 ### Copilot's text output was not a machine protocol
 
 The first CLI transport assumed ordinary `--prompt` would incorporate piped

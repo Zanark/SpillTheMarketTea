@@ -52,6 +52,45 @@ development-browser evidence, not static-export/base-path qualification.
 Transport interception exists only inside isolated test browser contexts.
 The owner's real preview continues requesting actual source data.
 
+### Preparing a collected edition without interrupting the reader
+
+The December10 owner request authorizes a new, finite Copilot preparation job
+for the already collected stories. It does not reset the spent API allowance
+or authorize an unattended series of future jobs. Only use this command for an
+explicitly authorized new snapshot:
+
+```powershell
+.\tools\prepare-local-stories.ps1 -JobPath .local\preparation-jobs\my-reviewed-snapshot
+# Resume exactly the same files/allowance after an interruption:
+.\tools\prepare-local-stories.ps1 -JobPath .local\preparation-jobs\my-reviewed-snapshot -Resume
+```
+
+The console freezes the most recently collected Indian-market archive group,
+requiring its actual receipt to be no older than five minutes and admitting at
+most200 stories without truncation. It copies the existing editorial cache and
+isolated account-selector configuration into the job, not credentials. The
+active API archive, caches, six-call budget and running services remain untouched.
+Each new job has one finite allowance of at most one possible invocation per
+collected story; complete multi-story batches usually use fewer. This is a local
+invocation ceiling, not token/cost or account-quota accounting.
+
+The folder is the handoff: frozen `news-archive.json`, immutable
+`seed-cache.json`, identity/hash `manifest.json`, independent `call-budget.json`,
+generated `editorial-cache.json`, and an atomic per-story `report.json`.
+`batches/<batch-id>/` retains the exact input, matching output when available,
+and attempt-state snapshot. Copilot receives bounded file contents, not
+filesystem tools or permission to fetch more material. Tea, story-specific ELI5
+and Investor notes pass the same existing publication contract.
+
+The tool exits unsuccessfully on partial completion, missing/corrupt state,
+exhausted allowance or a provider failure; it never creates another budget to
+recover. Inspect the report and actual source/output before publication.
+Success means this frozen edition is prepared, not every future incoming
+headline. It does not generate independent stock-exposure analysis, erase
+existing analyses, publish publisher content to Pages, or automatically replace
+the running reader's cache. Cache activation requires its own controlled
+ownership, backup, merge and actual-reader verification.
+
 The API's CORS policy explicitly permits both loopback host
 spellings on ports 3100, 3101 and 5100. GET is inspection; editorial POST
 additionally requires the dedicated request header and allowed origin.

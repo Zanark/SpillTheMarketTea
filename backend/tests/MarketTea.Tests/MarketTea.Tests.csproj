@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\MarketTea.Api\MarketTea.Api.csproj" />
+    <ProjectReference Include="..\..\src\MarketTea.Preparation\MarketTea.Preparation.csproj" />
   </ItemGroup>
 
 </Project>

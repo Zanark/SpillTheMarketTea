@@ -439,6 +439,12 @@
         "dependencies": {
           "MarketTea.Application": "[1.0.0, )"
         }
+      },
+      "markettea.preparation": {
+        "type": "Project",
+        "dependencies": {
+          "MarketTea.Infrastructure": "[1.0.0, )"
+        }
       }
     }
   }

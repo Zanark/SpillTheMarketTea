@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "markettea.application": {
+        "type": "Project",
+        "dependencies": {
+          "MarketTea.Domain": "[1.0.0, )"
+        }
+      },
+      "markettea.domain": {
+        "type": "Project"
+      },
+      "markettea.infrastructure": {
+        "type": "Project",
+        "dependencies": {
+          "MarketTea.Application": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}

@@ -1,5 +1,10 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-10 | Isolated finite collected-edition preparation
+Action: Implement a separately authorized snapshot console/helper rather than resetting the spent API run. Preserve immutable source/seed identities, isolated profile/allowance, every batch artifact, strict resume, source-keyed v10 validation and independent completed results.
+Evidence: Seven new runner cases and26combined batch/runner cases plus solution formatting pass. Actual200-story snapshot reuses six entries; code checkpoint45ready/155pending/zero failed with16/200invocations reserved. Four early real output/source pairs reviewed. Reader3101and API5100remain responsive; API budget stays6/6.
+Limits: Run still active at this checkpoint. No completed-edition, active-cache activation, public publisher-content publication, human tone acceptance or independent factual-verification claim. One invocation ceiling is not token/cost/account-quota accounting. First fixture Excerpt casing and wrapper HOME collision corrected before real generation.
+
 2026-12-10 | A newspaper banner before the README title
 Action: Honor the owner's first-position banner request with original self-contained SVG artwork: paper/sage palette, Times-style name, lowercase italic tea, existing tagline and own newspaper/teacup mark. Follow-up requires absolute minimum README text and banner as heading: use one image heading, retain all six GIFs/tiny captions and link to existing operations/book/roadmap instead of repeating setup. Preserve historical assets and Git history.
 Evidence: Banner is the first rendered element. Actual Edge image decode at1440/390viewports has1200x360intrinsic dimensions, correct aspect ratio and no page overflow; both actual previews visually inspected. No scripts, external image/font references or publisher material.

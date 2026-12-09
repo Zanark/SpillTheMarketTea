@@ -5,6 +5,39 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-10 - A folder the writer can finish
+
+After the showcase work, the owner asked for the collected stories to become
+proper local Tea: batch files in, Copilot output out, no questions while they
+were away. The reader still had six completed stories and194 waiting behind
+the old six-call pause. Treating a restart as permission to erase that counter
+would lose the very usage history we had worked to preserve.
+
+Instead, a separate console job freezes the current200-story collection and
+a copy of the valid cache. It owns a new finite allowance for this explicit
+request, an isolated account-selector profile and every input/output file.
+The existing reader keeps working; neither its mutable files nor its old
+budget change. Valid siblings can survive a failed batch, and a resume must
+find the same source hashes and remaining allowance rather than invent a clean
+start. A provider failure stops the job instead of trying the same broken
+account across an entire news queue.
+
+The first test fixture asked for a lowercase excerpt field while the actual
+transport uses `Excerpt`; correcting the fixture made all five new cases pass.
+The first real wrapper launch then hit PowerShell's read-only `HOME` variable.
+Renaming the local selector to `profileRoot` fixed that before any model was
+invoked. Additional guards reject altered limits and incomplete profiles even
+on a cache-only resume. Seven runner cases and the combined26-case batch/runner
+regressions and formatting pass.
+
+The real job then reused six entries and began returning complete three-story
+batches. Early source/output comparisons preserved a hiring forecast rather
+than calling it completed hiring, kept a broker's rating as an opinion and
+explained a thin source without inventing its missing reasoning. These are
+small agent-reviewed samples, not approval of every future paragraph. The job
+is still preparing its frozen edition here; admission into this isolated cache
+is not yet publication to the running reader or to GitHub Pages.
+
 ## 2026-12-10 - A proper front page, before the title
 
 The owner asked for a nice banner as the very first thing in the README, then
