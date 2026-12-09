@@ -5,6 +5,49 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-10 - The edition reaches the reader without losing its history
+
+The reviewed folder was finally ready to use, but copying its files over the
+application would have solved the wrong problem. The job had frozen200 stories;
+the live archive now held464. The reader also had older valid explanations and
+a separate analysis cache. Delivering the new writing could not mean replacing
+that history with the smaller snapshot.
+
+A private importer first faced12 isolated copied-state checks: changed inputs,
+active ownership, interrupted maintenance, replacement failure and recovery.
+The real running API also correctly blocked activation. Only after its exact
+owned process was stopped did the importer take complete backups and merge the
+198 accepted entries. The old37-entry cache became229 entries, with the known
+rejected older Fed assertion removed rather than allowed to return through
+compatibility. All464 archive records, unrelated valid cache entries, analysis
+and both spending records survived. The reader process and user storage stayed
+in place.
+
+The restarted API then had to prove that these were readable stories, not just
+files on disk. Every frozen URL was checked:198 returned the exact reviewed
+draft, source and model receipt; the two invalid outputs remained explicit404s.
+The old API still showed6/6 and the stopped batch110/200. No opening or swipe
+started another model call.
+
+The actual reader was exercised at desktop and phone-emulated widths. Its
+corrected SAIL explanation agreed across Tea, ELI5 and Investor Mode; search,
+topics, navigation, all feed choices, outside dismissal, saves/reload and
+provenance remained reachable. One first test was wrong: it looked for AI
+provenance inside the generic reading receipt. The source showed two distinct
+receipts, and the corrected harness checked both instead of weakening the
+requirement. Both browser runs passed, and both actual screenshots were
+inspected privately. Publisher-story captures were not added to the public
+README.
+
+The count in Brief was already changing. The first runtime check saw197 ready
+and three pending; the later browser runs saw196 and four as RSS arrivals
+changed the current window. That is not loss of the198 delivered archive
+stories, and it is not permission to promise every future story prepared.
+Two frozen results still fail the contract. The local edition is usable,
+not magically complete or continuously replenished. Native models remain
+parked, Verona remains unreachable without attempted recovery, and neither
+human tone acceptance nor reviewed book/journal PDF editions is implied.
+
 ## 2026-12-10 - The last two spaces stay empty
 
 The resumed writer reached198 completed stories, but the report still called

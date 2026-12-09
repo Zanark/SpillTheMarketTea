@@ -634,9 +634,68 @@ gold/silver rates roundup. Retained outputs contain nonliteral evidence
 anchors, including changed apostrophe punctuation or omitted source wording.
 They remain unavailable: neither quote repair under unchanged provenance nor
 a reset of attempts is a substitute for valid writer output. The older live
-API allowance remains6/6. Reviewed job output still requires a separate,
-backed-up activation and real reader qualification;198 accepted files do not
-yet establish198 readable cards in the running application.
+API allowance remains6/6. At that checkpoint, reviewed files alone did not
+establish readable stories. The subsequent activation below qualifies that
+separate boundary.
+
+### Activate an edition without replacing the reader's history
+
+The frozen input contains200 stories, not the live application's entire archive.
+Replacing that archive with the job's source file would have discarded older
+stories. Likewise, replacing the whole editorial cache would have erased valid
+unrelated entries. The activation therefore merges only exact accepted entries,
+while keeping source collection and preparation allowances independent.
+
+The private operational importer was qualified with12 isolated copied-state
+checks before touching live data. It refuses active ownership, interrupted
+maintenance and changed source, seed, accepted draft or budget identities;
+failed replacement retains recovery material. Its actual running-API ownership
+refusal was also checked. Only the reverified owned API was stopped; the selected
+reader and its browser storage were preserved.
+
+With writers stopped, the importer backed up the complete live state and checked
+all198 accepted entry/draft/source hashes against the review receipts. It merged
+them into the original37-entry cache, explicitly removed the rejected older
+compatible Fed assertion, and read back229 resulting entries within the existing
+count/size bounds. All464 archived source records, the separate analysis cache,
+both spending records and the frozen job's artifacts were preserved. The receipt
+distinguishes this disk operation from successful application use; an atomic
+replacement does not prove that the configured API can read the edition.
+
+After restarting only the owned API on5100, every frozen URL was checked through
+the actual cache-only lookup endpoint. All198 accepted stories returned200 with
+their exact source text, complete draft and model receipt. Both invalid-output
+stories returned404 with explicit unavailability. The API allowance stayed6/6;
+the stopped edition stayed110/200. Opening the reader did not buy another answer.
+
+The unintercepted3101 reader was then exercised in isolated Edge contexts at
+1440x1000 and390x844: the corrected SAIL Tea, ELI5 and Investor text, next/previous,
+search/topics, all12 RSS-selection choices, every menu destination, outside
+click/tap dismissal, saves/reload, detail keyboard tabs, provenance and light
+theme. Both contexts passed without page errors, browser writer requests or
+tested horizontal overflow; both actual captures were visually inspected.
+This is desktop-browser phone emulation, not physical-device or human acceptance.
+
+The first harness assertion expected the AI prompt version in the generic
+reading receipt. Source inspection located it instead in the separate
+`.ai-receipt`; `.reading-receipts` describes deterministic/source context.
+The corrected check verifies both receipts. This was an incorrect test scope,
+not an application defect or a discarded provenance requirement.
+
+**Changed condition:** the first runtime window contained197 ready stories and
+three pending; later browser checks contained196 and four. New RSS arrivals
+change the current200-source window, while all198 accepted frozen stories remain
+available through archive lookup. A delivered snapshot is not automatic coverage
+of current or future arrivals. The two exhausted outputs remain withheld, the
+normal API remains honestly paused, and neither allowance nor retry history was
+reset. This personal-local activation publishes no publisher-story snapshot to
+GitHub Pages and establishes no reviewed PDF/offline edition.
+
+Evidence: `PreparedNews` and its cache-only lookup boundary, the frozen runner
+and report in `SnapshotPreparation.cs`, and the December10 private acceptance,
+activation, all200 lookup and two-width browser receipts. Exact CI for source
+commit `236ad62`, run `48411630691`, succeeded; that does not substitute for the
+separately executed local activation and reader checks.
 
 ### Copilot's text output was not a machine protocol
 
