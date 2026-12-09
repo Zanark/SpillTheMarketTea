@@ -5,6 +5,33 @@
 December9 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-10 - The release had to survive another machine
+
+The first promoted source passed all55prepared-reader cases locally, but its
+GitHub Chromium run passed53and rejected two visual checks. At320px, the final
+badge extended1.3125pixels beyond its rail. A theme test also sampled an unchanged
+background while the icon was animating. Neither failure justified publishing
+an unverified artifact or adding a tolerance that hid the original requirement.
+
+The narrow rail now uses slightly tighter horizontal gaps, retaining badge
+padding, text size, arrows and the requested space below it. Its test also uses
+a portable Arial fallback and measures both bounds in one browser frame after
+resize settles. The theme case samples the actual palette and orbit transitions
+at half their own durations, rather than assuming a120mswall-clock wait lands
+inside both animations. It still requires both transitions to be running and
+the sampled color to differ from both endpoints.
+
+The same run spent10minutes44seconds fetching36MBof Linux browser dependencies.
+That observation also exposed the separate static job's ten-minute deadline as
+insufficient. Verification and static jobs now have bounded30-/20-minute
+ceilings; neither browser gate was removed. The isolated rebuild first exposed
+an unrelated qualification-environment boundary: Turbopack would not resolve
+shared dependencies outside its inferred snapshot root. An explicit ancestor
+root was added only to the two ignored validation snapshots, not the application
+configuration or active reader. Both rebuilt artifacts then passed their full
+55-/10-case production suites, plus source lint/types. A fresh hosted run is
+still required; local success does not erase the first Linux failure.
+
 ## 2026-12-09 - The old stories needed their original identity
 
 The batch upgrade had preserved every cache byte, but the reader initially had

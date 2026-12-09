@@ -727,11 +727,12 @@ Automated pointer dispatch is not proof of native touch scroll or browser-edge
 behavior; real-device Safari/Chromium and screen-reader qualification remain
 separate gates.
 
-The owner requested recurring review. Alongside the existing 30-minute
-architecture and 45-minute documentation schedules, a 30-minute design/frontend
-review now inspects actual rendered states and makes focused improvements. It
-must preserve feature access and data honesty, document actual changes and use
-Verona when available. Stop build-scoped schedules when work is paused or complete.
+The owner requested recurring review during active development: 30-minute
+architecture/design reviews and 45-minute documentation updates. Review actual
+rendered states and make focused improvements that preserve feature access and
+data honesty; document actual changes and use Verona when available. This
+cadence is a work contract, not evidence that a scheduler is currently running.
+Stop build-scoped schedules when work is paused or complete.
 Do not manufacture code changes, commits or aesthetic claims just because a timer
 fires.
 

@@ -363,9 +363,11 @@ test("square glowing instrument badges keep independent arrows above news in eve
   await page.getByRole("button", { name: "Next story", exact: true }).focus();
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 320, height: 900 });
-  const railBounds = await page.locator(".story-opening .stock-badges").boundingBox();
-  const lastBadge = await page.locator(".story-opening .stock-badge").last().boundingBox();
-  expect(lastBadge!.x + lastBadge!.width).toBeLessThanOrEqual(railBounds!.x + railBounds!.width);
+  await page.locator(".story-opening .stock-badges").evaluate(rail =>
+    rail.style.setProperty("--body", "Arial, sans-serif"));
+  await expect.poll(() => page.locator(".story-opening .stock-badges").evaluate(rail =>
+    rail.lastElementChild!.getBoundingClientRect().right - rail.getBoundingClientRect().right))
+    .toBeLessThanOrEqual(0);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.locator(".story-opening").getByRole("button", { name: /SENSEX: Reported rise/ }).click();
   await expect(page.locator(".story-opening .impact-explanation")).toContainText("BSE index SENSEX");
@@ -468,10 +470,21 @@ test("navbar sunrise and sunset animate continuously, survive rapid changes and 
   await toggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   const midpoint = await page.evaluate(async () => {
-    const start = performance.now();
-    while (performance.now() - start < 120) await new Promise(requestAnimationFrame);
-    return { color: getComputedStyle(document.body).backgroundColor,
-      running: document.querySelector(".theme-orbit")!.getAnimations().some(animation => animation.playState === "running") };
+    const palette = document.body.getAnimations().find(animation =>
+      animation instanceof CSSTransition && animation.transitionProperty === "background-color");
+    const orbit = document.querySelector(".theme-orbit")!.getAnimations().find(animation =>
+      animation instanceof CSSTransition && animation.transitionProperty === "transform");
+    if (!palette || !orbit) throw new Error("Theme palette and orbit must both transition.");
+    await Promise.all([palette.ready, orbit.ready]);
+    const running = [palette, orbit].every(animation => animation.playState === "running");
+    // Sample actual transition progress, not the arrival time of a CI frame.
+    for (const animation of [palette, orbit]) {
+      animation.pause();
+      animation.currentTime = Number(animation.effect!.getTiming().duration) / 2;
+    }
+    const color = getComputedStyle(document.body).backgroundColor;
+    for (const animation of [palette, orbit]) animation.play();
+    return { color, running };
   });
   expect(midpoint.running).toBe(true);
   expect(midpoint.color).not.toBe(dark);
