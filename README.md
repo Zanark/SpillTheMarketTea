@@ -12,7 +12,14 @@ Indian-market news reader; no new static deployment is part of this work.
 with automatic updates as source changes. The single-story reader and compact
 feature-preserving navigation are implemented in the `design/swipe-reader`
 candidate, not yet published to Pages. [Design and qualification contract](docs/chapters/05-swipe-reader-and-editorial-design.md).
-The images below show the first published desk, not the local redesign.
+The masthead below shows the current local candidate. The full-page images
+after it show the first published desk, not the local redesign.
+
+![Current local newspaper-style masthead with section navigation and theme/menu controls](docs/images/newspaper-masthead.png)
+
+*December9 local candidate: original serif masthead, print-style rules and
+desktop section navigation. Mobile keeps the title centered and all destinations
+in the accessible menu. This is the app's own header, not a publisher's artwork.*
 
 ![Published desktop prototype showing an actual source failure, not substitute news](docs/images/prototype-desktop.png)
 

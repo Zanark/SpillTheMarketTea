@@ -34,26 +34,30 @@ export function Shell({ children }: { children: React.ReactNode }) {
   </Link>);
   return <div className={`app-shell editorial-shell${isBrief ? " is-brief" : ""}`}>
     <a className="skip-link" href="#main-content">Skip to content</a>
-    <header className="masthead minimal-masthead">
-      <Link href="/" className="masthead-brand" aria-label="The Market Tea home"><Coffee size={22} />the market <span>tea.</span></Link>
-      <div className="masthead-tools">
-        <ThemeToggle />
-        <details ref={menu} className="section-menu" onKeyDown={event => {
-          if (event.key === "Escape" && menu.current?.open) {
-            menu.current.open = false; menu.current.querySelector("summary")?.focus();
-          }
-        }} onBlur={event => {
-          if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-        }}>
-          <summary aria-label="Open menu"><Menu size={19} /></summary>
-          <nav aria-label="All sections" onClick={event => {
-            if (event.target instanceof Element && event.target.closest("a")) closeMenu();
-          }}>{links}
-            <label className="market-picker"><span>Market</span><select aria-label="Target market" value={market} onChange={event => {
-              if (event.target.value === "IN" || event.target.value === "US") { setMarket(event.target.value); closeMenu(); }
-            }}><option value="IN">India</option><option value="US">US · Coming soon</option></select></label>
-            <Link className="edition-link" href="/about/">Sources &amp; how it works</Link><a className="edition-link" href="https://github.com/Zanark/SpillTheMarketTea" target="_blank" rel="noreferrer">Behind the brew <ArrowUpRight size={14} /></a></nav>
-        </details>
+    <header className="masthead newspaper-masthead">
+      <Link href="/" className="masthead-brand" aria-label="The Market Tea home">The Market Tea</Link>
+      <div className="newspaper-navigation">
+        <span className="masthead-edition">{market === "IN" ? "India focus" : "US · Coming soon"}</span>
+        <nav className="newspaper-sections" aria-label="Primary sections">{links}</nav>
+        <div className="masthead-tools">
+          <ThemeToggle />
+          <details ref={menu} className="section-menu" onKeyDown={event => {
+            if (event.key === "Escape" && menu.current?.open) {
+              menu.current.open = false; menu.current.querySelector("summary")?.focus();
+            }
+          }} onBlur={event => {
+            if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+          }}>
+            <summary aria-label="Open menu"><Menu size={19} /></summary>
+            <nav aria-label="All sections" onClick={event => {
+              if (event.target instanceof Element && event.target.closest("a")) closeMenu();
+            }}>{links}
+              <label className="market-picker"><span>Market</span><select aria-label="Target market" value={market} onChange={event => {
+                if (event.target.value === "IN" || event.target.value === "US") { setMarket(event.target.value); closeMenu(); }
+              }}><option value="IN">India</option><option value="US">US · Coming soon</option></select></label>
+              <Link className="edition-link" href="/about/">Sources &amp; how it works</Link><a className="edition-link" href="https://github.com/Zanark/SpillTheMarketTea" target="_blank" rel="noreferrer">Behind the brew <ArrowUpRight size={14} /></a></nav>
+          </details>
+        </div>
       </div>
     </header>
     <div className="main-shell">

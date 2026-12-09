@@ -574,7 +574,7 @@ test("blocked storage is visible and narrow mobile destinations remain usable", 
   await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
   await expect(page.getByRole("alert").filter({ hasText: "storage is unavailable" })).toBeVisible();
   await page.locator(".section-menu summary").click();
-  await page.getByRole("link", { name: "Learn", exact: true }).click();
+  await page.getByRole("navigation", { name: "All sections" }).getByRole("link", { name: "Learn", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Interest rates", exact: true })).toBeVisible();
   await page.getByText("Give me a little more context").nth(1).click();
   await expect(page.getByText("Borrowing comes with a price tag.", { exact: false })).toBeVisible();
@@ -793,6 +793,39 @@ for (const [width, height] of [[1440, 1000], [390, 844], [320, 900]]) {
     await page.getByRole("button", { name: "Previous story", exact: true }).click();
     expect(await geometry()).toEqual(original);
     await expect(card).toHaveCSS("scrollbar-width", "none");
+  });
+}
+
+for (const width of [1440, 768, 390, 320]) {
+  test(`newspaper masthead stays centered and preserves reading space and controls at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("./");
+    await expect(page.locator(".swipe-story")).toBeVisible();
+    const header = page.getByRole("banner");
+    const brand = header.getByRole("link", { name: "The Market Tea home" });
+    await expect(brand).toHaveText("The Market Tea");
+    await expect(brand).toHaveCSS("font-family", /Times New Roman/);
+    await expect(header).toHaveCSS("border-bottom-style", "double");
+    const bounds = (await brand.boundingBox())!;
+    expect(Math.abs(bounds.x + bounds.width / 2 - width / 2)).toBeLessThanOrEqual(1);
+    const primary = header.getByRole("navigation", { name: "Primary sections" });
+    if (width > 700) {
+      await expect(primary).toBeVisible();
+      await expect(primary.getByRole("link")).toHaveCount(6);
+      await expect(primary.getByRole("link", { name: "The Brief", exact: true })).toHaveAttribute("aria-current", "page");
+    } else await expect(primary).toBeHidden();
+    await header.getByRole("button", { name: "Switch to light theme" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await header.locator(".section-menu summary").click();
+    await expect(header.getByRole("navigation", { name: "All sections" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(header.locator(".section-menu summary")).toBeFocused();
+    await expect(header.getByRole("navigation", { name: "All sections" })).toBeHidden();
+    const bottomGap = await page.locator(".reading-actions").evaluate(element => innerHeight - element.getBoundingClientRect().bottom);
+    expect(bottomGap).toBeGreaterThanOrEqual(8);
+    expect(bottomGap).toBeLessThanOrEqual(32);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }
 

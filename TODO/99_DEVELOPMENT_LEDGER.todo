@@ -1,5 +1,10 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-09 | Finance-newspaper masthead without losing reading space
+Action: Original centered serif branding, print rules and compact six-link desktop navigation; retain mobile all-sections menu, market/source access and navbar sun/moon. Share responsive header height with card and menu reservations.
+Reason: Owner supplied a finance-newspaper reference for the header/navbar. Apply its typographic hierarchy, not its proprietary artwork, reports or advertisements; preserve the immediately preceding bottom-space/hidden-scrollbar corrections.
+Evidence:14affected browser cases/lint/types; actual light/dark desktop and light phone reading retains exact story/action geometry, small bottom gaps and zero POSTs/page errors. Header contact sheet/full phone inspected. Original-banner-only screenshot added to README/chapter5; device/human/production/PDF gates remain open.
+
 2026-12-09 | Five more current reviewed RSS channels
 Action: Append Mint Money, Industry, Technology, AI and News to both allowlists; preserve legacy News archive identity, complete cross-listed membership and persistent selection. Qualified isolated backend then controlled switch of only the owned5100 API, with stopped-state archive/cache backups and a reviewed shared six-call Copilot ceiling.
 Reason: Owner requested at least five more feeds. Three additional BusinessLine endpoints returned403; Mint Insurance's newest sampled item was outside72hours. Do not bypass source restrictions or relabel stale inputs to reach a count.

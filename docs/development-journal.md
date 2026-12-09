@@ -5,6 +5,36 @@
 December9 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-09 - Give the paper a masthead
+
+The owner's finance-newspaper reference changed the header's direction.
+Instead of the small coffee-mark app bar, they wanted the recognizable weight
+and hierarchy of a newspaper. I used an original centered serif name, fine
+horizontal rules and a compact strip of section links, not the reference
+publisher's logo, stories or advertising. Light mode reads like warm paper;
+dark mode keeps the same ink-and-rule hierarchy in the existing palette.
+
+Desktop now shows the six principal destinations directly. Phones keep the
+centered name and the familiar menu, with market selection, sources and every
+destination still inside it. The animated sun/moon control remains on the
+navbar. No invented edition number, date, ticker or financial observation was
+needed to make the header feel like a paper.
+
+There was a practical consequence: a taller masthead must not undo the owner's
+just-corrected bottom spacing. I made the header and card share one responsive
+height reservation, and accounted for it in the short-window menu too. The
+actual desktop and phone cards still keep their actions in place through
+Next, with small bottom gaps and no visible scrollbar.
+
+Fourteen affected browser cases and lint/types pass. Actual light/dark desktop
+and light phone reading produced no writer requests or page errors. I inspected
+the header comparison and full phone view. The first banner-capture selector
+also matched the article's header and stopped explicitly; scoping it to the
+semantic site banner fixed the harness and kept report content out of the
+public documentation crop. The source book and README include only our own
+rendered masthead, not the supplied newspaper image. Human aesthetic approval,
+physical-device and production-export gates are still open.
+
 ## 2026-12-09 - More channels, without pretending a feed is a finished story
 
 The owner asked for at least five more RSS feeds. Simply collecting URLs would

@@ -7,6 +7,38 @@
 
 ## Candidate implementation receipt
 
+**December9 newspaper masthead:** the owner supplied a finance-newspaper
+reference and requested that visual language for the header/navbar. The
+candidate now uses an original centered Times/Georgia serif title, thin ink
+rules, a double-rule lower edge and a compact section strip. Desktop exposes
+all six destinations directly; phone widths retain them in the existing
+keyboard-accessible menu. India focus/US Coming soon reflects actual selected
+scope, not a fabricated edition, market observation or live-data claim.
+The sun/moon control stays directly accessible in both themes.
+
+![Local candidate's original newspaper masthead](../images/newspaper-masthead.png)
+
+*Actual December9 local light-theme banner. Only the app's original branding
+and controls are included; the supplied publisher reference and report bodies
+are not redistributed. The same hierarchy also supports the dark palette.*
+
+The masthead and Brief stage now share `--masthead-height`:148px above the
+phone breakpoint,116px at700px and narrower. Increasing a header without
+changing the remaining viewport reservation would push the previously fixed
+actions below the window. Subtract the same header token plus the existing
+toolbar/action allowance; retain the360px short-window minimum, uncapped tall
+card and hidden native scrollbar. The dropdown's available height likewise
+accounts for the masthead and, on other routes, the reading dock.
+
+Four new layout cases cover1440/768/390/320px, alongside native reading,
+theme animation/system colors, short-window menu/dock, quiet Brief and blocked
+storage navigation. Fourteen affected browser cases plus lint/types pass.
+Actual light/dark desktop and light phone reading retain exact stage/action
+geometry through Next, with no overflow, writer POSTs or page errors. Sample
+bottom gaps are17px desktop and23px phone; these are observations, not universal
+safe-area dimensions. The header contact sheet and actual phone view were
+inspected. Device/Safari/screen-reader/human acceptance remains separate.
+
 **Later December9 scrollbar correction:** the owner explicitly requested no
 visible scrollbar. Brief now hides both standard and WebKit scrollbar chrome
 without changing overflow, fixed-card height, native wheel/keyboard reading or
