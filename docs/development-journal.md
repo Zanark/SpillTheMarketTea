@@ -36,6 +36,21 @@ ten records, confirming that the static photo path has real provider input.
 That observation is not yet a public deployment: exact CI, publication and
 fresh actual-target browser checks remain the next delivery gates.
 
+The first promoted run, `48561634249` at source `5352cfb`, passed source/unit
+and backend/format checks but stopped with 59 of 60 prepared-reader browser
+cases passing. The contrast calculation returned `NaN`, not a measured low
+ratio: it parsed a custom property's raw color spelling as if every build
+kept RGB syntax. The correction asks the browser to resolve the swatch's
+computed color before calculating the same glint extremes. The required
+4.5:1 contrast and all visual assertions remain unchanged; no failed artifact
+was published.
+
+The local Turbopack attempt could not resolve Next through the isolated
+worktree's ancestor dependency layout. Rather than install over a live
+reader's dependencies, the correction was checked with the established
+isolated Webpack export and its exact backdrop regression, which passes.
+The next Linux run remains responsible for complete Turbopack qualification.
+
 ## 2026-12-10 - Move the photograph, not the reading card
 
 The frosted treatment initially solved the wrong problem again: it put the

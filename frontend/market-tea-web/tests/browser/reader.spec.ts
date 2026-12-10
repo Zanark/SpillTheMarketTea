@@ -233,7 +233,12 @@ test("active publisher backdrops sit behind unchanged glass cards and retain sou
     const contrast = await page.locator(".swipe-story").evaluate(glass => {
       const components = (value: string) => value.match(/[\d.]+/g)!.map(Number);
       const background = components(getComputedStyle(glass).backgroundColor);
-      const glint = components(getComputedStyle(glass).getPropertyValue("--reader-glint"));
+      // Resolve custom colors through CSS: production minifiers may serialize them as hex.
+      const swatch = document.createElement("span");
+      swatch.style.color = "var(--reader-glint)";
+      glass.append(swatch);
+      const glint = components(getComputedStyle(swatch).color);
+      swatch.remove();
       const luminance = (rgb: number[]) => rgb.map(value => {
         const channel = value / 255;
         return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;

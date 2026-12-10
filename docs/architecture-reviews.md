@@ -19,6 +19,13 @@ qualify this source checkpoint, not anonymous live Pages delivery or human
 acceptance. The original MT10 identity is reopened for the requested promotion;
 exact CI/deployment/source and actual target verification must precede closure.
 
+The first Linux promotion run failed only the new contrast computation
+(`NaN`; 59 other prepared-reader cases pass). Custom CSS property serialization
+is not a stable RGB input: resolve the glint through a real computed-color
+swatch before applying the existing black/white and glint-endpoint calculation.
+Keep the 4.5:1 threshold and every pixel/geometry assertion; a parser failure
+is not evidence of either passing or failing visual contrast.
+
 ## 2026-12-10 - One active background behind an unchanged reading surface
 
 The owner's whole-card concept supersedes separate header-photo-tabs placement
