@@ -76,7 +76,13 @@ test("direct RSS keeps exact-feed union, India filtering and all three non-AI mo
   await page.getByLabel("Search current headlines").fill("");
   await page.getByLabel("Search and filter news", { exact: true }).click();
   await page.getByRole("heading", { name: title, exact: true }).click();
-  await expect(page.getByRole("tabpanel")).toContainText("not a prepared AI narrative");
+  await expect(page.locator(".publisher-feed-text")).toHaveText("India company reported profit of INR 20 crore; the publisher attributes the result to sales.");
+  await expect(page.getByRole("tabpanel")).not.toContainText("Ordinary publisher RSS headline");
+  await expect(page.getByRole("tabpanel").getByText(title, { exact: true })).toHaveCount(0);
+  await expect(page.locator(".tea-hook")).toHaveCount(0);
+  await expect(page.getByRole("tabpanel").getByText("Direct browser RSS observation.", { exact: true })).not.toBeVisible();
+  await page.getByText("Source & freshness", { exact: true }).click();
+  await expect(page.getByRole("tabpanel").getByText("Direct browser RSS observation.", { exact: true })).toBeVisible();
   await page.getByRole("tab", { name: "Explain Like I'm Five", exact: true }).click();
   await expect(page.getByRole("tabpanel")).toContainText("lemonade");
   await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
@@ -95,7 +101,9 @@ test("all eleven direct and converter failures stay explicit and manual XML is n
   await expect(control.getByRole("status")).toContainText("not proof of a successful direct browser fetch");
   await expect(control.getByText("User XML imported", { exact: false })).toHaveCount(1);
   await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Spill the Tea", exact: true })).toContainText("publisher origin not authenticated");
+  await controls(page).locator(":scope > summary").click();
+  await page.getByText("Source & freshness", { exact: true }).click();
+  await expect(page.getByRole("region", { name: "Spill the Tea", exact: true }).getByText("User-supplied XML; publisher origin not authenticated.", { exact: true })).toBeVisible();
   expect(seen.requests).toHaveLength(11);
   expect(seen.relayRequests).toHaveLength(11);
   expect(seen.unexpected).toEqual([]);
@@ -112,10 +120,12 @@ test("imported union, save, full navigation and reload preserve only labelled pe
   await page.goto("./saved/");
   await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
   await page.getByRole("heading", { name: title, exact: true }).click();
-  await expect(page.getByRole("tabpanel")).toContainText("Personal tab copy; not fetched again");
+  await page.getByText("Source & freshness", { exact: true }).click();
+  await expect(page.getByRole("tabpanel").getByText(/Personal tab copy; not fetched again/)).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
-  await expect(page.getByRole("tabpanel")).toContainText("Personal tab copy; not fetched again");
+  await page.getByText("Source & freshness", { exact: true }).click();
+  await expect(page.getByRole("tabpanel").getByText(/Personal tab copy; not fetched again/)).toBeVisible();
   await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
   await page.getByRole("tabpanel").getByText("Show me the receipts", { exact: true }).click();
   await expect(page.getByRole("tabpanel")).toContainText("Restored personal tab copy, not a new successful fetch");
@@ -158,10 +168,25 @@ test("publisher HTML is text only and scope exclusions remain separate from feed
   await upload(page, xml(item({ description: '<b>India profit</b> &amp; revenue <img src="https://example.com/never-load" onerror="alert(1)"> <script>window.__rssExecuted=true</script>' })));
   await controls(page).locator(":scope > summary").click();
   await page.getByRole("heading", { name: title, exact: true }).click();
+  await expect(page.locator(".publisher-feed-text")).toHaveText("India profit & revenue");
+  await expect(page.locator(".publisher-feed-text img,.publisher-feed-text script")).toHaveCount(0);
   await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
   await expect(page.locator(".publisher-excerpt blockquote")).toHaveText("India profit & revenue");
   await expect(page.locator(".publisher-excerpt img,.publisher-excerpt script")).toHaveCount(0);
   expect(await page.evaluate(() => "__rssExecuted" in window)).toBe(false);
+  expect(seen.unexpected).toEqual([]);
+});
+
+test("headline-only RSS keeps the real source link without inventing a body or repeating its headline", async ({ page }) => {
+  const seen = await routeFeeds(page, feedUrl => feedUrl === RSS_SOURCES[0].url
+    ? xml(item({ description: "" })) : xml(""));
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  const panel = page.getByRole("tabpanel");
+  await expect(panel.getByRole("link", { name: "Read the original report", exact: true })).toHaveAttribute("href", articleUrl);
+  await expect(page.locator(".publisher-feed-text,.tea-hook")).toHaveCount(0);
+  await expect(panel.getByText(title, { exact: true })).toHaveCount(0);
+  await expect(panel).not.toContainText("Ordinary publisher RSS headline");
   expect(seen.unexpected).toEqual([]);
 });
 
@@ -174,6 +199,11 @@ test("RSS media and converted image enclosures use only matching publisher image
   await page.goto("./");
   await expect(page.locator(".story-image img")).toHaveAttribute("src", imageUrl);
   await expect(page.locator(".story-image-credit")).toContainText("Isolated source credit");
+  await expect(page.locator(".story-scene")).toHaveAttribute("data-image", "ready");
+  expect(await page.locator(".swipe-story").evaluate(element => getComputedStyle(element).backdropFilter)).toContain("blur");
+  expect(await page.locator(".reading-modes").evaluate(element => getComputedStyle(element).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+  await expect(page.locator(".story-image a")).toHaveAttribute("href", articleUrl);
+  await expect(page.locator(".publisher-feed-text")).toHaveText("India company reported profit of INR 20 crore; the publisher attributes the result to sales.");
   await page.reload();
   await expect(page.locator(".story-image img")).toHaveAttribute("src", imageUrl);
   await page.unroute(RSS_SOURCES[0].url);
@@ -261,7 +291,9 @@ test("converted Atom keeps source identity, safe text and truthful provenance, t
   await expect(control.getByText("RSS via rss2json (cached conversion)", { exact: false })).toHaveCount(1);
   await expect(control.getByText(/Direct access: browser request failed/)).toHaveCount(1);
   await control.locator(":scope > summary").click();
-  await expect(page.getByRole("region", { name: "Spill the Tea", exact: true })).toContainText("cached upstream conversion");
+  await expect(page.locator(".publisher-feed-text")).toHaveText("India profit & revenue");
+  await page.getByText("Source & freshness", { exact: true }).click();
+  await expect(page.getByRole("region", { name: "Spill the Tea", exact: true }).getByText(/cached upstream conversion/)).toBeVisible();
   await page.getByRole("button", { name: `Save ${title}`, exact: true }).click();
   await page.goto("./saved/");
   await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();

@@ -1,5 +1,43 @@
 # 7. Three reading depths, one source boundary
 
+## Current browser-only contract - December 10
+
+The owner rejected the static reader's repeated headline, deterministic hook
+and implementation disclaimer as substitutes for news. `TeaWriter` now puts
+the supplied publisher RSS excerpt directly into Tea, attributed as original
+feed text. It neither rewrites that excerpt nor adds an imagined opening.
+This explicitly supersedes browser-only hook/framing decisions below; prepared
+local Tea, ELI5 and Investor Mode retain their separate contracts.
+
+The existing parser still strips unsafe markup and bounds excerpts to 75
+words/1,200 characters. "Original feed" therefore means the offered bounded
+text, not a scraped or complete article. A headline without an excerpt keeps
+its real original-report link, without a repeated headline or invented body.
+Transport, upstream-cache and personal-copy disclosures remain available in
+the collapsed **Source & freshness** control; source errors remain explicit
+in the existing feed controls. Disclosure is not the story's opening paragraph.
+
+```mermaid
+flowchart TD
+    A[Reviewed publisher feed] --> B[Existing source/date/plain-text guards]
+    B --> C[Original bounded RSS excerpt in Tea]
+    B --> D[Optional same-story publisher image]
+    D --> E[Shared photo background and frosted card]
+    C --> F[Original-report link]
+    C --> G[Collapsed source and freshness receipt]
+```
+
+**Worked check:** direct RSS and converted Atom both retain the same admitted
+source text; the rendered paragraph must equal that value exactly. Switching
+to a headline-only record changes the answer: no paragraph can be invented,
+but the actual source remains reachable. Publisher HTML must not become live
+markup. The API-free browser suite checks all three paths plus shared glass,
+image/source identity, retained modes, saves and reload provenance.
+
+**Prediction:** should restoring a personal tab copy refresh the story's
+observation time? No. A presentation change cannot manufacture a new source
+request; the existing receipt and collapsed disclosure preserve the original.
+
 **Dated supersession, December8:** this chapter preserves the deterministic
 engine and the first depth-separation milestone. The owner later rejected
 hook-plus-excerpt Tea as a summary rather than storytelling and permitted an

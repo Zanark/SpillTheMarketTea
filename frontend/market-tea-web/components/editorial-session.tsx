@@ -1,22 +1,25 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { type Story } from "../lib/news";
 import { reportedMovement } from "../lib/ai-editorial";
-import { buildEditorial } from "../lib/editorial";
 
 export function TeaWriter({ story }: { story: Story }) {
   const draft = story.editorial?.editorial?.draft;
   if (story.browserRss) {
-    const context = buildEditorial(story);
     return <section className="story-explanation tea-narrative" aria-label="Spill the Tea">
       <h3>Spill the Tea</h3>
-      <p className="reading-disclosure">Ordinary publisher RSS headline · original deterministic educational context, not a prepared AI narrative.</p>
-      <p className="tea-hook">{story.title}</p>
-      <p className="tea-story">{context.hook}</p>
-      <p className="reading-disclosure">{story.browserRss.input === "xml-import" ? "User-supplied XML; publisher origin not authenticated." :
-        story.browserRss.input === "rss2json" ? "RSS via rss2json: cached upstream conversion, not a direct publisher fetch or real-time news." : "Direct browser RSS observation."}
-        {story.browserRss.stored && " Personal tab copy; not fetched again. The original observation time is unchanged."}</p>
+      <p className="editorial-context-label">{story.publisher ?? story.domain} · Original feed</p>
+      {story.excerpt && <p className="tea-story publisher-feed-text">{story.excerpt}</p>}
+      <a className="original-report" href={story.url} target="_blank" rel="noreferrer">Read the original report <ArrowUpRight size={17} /></a>
+      <details className="reading-receipts">
+        <summary>Source &amp; freshness</summary>
+        <p>{story.browserRss.input === "xml-import" ? "User-supplied XML; publisher origin not authenticated." :
+          story.browserRss.input === "rss2json" ? "RSS via rss2json: cached upstream conversion, not a direct publisher fetch or real-time news." : "Direct browser RSS observation."}
+          {story.browserRss.stored && " Personal tab copy; not fetched again. The original observation time is unchanged."}</p>
+        <p>Publisher feed text, not an AI summary or the full article. Longer excerpts are limited to 75 words and 1,200 characters; the original report remains at its source.</p>
+      </details>
     </section>;
   }
   if (!draft) return <p role="alert">This story has no published Tea. Your saved original report remains available.</p>;
@@ -96,7 +99,7 @@ export function AiReceipt({ story }: { story: Story }) {
   const entry = state?.editorial;
   if (story.browserRss) return <section className="ai-receipt">
     <h4>Browser RSS context, not prepared AI</h4>
-    <p>No AI writer or market-impact service is requested in this static mode. Tea retains the publisher headline and separate deterministic educational framing; ELI5 uses original illustrative analogies. These are not verified article summaries or stock assessments.</p>
+    <p>No AI writer or market-impact service is requested in this static mode. Tea displays the supplied publisher RSS excerpt without a generated opening; ELI5 uses original illustrative analogies. These are not verified article summaries or stock assessments.</p>
   </section>;
   return <section className="ai-receipt">
     <MarketAnalysisReceipt story={story} />

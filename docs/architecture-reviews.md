@@ -1,5 +1,24 @@
 # Architecture review record
 
+## 2026-12-10 - A static fallback should deliver evidence, not describe its absence
+
+Keep the browser-only and prepared-local paths distinct without making their
+implementation labels the story body. The browser Tea path must render the
+existing admitted publisher excerpt exactly, without its former repeated
+headline or deterministic hook. Keep original-feed attribution and source
+access visible; put transport/cache/personal-copy details in a native collapsed
+receipt. Do not remove explicit feed errors, invent absent text, scrape full
+articles, enlarge excerpt limits, bundle publisher content or call a model.
+Prepared narratives and the other educational/reference modes are unchanged.
+
+Deploy the same shared photo/glass components, not a second static-only visual
+implementation. The actual converter currently offers same-record image
+enclosures, and existing image guards retain source-host/credit/failure rules.
+Fifteen API-free browser cases plus production export/lint/type compilation
+qualify this source checkpoint, not anonymous live Pages delivery or human
+acceptance. The original MT10 identity is reopened for the requested promotion;
+exact CI/deployment/source and actual target verification must precede closure.
+
 ## 2026-12-10 - One active background behind an unchanged reading surface
 
 The owner's whole-card concept supersedes separate header-photo-tabs placement

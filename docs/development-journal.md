@@ -5,6 +5,37 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-10 - Let the publisher's words be the fallback
+
+The public reader still looked unlike the local preview. The owner supplied
+the GitHub Pages URL and a screenshot: no photograph, the older solid card,
+then a paragraph explaining that this was an ordinary RSS headline rather
+than prepared AI. That paragraph was followed by the headline again and a
+generic conversational hook. None of those additions supplied the missing
+news. The owner explicitly allowed the original feed text instead.
+
+Two different gaps had combined into one disappointing page. The image/glass
+reader was already qualified on the design branch but had not been promoted
+to the public target. Separately, the browser-only content path deliberately
+rendered deterministic framing instead of its available publisher excerpt.
+Publishing the visuals alone would have left that content defect intact.
+
+The bounded correction leaves prepared local stories alone. In browser mode,
+Tea now shows the actual admitted RSS excerpt, a quiet original-feed
+attribution and the real original-report link. Source and freshness details
+move behind a native disclosure, not out of reach. If the feed offers no
+excerpt, its source link remains; there is no invented paragraph or second
+headline to fill the space. The existing source and text limits stay intact:
+this is an RSS excerpt, not permission to scrape or redistribute full articles.
+
+All fifteen API-free browser cases pass against the production-base-path
+export, including exact direct/converted text, headline-only behavior,
+unsafe-markup exclusion, personal-copy receipts and the shared photo/glass
+surface. A separate actual Mint conversion offers ten image enclosures for
+ten records, confirming that the static photo path has real provider input.
+That observation is not yet a public deployment: exact CI, publication and
+fresh actual-target browser checks remain the next delivery gates.
+
 ## 2026-12-10 - Move the photograph, not the reading card
 
 The frosted treatment initially solved the wrong problem again: it put the
