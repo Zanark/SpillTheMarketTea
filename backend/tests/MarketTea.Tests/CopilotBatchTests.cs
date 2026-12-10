@@ -394,6 +394,59 @@ public sealed class CopilotBatchTests
     }
 
     [Fact]
+    public async Task Rolling_journal_archives_and_restores_spent_invalid_attempts_without_reset()
+    {
+        using var fixture = new Fixture();
+        var item = fixture.Items(1)[0];
+        using var store = fixture.Store();
+        for (var attempt = 1; attempt <= 3; attempt++)
+        {
+            await store.WriteAsync(fixture.Client, [item], default);
+            fixture.Clock.Now += TimeSpan.FromMinutes(2 * attempt);
+        }
+        await store.WriteAsync(fixture.Client, [], default);
+        Assert.True(File.Exists(Path.Combine(fixture.Root, "history", item.Id + ".json")));
+        var restored = Assert.Single(await store.WriteAsync(fixture.Client, [item], default));
+        Assert.Equal("EDITORIAL_INVALID_OUTPUT", restored.Error!.Code);
+        Assert.Equal(3, fixture.Command.Calls);
+        using var saved = JsonDocument.Parse(await File.ReadAllTextAsync(fixture.PathFor("state")));
+        Assert.Equal(3, saved.RootElement.GetProperty("Entries").GetProperty(item.Id).GetProperty("Attempts").GetInt32());
+    }
+
+    [Fact]
+    public async Task Transient_provider_failures_can_recover_after_three_attempts_but_keep_backoff_and_usage()
+    {
+        using var fixture = new Fixture();
+        var item = fixture.Items(1)[0];
+        await File.WriteAllTextAsync(fixture.PathFor("state"), JsonSerializer.Serialize(new
+        {
+            Entries = new Dictionary<string, object>
+            {
+                [item.Id] = new
+                {
+                    Attempts = 3,
+                    TriedAt = fixture.Clock.Now,
+                    Draft = (NarrativeDraft?)null,
+                    ErrorCode = "EDITORIAL_RATE_LIMITED",
+                    Error = "Isolated provider rate limit."
+                }
+            },
+            ActiveId = (string?)null,
+            ActiveKeys = Array.Empty<string>(),
+            ProtocolError = (string?)null
+        }));
+        fixture.Command.Respond = _ => new { results = new[] { new { id = item.Id, draft = Draft(item.Article) } } };
+        using var store = fixture.Store();
+        await store.WriteAsync(fixture.Client, [item], default);
+        Assert.Equal(0, fixture.Command.Calls);
+        fixture.Clock.Now += TimeSpan.FromMinutes(6);
+        Assert.NotNull(Assert.Single(await store.WriteAsync(fixture.Client, [item], default)).Draft);
+        using var saved = JsonDocument.Parse(await File.ReadAllTextAsync(fixture.PathFor("state")));
+        Assert.Equal(4, saved.RootElement.GetProperty("Entries").GetProperty(item.Id).GetProperty("Attempts").GetInt32());
+        Assert.Equal(1, fixture.Command.Calls);
+    }
+
+    [Fact]
     public async Task Oversized_story_is_explicitly_failed_not_truncated_and_does_not_block_small_siblings()
     {
         using var fixture = new Fixture();

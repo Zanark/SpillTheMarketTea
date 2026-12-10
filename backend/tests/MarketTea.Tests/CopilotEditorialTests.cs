@@ -83,13 +83,14 @@ public sealed class CopilotEditorialTests
     }
 
     [Theory]
-    [InlineData(1, "Authentication failed")]
-    [InlineData(0, "A provider warning needs attention")]
-    public async Task Failed_or_diagnostic_runs_do_not_publish_valid_looking_stdout(int exitCode, string diagnostics)
+    [InlineData(1, "Authentication failed", "EDITORIAL_AUTH_REQUIRED")]
+    [InlineData(1, "Rate limit exceeded", "EDITORIAL_RATE_LIMITED")]
+    [InlineData(0, "A provider warning needs attention", "EDITORIAL_COPILOT_FAILED")]
+    public async Task Failed_or_diagnostic_runs_do_not_publish_valid_looking_stdout(int exitCode, string diagnostics, string code)
     {
         var writer = new CopilotEditorialWriter(Options, new StubCommand(new(exitCode, Output(Json(Draft())), diagnostics)));
         var error = await Assert.ThrowsAsync<EditorialException>(() => writer.WriteAsync(Article, ListedStocks.Match(Article), default));
-        Assert.Equal("EDITORIAL_COPILOT_FAILED", error.Code);
+        Assert.Equal(code, error.Code);
         Assert.DoesNotContain(diagnostics, error.Message);
     }
 
@@ -180,5 +181,61 @@ public sealed class CopilotEditorialTests
             Interlocked.Decrement(ref active);
             return new(0, Output("{}"), "");
         }
+    }
+
+    [Fact]
+    public async Task Continuous_policy_preserves_usage_across_restarts_and_reuses_the_configured_session()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"market-tea-continuous-{Guid.NewGuid():N}.json");
+        var session = Guid.NewGuid().ToString("D");
+        var command = new StubCommand(new(0, Output("{}"), ""));
+        var options = Options with { MaxCallsPerRun = 0, BudgetPath = path, SessionId = session };
+        try
+        {
+            await File.WriteAllTextAsync(path, """{"Limit":0,"Calls":6}""");
+            for (var index = 0; index < 2; index++)
+            {
+                using var client = new CopilotJsonClient(options, command);
+                await client.CompleteAsync("Isolated test", new { }, default);
+                var args = command.Start!.ArgumentList;
+                Assert.Equal(session, args[args.IndexOf("--session-id") + 1]);
+            }
+            using var budget = JsonDocument.Parse(await File.ReadAllTextAsync(path));
+            Assert.Equal(8, budget.RootElement.GetProperty("Calls").GetInt32());
+            Assert.Equal(0, budget.RootElement.GetProperty("Limit").GetInt32());
+        }
+        finally { File.Delete(path); File.Delete(path + ".lock"); }
+    }
+
+    [Theory]
+    [InlineData("""{"Limit":0}""")]
+    [InlineData("""{"Calls":6}""")]
+    public async Task Continuous_policy_never_defaults_missing_ledger_fields(string json)
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"market-tea-incomplete-{Guid.NewGuid():N}.json");
+        var command = new StubCommand(new(0, Output("{}"), ""));
+        try
+        {
+            await File.WriteAllTextAsync(path, json);
+            using var client = new CopilotJsonClient(Options with { MaxCallsPerRun = 0, BudgetPath = path }, command);
+            var error = await Assert.ThrowsAsync<EditorialException>(() => client.CompleteAsync("No reset", new { }, default));
+            Assert.Equal("EDITORIAL_BUDGET_ERROR", error.Code);
+            Assert.Null(command.Start);
+            Assert.Equal(json, await File.ReadAllTextAsync(path));
+        }
+        finally { File.Delete(path); File.Delete(path + ".lock"); }
+    }
+
+    [Fact]
+    public async Task Rate_limit_events_remain_explicit_and_prevent_immediate_cross_lane_calls()
+    {
+        var command = new StubCommand(new(0, """{"type":"session.error","data":{"message":"Rate limit exceeded"}}""", ""));
+        using var client = new CopilotJsonClient(Options, command);
+        Assert.Equal("EDITORIAL_RATE_LIMITED", (await Assert.ThrowsAsync<EditorialException>(
+            () => client.CompleteAsync("Tea", new { }, default))).Code);
+        var first = command.Start;
+        Assert.Equal("EDITORIAL_RATE_LIMITED", (await Assert.ThrowsAsync<EditorialException>(
+            () => client.CompleteAsync("Analysis", new { }, default))).Code);
+        Assert.Same(first, command.Start);
     }
 }

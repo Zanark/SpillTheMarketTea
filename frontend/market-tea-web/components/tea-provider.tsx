@@ -39,6 +39,7 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
   const [now, setNow] = useState(0);
   const controller = useRef<AbortController | null>(null);
   const lastAttempt = useRef(0);
+  const lastQuietAttempt = useRef(0);
   const mounted = useRef(false);
   const browserOnly = !apiOrigin();
   const snapshots = useRef<RssSnapshot[]>([]);
@@ -55,17 +56,20 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const refresh = useCallback(() => {
-    if (marketRef.current !== "IN" || controller.current || Date.now() - lastAttempt.current < 60_000) return;
-    lastAttempt.current = Date.now();
-    setNow(lastAttempt.current);
-    setNextRefreshAt(lastAttempt.current + 60_000);
+  const refresh = useCallback((quiet = false) => {
+    if (marketRef.current !== "IN" || controller.current
+      || Date.now() - (quiet ? lastQuietAttempt.current : lastAttempt.current) < (quiet ? 15_000 : 60_000)) return;
+    if (quiet) lastQuietAttempt.current = Date.now();
+    else {
+      lastAttempt.current = Date.now();
+      setNow(lastAttempt.current);
+      setNextRefreshAt(lastAttempt.current + 60_000);
+    }
     const active = new AbortController();
     controller.current = active;
-    setLoading(true);
-    setError(null);
+    if (!quiet) { setLoading(true); setError(null); }
     // A previous response must never appear to be a newly refreshed feed.
-    if (!browserOnly) setFeed(null);
+    if (!browserOnly && !quiet) setFeed(null);
     const timer = setTimeout(() => active.abort(), browserOnly ? 45_000 : 20_000);
     const request = browserOnly ? fetchBrowserRss(active.signal, snapshots.current).then(result => {
       if (!mounted.current || controller.current !== active) return result.feed;
@@ -80,9 +84,19 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
       return browserRssFeed(snapshots.current, result.feed.feeds ?? [], Date.now(), storedFeeds.current);
     }) : fetchFeed(active.signal);
     request.then(result => {
-      if (mounted.current && controller.current === active) setFeed(result);
+      if (mounted.current && controller.current === active) {
+        setError(null);
+        setFeed(previous => quiet && previous ? { ...previous, preparation: result.preparation,
+          stories: previous.stories.map(story => {
+            const updated = result.stories.find(item => item.id === story.id);
+            return updated && updated.title === story.title && updated.excerpt === story.excerpt
+              ? { ...story, editorial: updated.editorial, marketAnalysis: updated.marketAnalysis } : story;
+          }) } : result);
+      }
     }).catch((failure: unknown) => {
-      if (mounted.current && controller.current === active) setError(active.signal.aborted
+      if (mounted.current && controller.current === active) setError(quiet
+        ? "Background preparation update failed. The displayed story and its original observation time are unchanged; use Refresh to retry."
+        : active.signal.aborted
         ? "The news request timed out. No old or invented stories are being shown."
         : failure instanceof Error ? failure.message : "The news request failed.");
     }).finally(() => {
@@ -143,6 +157,7 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
       controller.current?.abort();
       controller.current = null;
       lastAttempt.current = 0;
+      lastQuietAttempt.current = 0;
     };
   }, [refresh, browserOnly]);
 
@@ -168,13 +183,19 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
-    if (market === "IN" && feed && now && isStale(feed.receivedAt, now) && document.visibilityState === "visible") refresh();
-  }, [feed, now, refresh, market]);
+    if (market === "IN" && feed && now && !error && isStale(feed.receivedAt, now) && document.visibilityState === "visible") refresh();
+  }, [feed, now, refresh, market, error]);
 
   useEffect(() => {
     if (market === "IN" && ready && !loading && now >= nextRefreshAt && document.visibilityState === "visible"
       && feed?.stories.length === 0 && (feed.preparation?.pending ?? 0) > 0) refresh();
   }, [market, ready, loading, now, nextRefreshAt, feed, refresh]);
+
+  useEffect(() => {
+    if (!browserOnly && market === "IN" && ready && !loading && !error && now && document.visibilityState === "visible"
+      && feed?.stories.some(story => story.marketAnalysis?.status === "pending"
+        || story.marketAnalysis?.status === "failed")) refresh(true);
+  }, [browserOnly, market, ready, loading, error, now, feed, refresh]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -229,7 +250,7 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
   const visibleFeed = useMemo(() => feed && { ...feed, stories: feed.stories.filter(story =>
     (browserOnly ? Boolean(story.browserRss) : story.editorial?.status === "ready") && (selectedFeed === "all" || (story.feedUrls ?? [story.feedUrl]).includes(selectedFeed))) },
   [feed, selectedFeed, browserOnly]);
-  return <TeaContext value={{ feed: visibleFeed, loading, error, refresh, saved, toggleSave, saveForLater, storageError: [storageError, contentStorageError].filter(Boolean).join(" ") || null, saveWarning,
+  return <TeaContext value={{ feed: visibleFeed, loading, error, refresh: () => refresh(), saved, toggleSave, saveForLater, storageError: [storageError, contentStorageError].filter(Boolean).join(" ") || null, saveWarning,
     browserOnly, importXml, importError, importNotice,
     selectedFeed, setSelectedFeed, readyByFeed, depthView, setDepthView,
     canRefresh: market === "IN" && !loading && now >= nextRefreshAt, theme, market, setMarket,

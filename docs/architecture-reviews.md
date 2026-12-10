@@ -1,5 +1,44 @@
 # Architecture review record
 
+## 2026-12-10 - Schedule the missing analysis, do not manufacture a badge
+
+The requested appointment story had pending analysis, not a completed finding
+of no exposure. Requiring all rolling Tea work to finish starved an independent
+consumer; an exhausted shared6/6allowance compounded the failure. Remove that
+global prerequisite, keep source-keyed publication and share only the serialized
+provider/usage boundary. A ready story can enter a four-item analysis batch while
+other stories remain unprepared. Transient failures back off; invalid contracts
+remain withheld. Rolling narrative state archives exact per-key retry histories
+instead of eventually filling256active entries or resetting attempts.
+
+Actual qualification exposed a model-typo identity failure and then an official
+legal-name conjunction mismatch. Use short model-facing labels with an immutable
+full-fingerprint mapping and retained raw batch artifacts. Normalize `&`/`and`
+consistently on server/browser; preserve exact symbols and all other words.
+Do not fuzzily repair identifiers, hardcode a geopolitical watchlist or weaken
+source-anchor/conditional-hypothesis validation. Retained actual output replay
+published the requested story without another call or a changed generation time.
+
+A saved isolated session UUID reduces conversation setup fragmentation, not
+account limits or prompt size. Continuous application policy is explicit,
+preserves spent calls and backs up the old bounded ledger; ordinary startup
+cannot silently migrate it. Provider rate/authentication failures share cooldowns.
+Quiet reader checks preserve current DOM/card order and observation time, merge
+only matching source identities, and stop after backpressure while retaining
+the visible dated story. Source-refresh success is not analysis success.
+
+The isolated candidate passes144backend cases,64frontend unit cases, lint/types,
+the existing55prepared-reader cases, four focused production-prefix cases and
+13browser-only RSS cases. The new backpressure test initially used an ambiguous
+duplicate alert selector; it now verifies the first visible alert and checks
+no further request over six minutes. Real1440/390browser contexts read the
+requested story's actual Tea/ELI5 and ONGC/IOC/HAL receipt, with no modifying
+requests, page errors or tested horizontal overflow. Both private renders were
+inspected. Initial artifact-lock and wrong-output-root test failures are not
+passing receipts: stop the owned API before rebuilding its assembly, and serve
+the actual custom Next export directory. Live activation and broader model
+quality remain separate gates.
+
 ## 2026-12-10 - Change the transport, not the source's meaning
 
 The static reader's manual import path was honest but did not satisfy automatic

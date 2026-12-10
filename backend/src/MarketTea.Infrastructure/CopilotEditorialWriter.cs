@@ -8,7 +8,7 @@ using MarketTea.Domain;
 namespace MarketTea.Infrastructure;
 
 public sealed record CopilotEditorialOptions(string Executable, string Home, string Revision, string Model = "auto",
-    int MaxCallsPerRun = 12, string? BudgetPath = null);
+    int MaxCallsPerRun = 12, string? BudgetPath = null, string? SessionId = null);
 public sealed record CopilotCommandResult(int ExitCode, string Output, string Diagnostics);
 
 public interface ICopilotCommand
@@ -24,7 +24,10 @@ public sealed class CopilotJsonClient : IDisposable
     private readonly SemaphoreSlim gate = new(1, 1);
     private int calls;
     private FileStream? budgetOwnership;
-    private sealed record Budget(int Limit, int Calls);
+    private DateTimeOffset retryAfter;
+    private EditorialException? coolingDown;
+    private sealed record Budget([property: System.Text.Json.Serialization.JsonRequired] int Limit,
+        [property: System.Text.Json.Serialization.JsonRequired] int Calls);
 
     public CopilotJsonClient(CopilotEditorialOptions options, ICopilotCommand command)
     {
@@ -33,7 +36,8 @@ public sealed class CopilotJsonClient : IDisposable
             || string.IsNullOrWhiteSpace(options.Revision) || options.Revision.Length > 200 || options.Revision.Any(char.IsControl)
             || string.IsNullOrWhiteSpace(options.Model) || options.Model.Length > 100 || !char.IsLetterOrDigit(options.Model[0])
             || options.Model.Any(character => !char.IsLetterOrDigit(character) && character is not ('-' or '_' or '.'))
-            || options.MaxCallsPerRun is < 1 or > 200
+            || options.MaxCallsPerRun is < 0 or > 200
+            || (options.SessionId is not null && !Guid.TryParseExact(options.SessionId, "D", out _))
             || (options.BudgetPath is not null && !Path.IsPathFullyQualified(options.BudgetPath)))
             throw new InvalidOperationException("Copilot requires an installed executable, isolated profile, CLI revision and valid model selector. Run the local API startup helper.");
         this.options = options;
@@ -44,6 +48,7 @@ public sealed class CopilotJsonClient : IDisposable
     public string Model => "github-copilot/" + options.Model;
     public string Revision => options.Revision;
     public string ProviderIdentity => "github-copilot-cli/jsonl-v1";
+    public string Home => options.Home;
     // Reviewed persisted auto/balance identities; new output still records the actual CLI revision.
     public IReadOnlyList<string> CacheReadRevisions => Model == "github-copilot/auto"
         ? ["copilot-cli-1.0.123-auto-balance-v1", "copilot-cli-1.0.122-auto-balance-v1"] : [];
@@ -61,7 +66,8 @@ public sealed class CopilotJsonClient : IDisposable
 
     private void CheckAllowance()
     {
-        if (calls >= options.MaxCallsPerRun)
+        if (DateTimeOffset.UtcNow < retryAfter && coolingDown is not null) throw coolingDown;
+        if (options.MaxCallsPerRun > 0 && calls >= options.MaxCallsPerRun)
             throw new EditorialException("EDITORIAL_RUN_LIMIT",
                 $"The shared {options.MaxCallsPerRun}-call Copilot budget is exhausted. Tea and market analysis share this limit; cached results remain readable.");
     }
@@ -86,6 +92,16 @@ public sealed class CopilotJsonClient : IDisposable
             }
             return await CompleteCoreAsync(instructions, context, token);
         }
+        catch (EditorialException error) when (error.Code is "EDITORIAL_RATE_LIMITED" or "EDITORIAL_AUTH_REQUIRED" or "EDITORIAL_COPILOT_FAILED")
+        {
+            if (!ReferenceEquals(coolingDown, error))
+            {
+                coolingDown = error;
+                retryAfter = DateTimeOffset.UtcNow.AddSeconds(error.Code == "EDITORIAL_RATE_LIMITED" ? 120
+                    : error.Code == "EDITORIAL_AUTH_REQUIRED" ? 600 : 30);
+            }
+            throw;
+        }
         finally { gate.Release(); }
     }
 
@@ -98,7 +114,8 @@ public sealed class CopilotJsonClient : IDisposable
             try
             {
                 var budget = await AtomicJson.ReadAsync<Budget>(options.BudgetPath, 1024, token);
-                if (budget.Limit != options.MaxCallsPerRun || budget.Calls < 0 || budget.Calls > budget.Limit)
+                if (budget.Limit != options.MaxCallsPerRun || budget.Calls < 0
+                    || (budget.Limit > 0 && budget.Calls > budget.Limit))
                     throw new JsonException("Budget mismatch.");
                 calls = budget.Calls;
                 budgetOwnership = ownership;
@@ -143,6 +160,11 @@ public sealed class CopilotJsonClient : IDisposable
             start.ArgumentList.Add("--auto-tier");
             start.ArgumentList.Add("balance");
         }
+        if (options.SessionId is not null)
+        {
+            start.ArgumentList.Add("--session-id");
+            start.ArgumentList.Add(options.SessionId);
+        }
         foreach (var argument in new[] { "--no-custom-instructions", "--disable-builtin-mcps", "--available-tools",
             "--no-ask-user", "--output-format", "json", "--stream", "off", "--sync-session=off", "--model", options.Model,
             "--usage-output-file", Path.Combine(options.Home, "last-usage.json"), "--prompt",
@@ -167,8 +189,7 @@ public sealed class CopilotJsonClient : IDisposable
         {
             var result = await command.RunAsync(start, token);
             if (result.ExitCode != 0 || !string.IsNullOrWhiteSpace(result.Diagnostics))
-                throw new EditorialException("EDITORIAL_COPILOT_FAILED",
-                    $"Copilot CLI did not complete cleanly (exit {result.ExitCode}). Check its sign-in, plan quota and isolated local profile. No replacement story was published.");
+                throw ProviderFailure(result.Diagnostics);
             return ReadFinalMessage(result.Output);
         }
         catch (JsonException error)
@@ -194,7 +215,13 @@ public sealed class CopilotJsonClient : IDisposable
             using var document = JsonDocument.Parse(line);
             var item = document.RootElement;
             var type = Field(item, "type", JsonValueKind.String).GetString()!;
-            if (type.StartsWith("tool.", StringComparison.Ordinal) || type == "session.error")
+            if (type == "session.error")
+            {
+                var data = Field(item, "data", JsonValueKind.Object);
+                throw ProviderFailure(data.TryGetProperty("message", out var message) && message.ValueKind == JsonValueKind.String
+                    ? message.GetString()! : "");
+            }
+            if (type.StartsWith("tool.", StringComparison.Ordinal))
                 throw new JsonException("Unexpected CLI tool or error event.");
             if (type == "assistant.message")
             {
@@ -229,6 +256,20 @@ public sealed class CopilotJsonClient : IDisposable
         if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty(name, out var value) || value.ValueKind != kind)
             throw new JsonException($"Missing or invalid CLI field: {name}.");
         return value;
+    }
+
+    private static EditorialException ProviderFailure(string diagnostic)
+    {
+        if (new[] { "rate limit", "rate-limit", "too many requests", "quota", "credits exhausted" }
+            .Any(part => diagnostic.Contains(part, StringComparison.OrdinalIgnoreCase)))
+            return new("EDITORIAL_RATE_LIMITED",
+                "Copilot's provider allowance or rate limit is temporarily unavailable. Preparation will retry with backoff; completed stories remain readable. A session restart cannot renew account quota.");
+        if (new[] { "authentication failed", "not logged in", "unauthorized", "sign in required" }
+            .Any(part => diagnostic.Contains(part, StringComparison.OrdinalIgnoreCase)))
+            return new("EDITORIAL_AUTH_REQUIRED",
+                "Copilot sign-in requires attention. Existing stories remain readable; no different account or provider was substituted.");
+        return new("EDITORIAL_COPILOT_FAILED",
+            "Copilot CLI did not complete cleanly. Check its sign-in, provider status and isolated local profile. No replacement story was published.");
     }
 
     public void Dispose()

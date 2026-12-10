@@ -183,6 +183,25 @@ and bounded preparation are explained in chapter8. The historical native
 model prerequisite is withdrawn: its owned runtime/weights were removed.
 An exhausted durable Copilot allowance survives API restarts; do not delete
 or reinitialize it to renew calls.
+
+For the owner's December10 ongoing-analysis correction, the helper also supports
+an explicitly selected continuous application policy:
+
+```powershell
+.\tools\start-local-api.ps1 -EnableContinuousPreparation
+```
+
+Use this only when ongoing preparation is authorized, not merely to open the
+reader. It migrates an existing bounded ledger to `Limit:0`, preserves `Calls`
+and a uniquely named bounded-ledger backup, and reuses an isolated saved session
+UUID. Zero removes the application's invocation ceiling, **not** Copilot account
+quotas, billing, rate limits or authentication requirements. Later ordinary
+launches must pass the saved `-MaxPreparations 0` without migration or reset.
+Tea/ELI5 and independent stock-analysis batches share one provider slot; pending
+Tea elsewhere no longer blocks analysis of ready stories. Provider failures
+remain visible with cooldown/backoff. Do not copy the finite collected-edition
+job's allowance or reset its retained failed outputs.
+
 `tools\build-native.ps1` produces a separately built UI/API package under
 `.local`; .NET10 serves its prebuilt HTML/assets without a Node production
 server. Next page collection/export is bounded to two build workers on this
@@ -230,6 +249,12 @@ The static output for this isolated procedure is
 Playwright owns its isolated loopback preview on port 4173 and temporary browser
 profile. It refuses to reuse an existing server. Local tests use installed
 Microsoft Edge; CI installs Chromium. Do not drive the user's browsing session.
+
+For an already isolated development lane, `MARKET_TEA_BUILD_DIR` can select
+another Next output such as `.next-impact-build`. With this Next static-export
+configuration that directory contains the exported HTML itself, not `out`;
+pass the same variable to `tools\serve-static.mjs`. Git and ESLint exclude
+`.next-*` generated directories. Never select the active reader's output.
 
 The browser tests intercept transport with explicitly isolated test-only
 records. They verify failure/backpressure, no automatic retry after failure,

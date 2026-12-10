@@ -66,6 +66,31 @@ export function StockBadges({ story }: { story: Story }) {
   </div>;
 }
 
+export function MarketImpactSummary({ story }: { story: Story }) {
+  if (story.browserRss) return null;
+  const state = story.marketAnalysis, entry = state?.analysis;
+  return <section className="story-explanation market-impact-summary" aria-label="Possible stock impacts">
+    <h3>What could this mean for stocks?</h3>
+    {!entry ? <p className="reading-disclosure">{state?.error
+      ? `Analysis unavailable — ${state.error.code}: ${state.error.message}`
+      : state?.status === "pending"
+        ? "Stock analysis is pending. Tea being ready does not mean stocks are unaffected; this card updates when analysis becomes available."
+        : "This backend has not supplied a stock assessment. Missing badges do not mean no exposure."}</p>
+      : <>
+        <p>{entry.summary}</p>
+        <p className="reading-disclosure">Conditional AI hypotheses, not price predictions or recommendations. Company business context is unverified AI background; NSE checks identity only.</p>
+        {entry.stocks.map(({ stock, analysis }) => <details className="reading-extra" key={stock.symbol}>
+          <summary>{stock.symbol} · {analysis.direction === "potential-upside" ? "Possible upside" : analysis.direction === "potential-downside" ? "Possible downside" : "Unclear / two-sided"} · {analysis.relationship}</summary>
+          <p><strong>{stock.name}</strong> — {analysis.rationale}</p>
+          <p><strong>What must happen:</strong> {analysis.condition}</p>
+          <p><strong>What could break the link:</strong> {analysis.counterCase}</p>
+          <p className="reading-disclosure">{analysis.horizon}; {analysis.confidence} confidence. Full business context, source anchors and model receipts are in Investor Mode.</p>
+        </details>)}
+        {!entry.stocks.length && <p>No defensible listed-company candidate was identified from the limited input. This does not establish that no stocks could be affected.</p>}
+      </>}
+  </section>;
+}
+
 export function AiReceipt({ story }: { story: Story }) {
   const state = story.editorial;
   const entry = state?.editorial;

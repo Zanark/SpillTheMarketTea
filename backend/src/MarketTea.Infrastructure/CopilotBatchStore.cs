@@ -40,16 +40,34 @@ public sealed class CopilotBatchStore(string home, int batchSize, TimeProvider c
             if (state.Entries is null || state.Entries.Count > 256 || state.ActiveKeys is null
                 || state.ActiveKeys.Length > 8 || state.Entries.Any(pair => pair.Key.Length != 64
                     || pair.Key.Any(character => !char.IsAsciiHexDigit(character))
-                    || pair.Value is null || pair.Value.Attempts is < 0 or > 3))
+                    || pair.Value is null || pair.Value.Attempts < 0))
                 throw new JsonException("Invalid batch journal.");
             await RecoverAsync(token);
+            var incoming = items.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
+            foreach (var key in state.Entries.Keys.Where(key => !incoming.Contains(key)).ToArray())
+            {
+                var history = Path.Combine(home, "history", key + ".json");
+                Directory.CreateDirectory(Path.GetDirectoryName(history)!);
+                await AtomicJson.WriteAsync(history, state.Entries[key], token, 100_000);
+                state.Entries.Remove(key);
+            }
 
             var selected = new List<EditorialBatchItem>();
             foreach (var item in items)
             {
+                var history = Path.Combine(home, "history", item.Id + ".json");
+                if (!state.Entries.ContainsKey(item.Id) && File.Exists(history))
+                {
+                    var restored = await AtomicJson.ReadAsync<Entry>(history, 100_000, token);
+                    if (restored.Attempts < 0 || restored.TriedAt == default
+                        || restored.TriedAt > clock.GetUtcNow().AddMinutes(1))
+                        throw new JsonException("Invalid archived batch entry.");
+                    if (restored.Draft is not null) EditorialValidation.Validate(restored.Draft, item.Article, item.Stocks);
+                    state.Entries[item.Id] = restored;
+                }
                 if (state.Entries.TryGetValue(item.Id, out var previous)
-                    && (previous.Draft is not null || previous.Attempts >= 3
-                        || clock.GetUtcNow() < previous.TriedAt.AddMinutes(2 * previous.Attempts))) continue;
+                    && (previous.Draft is not null || (previous.Attempts >= 3 && !Transient(previous.ErrorCode))
+                        || clock.GetUtcNow() < previous.TriedAt.AddMinutes(Math.Min(30, 2 * previous.Attempts)))) continue;
                 if (!state.Entries.ContainsKey(item.Id) && state.Entries.Count
                     + selected.Count(selectedItem => !state.Entries.ContainsKey(selectedItem.Id)) >= 256)
                     throw new EditorialException("EDITORIAL_BATCH_LIMIT", "The 256-key durable batch journal is full. Review/archive it explicitly; no quota or retry history was reset.");
@@ -227,6 +245,9 @@ public sealed class CopilotBatchStore(string home, int batchSize, TimeProvider c
     {
         await AtomicJson.WriteAsync(PathFor("state"), state, token, StateLimit);
     }
+
+    private static bool Transient(string? code) => code is "EDITORIAL_RATE_LIMITED" or "EDITORIAL_AUTH_REQUIRED" or "EDITORIAL_COPILOT_FAILED"
+        or "EDITORIAL_PROVIDER_UNAVAILABLE" or "EDITORIAL_TIMEOUT" or "EDITORIAL_BUSY";
 
     public void Dispose()
     {

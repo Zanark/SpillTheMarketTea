@@ -1,6 +1,6 @@
 using MarketTea.Application;
 
-public sealed record NewsPreparationOptions(int MaxPreparationsPerRun);
+public sealed record NewsPreparationOptions(int MaxPreparationsPerRun, string? PriorityStoryUrl = null);
 
 public sealed class NewsPreparationWorker(IServiceScopeFactory scopes, PreparedNews prepared, TimeProvider clock, NewsPreparationOptions options,
     ILogger<NewsPreparationWorker> logger) : BackgroundService
@@ -27,7 +27,7 @@ public sealed class NewsPreparationWorker(IServiceScopeFactory scopes, PreparedN
                 {
                     if (!batchPaused && await prepared.PrepareBatchAsync(stoppingToken)) delay = TimeSpan.FromSeconds(1);
                 }
-                else if (attempts < options.MaxPreparationsPerRun)
+                else if (options.MaxPreparationsPerRun == 0 || attempts < options.MaxPreparationsPerRun)
                 {
                     try
                     {
@@ -64,7 +64,7 @@ public sealed class NewsPreparationWorker(IServiceScopeFactory scopes, PreparedN
             {
                 break;
             }
-            if (attempts >= options.MaxPreparationsPerRun && !limitReported)
+            if (options.MaxPreparationsPerRun > 0 && attempts >= options.MaxPreparationsPerRun && !limitReported)
             {
                 prepared.Pause(new("EDITORIAL_RUN_LIMIT",
                     $"Preparation paused at this API run's {options.MaxPreparationsPerRun}-attempt limit to bound Copilot usage. Completed Tea remains readable; review the budget before restarting preparation."));

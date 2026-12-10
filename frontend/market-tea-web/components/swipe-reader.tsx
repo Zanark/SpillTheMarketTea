@@ -9,7 +9,7 @@ import { RSS_SOURCES } from "../lib/rss-sources";
 import { SourceStatus } from "./reader-desk";
 import { useTea } from "./tea-provider";
 import { InvestorContext, SimpleExplanation, TeaNarrative } from "./story-content";
-import { StockBadges } from "./editorial-session";
+import { MarketImpactSummary, StockBadges } from "./editorial-session";
 
 type Gesture = { id: number; x: number; y: number; intent: SwipeIntent };
 const CAROUSEL_STEP = 28;
@@ -234,6 +234,7 @@ function StoryDeck({ stories, depthView }: { stories: Story[]; depthView: boolea
           <p className="reading-byline">{item.publisher ?? item.domain}<span>{storyTime(item)}</span></p>
         </header>
         <TeaNarrative story={item} />
+        <MarketImpactSummary story={item} />
         {offset === 0 && <><details className="reading-extra"><summary>Explain Like I&apos;m Five</summary><SimpleExplanation story={item} /></details>
           <details className="reading-extra"><summary>Investor Mode</summary><InvestorContext story={item} feed={feed} /></details></>}
       </article>

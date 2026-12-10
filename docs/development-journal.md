@@ -5,6 +5,57 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-10 - A blank badge row was hiding unfinished work
+
+The owner brought back a specific story: Pavan Kapoor's appointment as foreign
+secretary. The reader had Tea, but no stock badges and no useful explanation of
+possible market connections. Another agent had supplied a long conditional
+watchlist. The correction was not “put those names on the card.” It was to make
+the application do the reading, explanation and stock reasoning together.
+
+The first discovery changed the diagnosis. No analyst had concluded there were
+no implications. The independent stock pass had never finished: it waited for
+every Tea story in a moving collection to be ready, while both purposes shared
+an already exhausted six-call allowance. New arrivals kept moving that finish
+line. A pending result looked almost indistinguishable from an empty one.
+
+The repair gives analysis its own route through already-published stories and
+puts its status beside Tea. A completed narrative no longer promises a completed
+market assessment. When analysis arrives, a quiet read updates that same card
+without moving the reader or renewing the story's observation time. A failed
+background check keeps the dated card visible, shows the error and stops
+automatic retries until a deliberate refresh.
+
+The real Copilot trial then found two problems that fixtures had not exposed.
+The model wrote conditional hypotheses but mistyped the article's long cache
+fingerprint. The publisher correctly refused the mismatch. Short batch labels
+now travel through the model; the complete fingerprints stay in the application.
+Every new batch also retains its raw response, so a later batch cannot erase
+the evidence needed to understand a rejection.
+
+The next rejection was smaller but just as consequential. The official NSE
+name used an ampersand where the model wrote “and.” Both sides of the reader
+now recognize that conjunction without accepting a different ticker or
+discarding other name words. Replaying the saved result, rather than buying
+another answer, finally produced ONGC, IOC and HAL on the requested story.
+Each is an indirect, low-confidence, unclear-direction hypothesis with a
+specific condition and countercase. None is presented as an appointment-driven
+rally or a confirmed contract.
+
+Fresh desktop and phone-emulated browser contexts opened the actual story,
+read its existing Tea and ELI5, and inspected those badges and Investor details.
+The isolated trial used six recorded calls in total, preserving the failed
+first three; the successful replay used no seventh call. A dedicated persistent
+Copilot conversation is now supported, but it does not create subscription
+quota. The explicit continuous application policy preserves the running usage
+count and provider limits instead of silently renewing six calls on restart.
+
+At this checkpoint the candidate is qualified in isolation, not yet activated
+in the owner's reader. The earlier finite edition, its two withheld stories
+and its separate usage history remain untouched. Human editorial acceptance,
+broader live-output review and refreshed reviewed PDF/offline editions remain
+open; neither a schema pass nor this manuscript update closes them.
+
 ## 2026-12-10 - The static reader finally has an automatic route
 
 The next request was not to improve the manual workaround. The owner wanted the

@@ -100,7 +100,7 @@ public sealed class PreparedNewsTests
     }
 
     [Fact]
-    public async Task Transient_failures_back_off_and_stop_after_three_attempts_for_unchanged_input()
+    public async Task Transient_failures_back_off_without_permanently_disabling_unchanged_input()
     {
         using var fixture = new Fixture(Article);
         fixture.Writer.Run = (_, _) => throw new EditorialException("EDITORIAL_PROVIDER_UNAVAILABLE", "Isolated outage.");
@@ -112,8 +112,9 @@ public sealed class PreparedNewsTests
             fixture.Clock.Now += TimeSpan.FromMinutes(attempt * 2);
             await fixture.Prepared.RefreshAsync(fixture.Snapshot(), default);
         }
+        await Assert.ThrowsAsync<EditorialException>(() => fixture.Prepared.PrepareNextAsync(default));
         Assert.False(await fixture.Prepared.PrepareNextAsync(default));
-        Assert.Equal(3, fixture.Writer.Calls);
+        Assert.Equal(4, fixture.Writer.Calls);
         Assert.Empty((await fixture.Prepared.ReadAsync(default)).Source.Articles);
     }
 

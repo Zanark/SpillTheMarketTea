@@ -13,6 +13,21 @@ function ready() {
     stocks: [{ stock: { symbol: "TESTSYSTEM", name: "Example Systems Limited", kind: "equity", exchange: "NSE" }, analysis: candidate }] } };
 }
 describe("independent market-analysis contract", () => {
+  it("accepts and/ampersand legal-name equivalents but not omitted words", () => {
+    const payload = ready();
+    payload.analysis.stocks[0].stock.name = "Example & Systems Limited";
+    payload.analysis.stocks[0].analysis.companyName = "Example and Systems Limited";
+    expect(parseMarketAnalysis(payload, story).status).toBe("ready");
+    payload.analysis.stocks[0].analysis.companyName = "Example Systems Limited";
+    expect(() => parseMarketAnalysis(payload, story)).toThrow();
+  });
+  it("retains generation time when a persisted draft gets a later identity verification", () => {
+    const payload = ready();
+    payload.analysis.generatedAt = new Date(Date.now() - 3_600_000).toISOString();
+    expect(parseMarketAnalysis(payload, story).analysis?.generatedAt).toBe(payload.analysis.generatedAt);
+    payload.analysis.listing.observedAt = new Date(Date.now() + 120_000).toISOString();
+    expect(() => parseMarketAnalysis(payload, story)).toThrow();
+  });
   it("accepts a source-anchored indirect equity outside the mention directory", () => {
     expect(parseMarketAnalysis(ready(), story).analysis?.stocks[0].stock.symbol).toBe("TESTSYSTEM");
   });

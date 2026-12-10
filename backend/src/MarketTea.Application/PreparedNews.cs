@@ -19,7 +19,8 @@ public sealed class PreparedNews(StoryEditorial editorial, TimeProvider clock)
             if (sourceFailure is not null || storageFailure is not null || !editorial.IsConfigured) return false;
             articles = current?.Articles.Where(item => !completed.ContainsKey(item.Url.AbsoluteUri)
                 && (!attempts.TryGetValue(item.Url.AbsoluteUri, out var attempt)
-                    || (attempt.Count < 3 && clock.GetUtcNow() >= attempt.TriedAt.AddMinutes(2 * attempt.Count)))).ToArray() ?? [];
+                    || ((attempt.Count < 3 || Transient(attempt.Error))
+                        && clock.GetUtcNow() >= attempt.TriedAt.AddMinutes(Math.Min(30, 2 * attempt.Count))))).ToArray() ?? [];
         }
         if (articles.Length == 0) return false;
         var results = await editorial.PrepareBatchAsync(articles, token);
@@ -127,8 +128,8 @@ public sealed class PreparedNews(StoryEditorial editorial, TimeProvider clock)
             if (sourceFailure is not null || storageFailure is not null || !editorial.IsConfigured) return false;
             article = current?.Articles.FirstOrDefault(item => !completed.ContainsKey(item.Url.AbsoluteUri)
                 && (!attempts.TryGetValue(item.Url.AbsoluteUri, out var attempt)
-                    || (Transient(attempt.Error) && attempt.Count < 3
-                        && clock.GetUtcNow() >= attempt.TriedAt.AddMinutes(2 * attempt.Count))));
+                    || (Transient(attempt.Error)
+                        && clock.GetUtcNow() >= attempt.TriedAt.AddMinutes(Math.Min(30, 2 * attempt.Count)))));
         }
         if (article is null) return false;
         var key = editorial.KeyFor(article);
@@ -163,5 +164,6 @@ public sealed class PreparedNews(StoryEditorial editorial, TimeProvider clock)
     }
 
     private static bool Transient(EditorialException error) =>
-        error.Code is "EDITORIAL_PROVIDER_UNAVAILABLE" or "EDITORIAL_TIMEOUT" or "EDITORIAL_BUSY";
+        error.Code is "EDITORIAL_PROVIDER_UNAVAILABLE" or "EDITORIAL_TIMEOUT" or "EDITORIAL_BUSY"
+            or "EDITORIAL_RATE_LIMITED" or "EDITORIAL_AUTH_REQUIRED" or "EDITORIAL_COPILOT_FAILED";
 }

@@ -281,6 +281,55 @@ test("failed preparation never opens an unfinished card and availability refresh
   await expect(page.getByText("Brewing the story...", { exact: true })).toHaveCount(0);
 });
 
+test("pending stock analysis updates quietly without changing the current card or observation time", async ({ page }) => {
+  await page.clock.install();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  let completed = false;
+  await page.route(sourceRoute, route => route.fulfill({ json: { ...responsePayload,
+    receivedAt: completed ? new Date().toISOString() : responsePayload.receivedAt,
+    articles: responsePayload.articles.map(article => ({ ...article, marketAnalysis: completed
+      ? { status: "ready", error: null, analysis: { key: "a".repeat(64), model: "isolated-test",
+        modelRevision: "test", promptVersion: "market-transmission-v3", generatedAt: current.toISOString(),
+        listing: { sourceUrl: "https://archives.nseindia.com/content/equities/EQUITY_L.csv",
+          observedAt: current.toISOString(), fingerprint: "b".repeat(64) },
+        summary: "Completed isolated assessment with no defensible candidate.", stocks: [] } }
+      : { status: "pending", error: null, analysis: null } })),
+  } }));
+  await page.goto("./");
+  await expect(page.getByRole("region", { name: "Possible stock impacts" })).toContainText("Stock analysis is pending");
+  await page.getByRole("button", { name: "Next story", exact: true }).click();
+  await expect(page.locator(".swipe-story h2")).toHaveText(payload.articles[1].title);
+  const story = await page.locator(".swipe-story").elementHandle();
+  const byline = await page.locator(".reading-byline").textContent();
+  completed = true;
+  await page.clock.fastForward(30_001);
+  await expect(page.getByRole("region", { name: "Possible stock impacts" })).toContainText("Completed isolated assessment");
+  await expect(page.locator(".swipe-story h2")).toHaveText(payload.articles[1].title);
+  expect(await story!.evaluate(element => element.isConnected)).toBe(true);
+  expect(await page.locator(".reading-byline").textContent()).toBe(byline);
+  await expect(page.locator(".story-count").first()).toContainText("2 / 3");
+});
+
+test("quiet analysis refresh retains the dated card and stops automatically after backpressure", async ({ page }) => {
+  await page.clock.install();
+  let requests = 0;
+  await page.route(sourceRoute, route => {
+    requests++;
+    return requests === 1 ? route.fulfill({ json: { ...responsePayload,
+      articles: responsePayload.articles.map(article => ({ ...article, marketAnalysis: { status: "pending", error: null, analysis: null } })) } })
+      : route.fulfill({ status: 429, json: { title: "Isolated backpressure" } });
+  });
+  await page.goto("./");
+  await expect(page.locator(".tea-narrative")).toBeVisible();
+  const byline = await page.locator(".reading-byline").textContent();
+  await page.clock.fastForward(30_001);
+  await expect(page.getByText("Background preparation update failed.", { exact: false }).first()).toBeVisible();
+  await expect(page.locator(".tea-narrative")).toBeVisible();
+  expect(await page.locator(".reading-byline").textContent()).toBe(byline);
+  await page.clock.fastForward(360_001);
+  expect(requests).toBe(2);
+});
+
 test("square glowing instrument badges keep independent arrows above news in every reader view", async ({ page }) => {
   test.skip(!apiMode, "Reviewed instrument metadata requires the backend origin.");
   const article = withPreparedEditorial({ ...payload.articles[0],

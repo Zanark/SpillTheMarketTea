@@ -48,7 +48,7 @@ not permanent coverage or a claim that the owner has approved the new voice.
 The subsequent owner corrections require story-specific ELI5 every time and
 stock reasoning beyond source-name matching. Current publication uses
 `grounded-tea-v10`; the independent analysis pass uses
-`market-transmission-v2`. Sections8.2/8.2a explain their distinct contracts.
+`market-transmission-v4`. Sections8.2/8.2a explain their distinct contracts.
 The preceding v8 observations are retained history, not the current cache key.
 
 ## 8.1 The change in direction
@@ -403,8 +403,9 @@ being paired with a newer input. On restart a completed active output is replaye
 without inference; a charged invocation without matching output is an interrupted
 attempt, not proof it never ran. Successful drafts are reused, including when a
 crash occurred before their ordinary cache save. Only missing/failed entries retry,
-after two-/four-minute waits and at most three attempts per unchanged key, including
-invalid JSON/contracts. Persisted state survives process restarts. This is bounded
+after delayed backoff. Invalid JSON/contracts keep the three-attempt ceiling;
+transient provider/authentication/timeout failures can retry beyond three, with
+delay capped at30minutes and every spent attempt retained. Persisted state survives process restarts. This is bounded
 single-instance JSON recovery, not a transactional database or a universal
 power-loss guarantee.
 
@@ -413,9 +414,10 @@ produce a smaller batch, including one unusually large story. One pending reques
 is limited to256 unique keys; the durable journal also retains at most256 keys and
 16,000,000 serialized bytes. Input reads/writes are capped at256,000bytes and output-file
 reads/writes at1,500,000bytes. Full/corrupt/locked storage fails visibly rather than evicting
-retry history, silently dropping stories or resetting files. Journal retirement
-after reaching that finite capacity requires an explicit reviewed maintenance step;
-no automatic retirement is implemented.
+retry history, silently dropping stories or resetting files. Entries outside the
+current request move to per-key history and restore their original attempts,
+timestamps and results when that exact key returns. This bounds active state,
+not total historical disk usage.
 
 `CopilotJsonClient` serializes both inference purposes and reserves each call in an
 explicit durable `Editorial:BudgetPath` before launching. The helper uses
@@ -445,16 +447,114 @@ Per-story stock analysis remains enabled by default, preserving the previous
 reader's feature access. Explicit `Editorial:EnableMarketAnalysis=false` (or helper
 `-EnableMarketAnalysis:$false`) disables new analysis, reported as
 `MARKET_ANALYSIS_DISABLED` while compatible cached analyses remain readable.
-The enabled worker waits until every currently collected Tea entry is complete,
-with neither pending nor failed entries. It shares the remaining durable
-allowance; it cannot race ahead of the initial Tea backlog. Already-running optional
-analysis cannot be preempted by a newly arriving source. Analysis failures remain
-separate from Tea publication and do not synthesize stock conclusions.
+The December10 correction removes the global Tea-backlog gate. The worker takes
+up to four already-published stories independently of unfinished Tea elsewhere,
+with an optional exact priority URL. Both purposes still share the serialized
+provider slot and recorded usage policy. Already-running work cannot be preempted
+by an arrival. Analysis failures remain separate from Tea publication and do not
+synthesize stock conclusions.
 
 The cache retains at most256 entries/four MB, with exclusive single-process
 ownership and same-directory replacement. Corruption/permissions failures
 surface explicitly, never reset silently. This is prototype JSON persistence,
 not a multi-instance database or a power-loss durability guarantee.
+
+### December10: a missing badge was a scheduling failure, not a no-impact result
+
+The owner's Pavan Kapoor example exposed an important distinction. The article
+had completed Tea but **pending**, not completed-empty, market analysis. The old
+worker required the entire rolling Tea collection to finish first; new arrivals
+and an exhausted shared6/6allowance made that prerequisite indefinitely false.
+Adding a defence ticker to a UI rule would conceal the failure and invent
+analysis. The correction changes scheduling, observability and the actual
+provider protocol together.
+
+```mermaid
+flowchart TD
+    A[Archive source metadata] --> T[Tea and ELI5 preparation]
+    T --> P[Publish completed narratives]
+    P --> M[Independent four-story analysis queue]
+    T --> S[Shared serialized Copilot slot and usage ledger]
+    M --> S
+    S --> O[Persist batch input and raw output]
+    O --> V[Validate each story and current source identity]
+    V --> N[Verify exact NSE symbol and legal company identity]
+    N --> C[Publish conditional analysis separately]
+    C --> R[Quiet cache-only reader update]
+    P --> R
+```
+
+*Figure08-03. Narrative readiness enables that story's analysis; it does not
+require every other story to be ready. Reader refreshes inspect results rather
+than trigger generation. A fresh listing check retains the draft's original
+generation time; neither timestamp proves current economic exposure.*
+
+The analysis prompt now asks about diplomatic appointments as well as economic
+and company announcements. It distinguishes continuity from a new policy,
+considers conditional defence/energy/trade channels, and requires a necessary
+condition and a concrete countercase. It does not import the comparison agent's
+dates, partnerships or rankings as facts. Business context remains explicitly
+unverified AI background; an exact source quote anchors the triggering event,
+not an independently verified company relationship.
+
+The first isolated three-call qualification did not pass the requested story.
+Reading only its error suggested invalid analysis. Inspecting the actual
+dedicated CLI conversation established a narrower cause: the model returned
+three structured hypotheses but mistyped the long story fingerprint. New
+`story-1` through `story-4` labels are deliberately easy to copy. Their immutable
+input mapping retains the full source fingerprints internally; responses must
+match exactly. Reordered output and subset replay resolve against the original
+batch mapping, never a fuzzy fingerprint or an array position in the response.
+Each new batch preserves its input and raw output under a unique batch directory,
+in addition to per-key replay history. Later work can no longer erase that
+diagnostic evidence by replacing the rolling `output.json`.
+
+A second bounded allocation retained the first three spent calls and stopped
+at6/6. Short labels fixed the response binding, but publication still rejected
+the requested story. The official NSE directory spells ONGC's name with `&`;
+the model spelled the same conjunction `and`. Both backend and browser now
+canonicalize that conjunction while retaining exact symbol matching and every
+other company-name word. This is not permission to accept a different company,
+omit words or silently replace a ticker. Focused negative cases retain that
+boundary. Replaying the saved result after this correction published ONGC, IOC
+and HAL with **unclear**, indirect, low-confidence channels; no seventh call or
+changed generation timestamp was required. Those are conditional hypotheses,
+not three confirmed beneficiaries or a complete investment watchlist.
+
+The default Brief now places “What could this mean for stocks?” after Tea,
+before the retained ELI5/Investor sections. It shows mechanisms, necessary
+conditions and countercases without requiring a badge click. Pending, failed,
+not-supplied and completed-empty states have different meanings. A quiet
+15-second-throttled cache check merges only analysis/editorial changes for the
+same URL/title/excerpt, preserving the current card, response order and original
+observation time. New headlines still require the normal source refresh.
+Browser-only Pages does not call either local generation service.
+
+The startup helper supports an explicit continuous **application** policy:
+`Limit:0` preserves and keeps incrementing `Calls`, rather than treating zero
+as renewed quota. Migration requires `-EnableContinuousPreparation`, backs up
+the bounded ledger and validates/re-reads its integer fields under exclusive
+ownership. Ordinary launches must use the existing policy unchanged. A saved
+session UUID resumes the isolated preparation conversation, not arbitrary
+filesystem tools or the user's interactive chat. Reuse cannot override
+Copilot's subscription, authentication, rate or content limits. Classified
+provider failures apply shared cooldowns instead of immediately launching the
+other purpose against the same failing account.
+
+**Prediction08-Q5:** a model returns a sensible draft under another story's
+label. Should the publisher infer the intended match from its prose? No.
+Reject that item, preserve raw evidence and keep independently valid siblings.
+Now change the condition: a verified legal name differs only by `&` versus
+`and`, with the exact same NSE symbol. Canonicalizing that conjunction is safe
+within this documented identity rule; deleting arbitrary words is not.
+
+The correction's local evidence is144backend cases,64frontend unit cases,
+lint/types and55prepared-reader browser cases, with the production-prefix
+case separately qualified. Actual isolated desktop and phone-emulated browsers
+read the requested story's Tea, ELI5, three badges and detailed conditional
+receipt without generation requests, page errors or tested horizontal overflow.
+This is not human tone approval, physical-device review or proof that every
+future model result will pass.
 
 ### A frozen edition is a job, not an endlessly refreshed queue
 

@@ -3,7 +3,7 @@ import { readFile, stat } from "node:fs/promises";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "frontend", "market-tea-web", "out");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..", "frontend", "market-tea-web", process.env.MARKET_TEA_BUILD_DIR || "out");
 const prefix = process.env.NEXT_PUBLIC_BASE_PATH || "";
 const port = Number(process.env.PORT || 4173);
 const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".txt": "text/plain", ".ico": "image/x-icon" };

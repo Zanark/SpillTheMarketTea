@@ -26,7 +26,8 @@ if (writerProvider == "copilot-cli")
         builder.Configuration["Editorial:ModelRevision"] ?? "",
         builder.Configuration["Editorial:Model"] ?? "auto",
         builder.Configuration.GetValue("Editorial:MaxPreparationsPerRun", 12),
-        builder.Configuration["Editorial:BudgetPath"] ?? throw new InvalidOperationException("Copilot requires an explicitly initialized durable Editorial:BudgetPath.")));
+        builder.Configuration["Editorial:BudgetPath"] ?? throw new InvalidOperationException("Copilot requires an explicitly initialized durable Editorial:BudgetPath."),
+        builder.Configuration["Editorial:SessionId"]));
     builder.Services.AddSingleton<ICopilotCommand, CopilotCommand>();
     builder.Services.AddSingleton<CopilotJsonClient>();
     var batchSize = builder.Configuration.GetValue("Editorial:BatchSize", 4);
@@ -67,9 +68,9 @@ builder.Services.AddSingleton<IMarketAnalysisCache>(new JsonMarketAnalysisCache(
     Path.Combine(builder.Environment.ContentRootPath, ".local", "market-analysis-cache.json")));
 builder.Services.AddSingleton<MarketAnalysis>();
 var generationLimit = builder.Configuration.GetValue("Editorial:MaxPreparationsPerRun", 12);
-if (generationLimit is < 1 or > 200)
-    throw new InvalidOperationException("Editorial:MaxPreparationsPerRun must be between 1 and 200.");
-builder.Services.AddSingleton(new NewsPreparationOptions(generationLimit));
+if (generationLimit is < 0 or > 200)
+    throw new InvalidOperationException("Editorial:MaxPreparationsPerRun must be 0 (continuous, provider quota still applies) or between 1 and 200.");
+builder.Services.AddSingleton(new NewsPreparationOptions(generationLimit, builder.Configuration["Editorial:PriorityStoryUrl"]));
 builder.Services.AddHostedService<NewsPreparationWorker>();
 if (enableMarketAnalysis)
     builder.Services.AddHostedService<MarketAnalysisWorker>();

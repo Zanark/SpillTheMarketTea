@@ -25,7 +25,7 @@ const text = (value: unknown, length: number): value is string => typeof value =
 const hash = (value: unknown): value is string => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
 const date = (value: unknown): value is string => text(value, 50) && Number.isFinite(Date.parse(value))
   && Date.parse(value) <= Date.now() + 60_000;
-const identity = (value: string) => value.toUpperCase().split(/[\s.,\-()&]+/).filter(word => word && !["LTD", "LIMITED"].includes(word)).join("");
+const identity = (value: string) => value.toUpperCase().replaceAll("&", " AND ").split(/[\s.,\-()&]+/).filter(word => word && !["LTD", "LIMITED"].includes(word)).join("");
 function choice<T extends string>(value: unknown, values: readonly T[]): value is T {
   return typeof value === "string" && values.some(item => item === value);
 }
@@ -46,7 +46,7 @@ export function parseMarketAnalysis(value: unknown, story: Pick<Story, "title" |
   if (error || !record(entry) || !hash(entry.key) || !text(entry.model, 200) || !text(entry.modelRevision, 200)
     || !text(entry.promptVersion, 80) || !date(entry.generatedAt) || !text(entry.summary, 1000)
     || !record(entry.listing) || entry.listing.sourceUrl !== NSE_DIRECTORY || !date(entry.listing.observedAt)
-    || !hash(entry.listing.fingerprint) || Date.parse(entry.listing.observedAt) > Date.parse(entry.generatedAt) + 60_000
+    || !hash(entry.listing.fingerprint)
     || !Array.isArray(entry.stocks) || entry.stocks.length > 8) throw invalid();
   const source = `${story.title}\n${story.excerpt ?? ""}`, seen = new Set<string>();
   const stocks = entry.stocks.map((item: unknown): NonNullable<MarketAnalysisState["analysis"]>["stocks"][number] => {

@@ -1,21 +1,123 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using MarketTea.Application;
 using MarketTea.Domain;
 
 namespace MarketTea.Infrastructure;
 
-public sealed class CopilotMarketAnalyzer(CopilotJsonClient client) : IMarketAnalyzer, IEditorialCacheRevisions
+public sealed class CopilotMarketAnalyzer(CopilotJsonClient client, TimeProvider clock) : IMarketAnalyzer,
+    IMarketBatchAnalyzer, IEditorialCacheRevisions
 {
     public bool IsConfigured => client.IsConfigured;
     public string Model => client.Model;
     public string Revision => client.Revision;
     public IReadOnlyList<string> CacheReadRevisions => client.CacheReadRevisions;
 
+    private sealed record Input(string BatchId, MarketAnalysisItem[] Items, JsonElement Context);
+    private sealed record Output(string BatchId, DateTimeOffset GeneratedAt, string Json);
+    private sealed record Saved(MarketAnalysisItem Item, MarketAnalysisResult Result);
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow,
+        MaxDepth = 16
+    };
+
     public async Task<MarketAnalysisDraft> AnalyzeAsync(SourceArticle article, CancellationToken token)
     {
-        var output = await client.CompleteAsync(Instructions, new
+        var id = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(
+            JsonSerializer.Serialize(new { article.Title, article.Excerpt, article.Url, Model, Revision, MarketAnalysis.PromptVersion }))));
+        var result = (await AnalyzeBatchAsync([new(id, article)], token)).Single();
+        return result.Draft ?? throw new EditorialException(result.Error!.Code, result.Error.Message);
+    }
+
+    public async Task<IReadOnlyList<MarketAnalysisResult>> AnalyzeBatchAsync(IReadOnlyList<MarketAnalysisItem> items, CancellationToken token)
+    {
+        if (items.Count is < 1 or > 4 || items.Select(item => item.Id).Distinct(StringComparer.Ordinal).Count() != items.Count
+            || items.Any(item => item.Id.Length != 64 || item.Id.Any(character => !char.IsAsciiHexDigit(character))))
+            throw new EditorialException("MARKET_INVALID_BATCH", "Market analysis requires one to four unique source fingerprints.");
+        var home = Path.Combine(client.Home, "market-analysis-batches");
+        var inputPath = Path.Combine(home, "input.json");
+        var outputPath = Path.Combine(home, "output.json");
+        try
         {
-            source = new { article.Title, article.Excerpt },
+            Directory.CreateDirectory(home);
+            using var ownership = new FileStream(Path.Combine(home, "ownership.lock"), FileMode.OpenOrCreate,
+                FileAccess.ReadWrite, FileShare.None);
+            var history = Path.Combine(home, "history");
+            Directory.CreateDirectory(history);
+            var recovered = new List<MarketAnalysisResult>();
+            foreach (var item in items)
+            {
+                var path = Path.Combine(history, item.Id + ".json");
+                if (!File.Exists(path)) continue;
+                var saved = await AtomicJson.ReadAsync<Saved>(path, 100_000, token);
+                if (saved.Item is null || saved.Result is null || saved.Result.Id != item.Id
+                    || !SameInput(saved.Item, item) || saved.Result.GeneratedAt is not { } generatedAt
+                    || generatedAt == default || generatedAt > clock.GetUtcNow().AddMinutes(1))
+                    throw new JsonException("Invalid saved market analysis.");
+                if (saved.Result.Draft is not null) MarketAnalysis.ValidateDraft(saved.Result.Draft, item.Article);
+                recovered.Add(saved.Result);
+            }
+            if (recovered.Count > 0) return recovered;
+            if (File.Exists(inputPath) && File.Exists(outputPath))
+            {
+                var previous = await AtomicJson.ReadAsync<Input>(inputPath, 256_000, token);
+                var output = await AtomicJson.ReadAsync<Output>(outputPath, 1_500_000, token);
+                if (previous.Items is not { Length: >= 1 and <= 4 }
+                    || previous.Items.Any(item => item is null || item.Article is null)
+                    || previous.BatchId is null || output.Json is null || output.GeneratedAt == default
+                    || output.GeneratedAt > clock.GetUtcNow().AddMinutes(1))
+                    throw new JsonException("Invalid market-analysis batch files.");
+                if (previous.BatchId == output.BatchId)
+                {
+                    var replay = previous.Items.Where(item => items.Any(request => SameInput(request, item))).ToArray();
+                    if (replay.Length > 0) return ParseResults(previous, output)
+                        .Where(result => replay.Any(item => item.Id == result.Id)).ToArray();
+                }
+            }
+            var selected = new List<MarketAnalysisItem>();
+            var errors = new List<MarketAnalysisResult>();
+            foreach (var item in items)
+            {
+                if (!client.Fits(BatchInstructions, Context([item])))
+                    errors.Add(new(item.Id, null, new("EDITORIAL_INPUT_TOO_LARGE",
+                        "This complete market-analysis input cannot fit the prompt bound. It was not truncated.")));
+                else if (client.Fits(BatchInstructions, Context([.. selected, item]))) selected.Add(item);
+            }
+            if (selected.Count == 0) return errors;
+            var input = new Input(Guid.NewGuid().ToString("N"), [.. selected], JsonSerializer.SerializeToElement(Context(selected)));
+            var batchHome = Path.Combine(home, "batches", input.BatchId);
+            Directory.CreateDirectory(batchHome);
+            await AtomicJson.WriteAsync(Path.Combine(batchHome, "input.json"), input, token, 256_000);
+            await AtomicJson.WriteAsync(inputPath, input, token, 256_000);
+            var json = await client.CompleteAsync(BatchInstructions, input.Context, token);
+            var completed = new Output(input.BatchId, clock.GetUtcNow(), json);
+            await AtomicJson.WriteAsync(Path.Combine(batchHome, "output.json"), completed, token, 1_500_000);
+            await AtomicJson.WriteAsync(outputPath, completed, token, 1_500_000);
+            var results = ParseResults(input, completed);
+            foreach (var result in results)
+                await AtomicJson.WriteAsync(Path.Combine(history, result.Id + ".json"),
+                    new Saved(input.Items.Single(item => item.Id == result.Id), result), token, 100_000);
+            return [.. errors, .. results];
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
+        {
+            throw new EditorialException("MARKET_STORAGE_ERROR",
+                "The market-analysis input/output files are locked or invalid. Existing results and usage were not reset.", inner: error);
+        }
+    }
+
+    private static bool SameInput(MarketAnalysisItem first, MarketAnalysisItem second) =>
+        first.Id == second.Id && first.Article.Title == second.Article.Title
+        && first.Article.Excerpt == second.Article.Excerpt && first.Article.Url == second.Article.Url;
+
+    private static object Context(IEnumerable<MarketAnalysisItem> items) => new
+    {
+        stories = items.Select((item, index) => new
+        {
+            id = $"story-{index + 1}",
+            source = new { item.Article.Title, item.Article.Excerpt },
             schema = new
             {
                 summary = "A concise assessment of the transmission channels and limits; never claim an empty result proves no impact.",
@@ -38,20 +140,60 @@ public sealed class CopilotMarketAnalyzer(CopilotJsonClient client) : IMarketAna
                     }
                 }
             }
-        }, token);
+        }).ToArray()
+    };
+
+    private static IReadOnlyList<MarketAnalysisResult> ParseResults(Input input, Output output)
+    {
+        var items = input.Items;
         try
         {
-            return JsonSerializer.Deserialize<MarketAnalysisDraft>(output, new JsonSerializerOptions(JsonSerializerDefaults.Web)
+            var stories = input.Context.GetProperty("stories");
+            if (stories.ValueKind != JsonValueKind.Array || stories.GetArrayLength() != items.Length)
+                throw new JsonException("Invalid stored batch mapping.");
+            using var document = JsonDocument.Parse(output.Json);
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object || root.EnumerateObject().Count() != 1
+                || !root.TryGetProperty("results", out var results) || results.ValueKind != JsonValueKind.Array
+                || results.GetArrayLength() > 16) throw new JsonException("Invalid analysis batch envelope.");
+            return items.Select((item, index) =>
             {
-                UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow,
-                MaxDepth = 16
-            }) ?? throw new JsonException("Missing analysis.");
+                try
+                {
+                    var expectedId = stories[index].GetProperty("id").GetString();
+                    if (expectedId != item.Id && expectedId != $"story-{index + 1}")
+                        throw new JsonException("Invalid stored story identity.");
+                    var matching = results.EnumerateArray().Where(result => result.ValueKind == JsonValueKind.Object
+                        && result.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String
+                        && id.GetString() == expectedId).ToArray();
+                    if (matching.Length != 1 || matching[0].EnumerateObject().Count() != 2
+                        || !matching[0].TryGetProperty("draft", out var draftJson)) throw new JsonException("Missing/duplicate analysis result.");
+                    var draft = JsonSerializer.Deserialize<MarketAnalysisDraft>(draftJson.GetRawText(), JsonOptions);
+                    MarketAnalysis.ValidateDraft(draft, item.Article);
+                    return new MarketAnalysisResult(item.Id, draft, null, output.GeneratedAt);
+                }
+                catch (Exception error) when (error is JsonException or EditorialException)
+                {
+                    return new MarketAnalysisResult(item.Id, null, new("MARKET_INVALID_ANALYSIS",
+                        "This story's analysis was missing, duplicate or invalid. Valid siblings remain publishable."), output.GeneratedAt);
+                }
+            }).ToArray();
         }
-        catch (JsonException error)
+        catch (JsonException)
         {
-            throw new EditorialException("MARKET_INVALID_ANALYSIS", "Copilot did not return the market-analysis JSON contract.", inner: error);
+            return items.Select(item => new MarketAnalysisResult(item.Id, null,
+                new("MARKET_INVALID_ANALYSIS", "Copilot did not return the market-analysis batch contract."), output.GeneratedAt)).ToArray();
         }
     }
+
+    private const string BatchInstructions = Instructions + """
+
+        BATCH CONTRACT: Each stories entry is independent. Return only
+        {"results":[{"id":"exact supplied id","draft":{"summary":"...","candidates":[]}}]}.
+        Provide a complete analysis for every supplied id, including stories without
+        named listed companies. Never borrow news evidence from another story or from
+        earlier session messages. Earlier conversation is not evidence for this story.
+        """;
 
     internal const string Instructions = """
         You are the backend market-transmission analyst for an Indian news reader.
@@ -60,6 +202,14 @@ public sealed class CopilotMarketAnalyzer(CopilotJsonClient client) : IMarketAna
         Do not limit yourself to companies named in the article or a hardcoded watchlist.
         Consider suppliers/components, customers, competitors, substitution, input costs,
         financing, regulation, employment/capex spillovers and sector sentiment.
+        Also consider diplomatic appointments, geopolitics, trade and energy security,
+        not only manufacturing capex. For a diplomatic appointment, distinguish
+        continuity from an actual policy change. Explain conditional channels through
+        defence procurement, crude sourcing, sanctions or international operations
+        only when a specific listed business has a credible exposure. An appointment
+        alone does not establish a new contract, policy shift or expected share rally.
+        Use unclear direction when the transmission is two-sided or no material change
+        is established. Identify what later evidence would activate or invalidate it.
         Choose at most 8 genuinely useful candidates, usually 2-5 when credible channels
         exist. Rank the strongest, most specific linkage first. Avoid padding a sector list.
         Your job is hypothesis discovery, NOT a search for already-confirmed contracts.
