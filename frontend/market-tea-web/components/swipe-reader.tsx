@@ -11,6 +11,7 @@ import { useTea } from "./tea-provider";
 import { TeaNarrative } from "./story-content";
 import { StockBadges } from "./editorial-session";
 import { ExplanationModes } from "./explanation-modes";
+import { StoryBackdrop } from "./story-image";
 
 type Gesture = { id: number; x: number; y: number; intent: SwipeIntent };
 const CAROUSEL_STEP = 28;
@@ -207,7 +208,7 @@ function StoryDeck({ stories, depthView }: { stories: Story[]; depthView: boolea
     else cancel(event.currentTarget);
   };
 
-  return <section className="reading-deck" data-depth={depthView} aria-label="One-story reader" aria-roledescription="carousel" aria-busy={transitioning}>
+  return <StoryBackdrop story={story}>{imageCredit => <section className="reading-deck" data-depth={depthView} aria-label="One-story reader" aria-roledescription="carousel" aria-busy={transitioning}>
     <div className="carousel-navigation" ref={navigation}>
       <button className="carousel-previous" disabled={position === 0} aria-disabled={transitioning || undefined} onClick={() => {
         if (position === 0 || locked.current) return;
@@ -234,6 +235,7 @@ function StoryDeck({ stories, depthView }: { stories: Story[]; depthView: boolea
           <h2 ref={offset === 0 ? heading : undefined} tabIndex={offset === 0 ? -1 : undefined}><Link href={`/stories/?id=${encodeURIComponent(item.id)}`}>{item.title}</Link></h2>
           <p className="reading-byline">{item.publisher ?? item.domain}<span>{storyTime(item)}</span></p>
         </header>
+        {offset === 0 && imageCredit}
         {offset === 0 ? <ExplanationModes story={item} feed={feed} /> : <TeaNarrative story={item} />}
       </article>
       {offset !== 0 && <button className="carousel-preview-open" aria-label={`Read story ${index + 1}: ${item.title}`}
@@ -258,7 +260,7 @@ function StoryDeck({ stories, depthView }: { stories: Story[]; depthView: boolea
       <button onClick={() => act("next")} disabled={!story} aria-disabled={transitioning || undefined}><span>Next story</span><ArrowRight size={19} /></button>
     </div>
     <p className="sr-only" role="status">{notice}</p>
-  </section>;
+  </section>}</StoryBackdrop>;
 }
 
 export function SwipeReader() {

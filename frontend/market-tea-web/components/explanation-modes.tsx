@@ -1,10 +1,9 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { type NewsFeed, type Story } from "../lib/news";
 import { MarketImpactSummary } from "./editorial-session";
 import { InvestorContext, SimpleExplanation, TeaNarrative } from "./story-content";
-import { StoryImage } from "./story-image";
 
 const modes = [
   { id: "tea", label: "Spill the Tea" },
@@ -15,10 +14,21 @@ const modes = [
 export function ExplanationModes({ story, feed }: { story: Story; feed: NewsFeed | null }) {
   const id = useId();
   const [mode, setMode] = useState(0);
+  const [stuck, setStuck] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  useEffect(() => {
+    const element = bar.current;
+    const scroller = element?.closest(".swipe-story");
+    if (!element || !scroller) return;
+    const update = () => setStuck(scroller.scrollTop > 0 &&
+      element.getBoundingClientRect().top <= scroller.getBoundingClientRect().top +
+        parseFloat(getComputedStyle(scroller).paddingTop) + 1);
+    scroller.addEventListener("scroll", update, { passive: true });
+    return () => scroller.removeEventListener("scroll", update);
+  }, []);
   return <div className="story-modes">
-    <StoryImage key={story.image?.url ?? "no-image"} story={story} />
-    <div className="reading-modes" role="tablist" aria-label="Explanation mode">
+    <div ref={bar} className="reading-modes" data-stuck={stuck} role="tablist" aria-label="Explanation mode">
       {modes.map((item, index) => <button key={item.id} id={`${id}-${item.id}`} role="tab"
         ref={element => { tabs.current[index] = element; }} aria-selected={mode === index}
         aria-controls={`${id}-panel-${item.id}`} tabIndex={mode === index ? 0 : -1}

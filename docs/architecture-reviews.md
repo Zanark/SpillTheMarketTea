@@ -1,5 +1,57 @@
 # Architecture review record
 
+## 2026-12-10 - One active background behind an unchanged reading surface
+
+The owner's whole-card concept supersedes separate header-photo-tabs placement
+and the rejected opaque headline pane. Share one `StoryBackdrop` between Brief
+and detail, outside the3D rotor. Preserve stage/card/action dimensions and all
+existing controls. A subsequent explicit position request lowers the card to
+the image midpoint, preserving dimensions/relative toolbar gaps rather than
+absolute page y. Bound the URL-scoped natural-aspect photograph to765px/70svh;
+fit its box to the real aspect so feathering meets actual edges, not letterbox
+cuts. The current story alone owns the external photograph:
+mode changes retain it, Next/Previous replace it, missing media/exhaustion
+remove it, and inert neighbors never prefetch. Keep the scene wrapper stable
+when media availability changes so the deck itself is not remounted.
+
+Mask only the naturally proportioned image, not its ancestor or the card.
+Ancestor masks can create a backdrop root that blocks the intended filtering.
+Use one main frosted card and a20percent-dimmer exposed photograph, with eased
+24percent upper/45percent lower fades. The owner's latest correction explicitly
+adds8percent side feathers, replacing their earlier vertical-only preference.
+Resting tabs now use the parent glass and a subtle glint without a separate
+filled/frosted tile. Only pinned tabs add translucent tint/blur over scrolling
+text. Observe the padded scrollport edge, not its outside boundary: actual
+desktop inspection found a32px difference that broke the first detector.
+Keep the source image as a real
+external anchor with focus and accessible name; selectively pass empty deck
+areas through while preserving foreground gestures and controls. Credit stays
+inside the current card and is connected by an accessible description.
+Load failure is explicit and removes only optional media.
+
+Do not equate an alpha value with text contrast. The conservative regression
+now composites both black/white background extremes and both glint endpoints.
+The initial light4.333:1 and expanded dark4.194:1 failures require stronger
+scene-scoped muted text and a4percent rather than9percent dark glint.
+Card/photo opacity stays unchanged; headline/byline/date must reach4.5:1.
+Reduced transparency/forced colors use solid surfaces and no decorative mask
+or filter. Main/Pages delivery, source rights and runtime AI boundaries do not
+change. Primary material/backdrop/contrast references are in chapter5.
+
+Fifteen cases qualified the initial whole backdrop; fourteen affected reader
+cases qualify the final refinements across twelve passes and the final
+three-pass rerun (one overlap). The independent API-free RSS-media case and
+both exports/lint/types pass. Tests cover unchanged dimensions/relative gaps,
+actual midpoint placement, portrait bounds, actual
+pixels, source access, lifetime/rotor isolation, native reading/gestures,
+detail and failure/accessibility paths. Corrected new fixture excerpts and an
+overbroad hidden-preview selector are harness errors, not waived application
+requirements. Actual final1440dark/390light publisher renders were inspected
+privately; final actual Next changes photo with1px midpoint error and unchanged
+898x588desktop card, no browser writes/page errors/tested overflow. Actual
+long Investor scrolling also reaches the frosted pinned-tab state.
+Human/device acceptance and new reviewed PDF/offline editions remain open.
+
 ## 2026-12-10 - A fade must belong to the visible photograph
 
 The owner supersedes the preceding bordered-frame choice: no border, surface,

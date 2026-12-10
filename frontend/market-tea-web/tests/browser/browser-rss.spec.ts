@@ -173,7 +173,7 @@ test("RSS media and converted image enclosures use only matching publisher image
     body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=", "base64") }));
   await page.goto("./");
   await expect(page.locator(".story-image img")).toHaveAttribute("src", imageUrl);
-  await expect(page.locator(".story-image figcaption")).toContainText("Isolated source credit");
+  await expect(page.locator(".story-image-credit")).toContainText("Isolated source credit");
   await page.reload();
   await expect(page.locator(".story-image img")).toHaveAttribute("src", imageUrl);
   await page.unroute(RSS_SOURCES[0].url);
@@ -187,7 +187,7 @@ test("RSS media and converted image enclosures use only matching publisher image
   await expect(control.getByText("RSS via rss2json (cached conversion)", { exact: false })).toBeVisible();
   await upload(page, xml(rows.replace(imageUrl, "https://bl-i.thgim.com/public/wrong-publisher.jpg")));
   await control.locator(":scope > summary").click();
-  await expect(page.locator(".story-image")).toContainText("withheld");
+  await expect(page.locator(".story-image-credit")).toContainText("withheld");
   await expect(page.locator(".story-image img")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
   expect(seen.unexpected).toEqual([]);

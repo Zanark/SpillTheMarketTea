@@ -3,7 +3,121 @@
 > State: initial candidate implemented and locally hosted on port 3101;
 > final prefixed production export is qualified; physical-device/human
 > acceptance and hosted redesign publication remain separate gates.
-> Written December 8; updated December 9, 2026. No human usability or visual acceptance is claimed.
+> Written December 8; updated December 10, 2026. No human usability or visual acceptance is claimed.
+
+## December10 current decision: the photograph is behind the unchanged card
+
+How can more of the original photograph remain visible without enlarging the
+reading card? Move the photograph out of the card, rather than making another
+image window inside it. The owner's latest concept explicitly supersedes the
+header-photo-tabs placement and headline-only frosted pane described below.
+The existing middle card keeps its width, viewport-derived height, padding,
+native scrolling, rotor geometry and outside actions. The owner's subsequent
+position correction lowers the card to start at the photograph's midpoint;
+it changes vertical placement, not those dimensions. The page can therefore
+scroll farther to reach the unchanged outside actions.
+
+```mermaid
+flowchart TD
+    A[Currently selected story] --> B[One shared story scene]
+    B --> C[Behind: original publisher photo and report link]
+    B --> D[In front: existing frosted reading card]
+    D --> E[Headline and supplied photo credit]
+    E --> F[Compact glass tabs]
+    F --> G[Complete selected explanation]
+    A --> H[Next or Previous changes the scene photo]
+```
+
+*The selected story owns one background, not one image per tab or carousel
+neighbor. This is a layer/ownership diagram, not a change to card dimensions.*
+
+`StoryBackdrop` in `components/story-image.tsx` provides that stable scene to
+both `StoryDeck` and `StoryReader`. Its photo extends to a maximum1360px,
+bounded by viewport gutters. URL-scoped natural dimensions set its aspect;
+height is capped at765px/70svh and width follows that aspect so masks meet the
+actual photograph, not sharp letterbox boundaries. `object-fit:contain`
+preserves the composition rather than forcing a small cover crop. The photo
+alone is20percent dimmer. Multi-stop alpha curves ease through the first
+24percent and final45percent vertically. The owner's later side-edge correction
+adds an8percent feather at left/right, superseding the earlier vertical-only
+choice. There is no photograph border, rounded frame or opaque headline plate.
+The square foreground card supplies a24px backdrop blur and translucent
+theme tint. The photo outside it stays clear. The compact tabs have a10percent
+surface tint in the intermediate candidate; the owner rejected the resulting
+solid-looking strip too. Current tabs instead reveal the parent glass with a
+subtle transparent glint and no separate frosted tile. Only when pinned over
+scrolling text do they gain a translucent reading tint and18px blur. A passive,
+cleaned-up scroll listener detects the actual padded scrollport edge; assuming
+the article's outer edge missed the sticky state by32px on desktop.
+Headings remain start-aligned; explanation paragraphs, definitions and
+quotations use the complete justified measure with a natural last line.
+
+Only the selected story requests an image. Inert3D neighbors remain text-only,
+and changing modes does not remount/refetch the photo. Next/Previous replace
+the scene's image; a story without one or the end of the selection removes it
+and its media-specific upper spacing.
+The stable scene wrapper avoids remounting the whole deck just because media
+availability changes. A URL-scoped load failure removes that backdrop while
+retaining explicit in-card status, source credit and access to the report.
+There is no invented substitute or second photograph.
+
+The exposed photograph is a real keyboard-focusable external link to the
+original report, not a click handler that competes with reading. Pointer
+transparency on the ready-image deck's empty areas lets the exposed image
+receive clicks; actual cards, navigation children, controls and preview
+buttons explicitly retain their normal events. A separate visible report
+link remains in the card. `aria-describedby` connects the image to its credit
+even though those elements now occupy different layers.
+
+### Materials need contrast, not just transparency
+
+The research distinguishes Apple's foreground functional glass from standard
+reading materials, and Fluent's contextual acrylic from an invitation to stack
+opaque panes. This reader uses a project-specific frosted surface, not a claim
+to reproduce native Liquid Glass refraction. MDN's backdrop-root rules also
+explain why the mask belongs on the photograph, not the ancestor enclosing the
+card/rotor: an ancestor mask can prevent the intended background sampling.
+
+The first contrast check found4.333:1 for light-theme metadata. Extending the
+check to include the full decorative glint also exposed a4.194:1 dark extreme.
+Keep the photograph/card opacity unchanged: use stronger scene-scoped muted
+text and reduce the dark glint from9to4percent instead. The regression now
+composites black/white backgrounds with both glint endpoints and requires
+at least4.5:1 for the headline/byline/date. Reduced transparency and forced
+colors explicitly remove decorative blur/masking and use solid surfaces.
+
+**Prediction05-Q-backdrop:** should the photo be mounted on all five rotor
+faces so their next images are ready? No: inactive neighbors should not fetch
+publisher media, and a rotating background would complicate the one-selected-
+story invariant. Change the condition to a missing or failed current image:
+remove the background, retain the text and explicit failure/source link;
+never leave the previous report's photo behind.
+
+Fifteen cases qualified the initial whole-backdrop implementation. After the
+owner's brightness/position/side/tab refinements, fourteen affected cases pass
+across the twelve-pass run and final three-pass rerun, with one overlapping
+compact-tab case. The new case measures exact
+card/stage/action dimensions and relative offsets with and without media at
+1440/390/320px, plus alignment within2px of the actual photo midpoint.
+It checks real dimmed/faded/through-glass pixels on both axes,
+source mouse/keyboard access, mode lifetime,3D neighbor isolation, navigation,
+portrait height bounds, transparent/resting and frosted/stuck tabs, detail and
+accessibility/failure paths. The separate API-free production
+export passes its direct/converted/rejected RSS-image case. Both exports and
+lint/types qualify this source. Final actual desktop-dark/phone-light publisher
+renders were inspected privately with the final clear tabs, no modifying browser
+requests, page errors or tested page overflow; actual Next changes the photo.
+These checks do not imply physical-device or human aesthetic acceptance.
+
+Research reviewed December10:
+[Apple Materials](https://developer.apple.com/design/human-interface-guidelines/materials),
+[Fluent Acrylic](https://learn.microsoft.com/en-us/windows/apps/design/style/acrylic),
+[MDN backdrop-filter](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/backdrop-filter),
+[Josh Comeau's frosted-glass explanation](https://www.joshwcomeau.com/css/backdrop-filter/)
+and [WCAG contrast minimum](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
+Source-specific rights remain unchanged; publisher screenshots stay private.
+This is local candidate delivery, not a main/Pages promotion or a reviewed new
+PDF/offline book/journal edition.
 
 **Final December9 integration receipt:** separate API-origin and no-API static
 exports pass53 prepared-reader and10 browser-RSS cases, alongside62 units and
@@ -62,7 +176,10 @@ desktop/phone-emulated live renders were inspected, with no duplicate visible
 mode headings, modifying requests, page errors or tested horizontal overflow.
 Human aesthetic acceptance is not inferred from those checks.
 
-## December10 final correction: blend only the photograph's top and bottom
+## December10 preceding correction: blend only the photograph's top and bottom
+
+This separate-photo placement is superseded by the whole-scene decision above;
+the following records how the earlier vertical fade was developed.
 
 The owner subsequently rejected the border and requested edges that slowly
 fade into the background, only at the top and bottom. This supersedes the

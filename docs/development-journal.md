@@ -5,6 +5,78 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-10 - Move the photograph, not the reading card
+
+The frosted treatment initially solved the wrong problem again: it put the
+headline on an opaque pane and left only a strip of photograph visible. The
+owner rejected that strip and the solid-looking tabs, then supplied a clearer
+concept: the photograph belongs behind the entire reading card. A final
+constraint made the boundary unambiguous: do not change the middle card's size.
+The image should occupy more background and follow the story being read.
+Clicking the photograph must still open the original report.
+
+Moving the photo into a shared scene made that composition possible without
+stretching the reader. The existing card blurs and tints the photo underneath;
+the exposed photograph stays clear and initially faded only vertically. Natural aspect
+preserves more of its composition than the preceding forced cover window.
+Both Brief and detail share the mechanism, with the supplied credit and
+visible original-report link in the foreground. Next and Previous change
+the background, while a missing or failed image removes it instead of leaving
+another story's photograph behind. Hidden carousel neighbors do not fetch
+their images. The three compact modes remain available through translucent
+tabs, and explanation prose now fills the justified reading measure.
+
+Research into Apple materials, Fluent acrylic and actual CSS backdrop behavior
+helped separate a readable frosted surface from a second opaque headline pane.
+It did not prove that any translucent color was readable. A conservative
+contrast check found4.333:1 for light metadata; including the full decorative
+glint exposed a4.194:1 dark extreme too. Stronger muted text and a quieter dark
+glint fix those failures without hiding more photograph. Solid accessibility
+fallbacks remain explicit, rather than relying on blur to make text legible.
+
+Qualification also caught mistakes in the new test itself. Two additional RSS
+fixtures omitted the required excerpt field and were correctly rejected.
+Later, a failure assertion accidentally matched three Tea hooks after the
+remembered3D view was restored. Supplying valid isolated records and selecting
+the active card fixed the harness; production validation and the contrast
+threshold were not weakened.
+
+Fifteen affected prepared-reader cases qualified that first whole-card result.
+The owner's next screenshots refined the composition again: dim only the photo
+by20percent, make the upper/lower dissolve smoother, lower the card to begin
+halfway down the image, and soften the left/right cuts too. URL-scoped natural
+dimensions now drive a bounded photo frame, avoiding sharp letterbox edges
+under its masks. Longer eased vertical fades and small side feathers blend
+the real photograph into the page without touching text brightness. The card
+keeps its existing width/height; lowering it means normal page scrolling may
+be needed to reach the outside actions.
+
+The mode strip still looked like a filled tile even with a small nominal alpha.
+A private actual-render comparison confirmed that borrowing the parent frost
+and removing the second pane gave the transparent result requested. A faint
+glint remains. When the strip pins above scrolling text, it gains only the
+additional translucent tint/blur needed for reading. The first sticky detector
+mistook the article's outside edge for its padded scrollport; actual inspection
+showed a32px difference. Detecting the correct edge fixes the regression rather
+than dropping its sticky-readability assertion.
+
+The refined result qualifies fourteen affected reader cases across the
+twelve-pass run and final three-pass rerun with one overlapping compact-tab
+case, the separate
+API-free direct/converted-image case, production exports and lint/types.
+Those include unchanged card/stage/action dimensions and relative gaps,
+the requested midpoint alignment, actual fade and
+through-glass pixels, clickable and keyboard-accessible source media, no-image
+and failed-image transitions, all modes and native swipe/selection/reading.
+Actual desktop-dark and phone-light publisher renders with the final tab tint
+were inspected privately. Their cards remain898x588 and350x612 respectively
+at the sampled viewports; these are observations, not new sizing constants.
+Actual Next changes the photo with no modifying browser requests, page errors
+or tested horizontal overflow. Existing services, writer state and spending
+policy remain untouched. Human visual/device acceptance, rendered book/journal
+editions, public Pages promotion and the deferred Instagram work are not
+claimed by this local visual change.
+
 ## 2026-12-10 - A reference makes the dissolve less abrupt
 
 The owner supplied a phone-reader example where the photograph gradually

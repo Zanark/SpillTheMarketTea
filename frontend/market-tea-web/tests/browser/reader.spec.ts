@@ -78,6 +78,7 @@ test("compact tabs switch explanation modes without duplicate headings or moving
     await page.goto("./");
     const card = page.getByRole("article", { name: "Scrollable news story" });
     const navigation = card.getByRole("tablist", { name: "Explanation mode" });
+    await expect(card.locator(".story-hero")).toHaveCount(0);
     await expect(navigation.getByRole("tab")).toHaveCount(3);
     const frame = await page.locator(".swipe-stage").boundingBox();
     const actions = await page.locator(".reading-actions").boundingBox();
@@ -107,17 +108,25 @@ test("compact tabs switch explanation modes without duplicate headings or moving
   }
 });
 
-test("original RSS imagery fades vertically without a border and keeps stock-heading breathing room", async ({ page }) => {
+test("active publisher backdrops sit behind unchanged glass cards and retain source access and fallbacks", async ({ page }) => {
   const imageUrl = "https://www.livemint.com/lm-img/isolated-reader-image.png";
+  const secondImageUrl = "https://www.livemint.com/lm-img/isolated-next-image.png";
   const article = withPreparedEditorial({ ...payload.articles[0], url: "https://www.livemint.com/test-image",
     publishedAt: current.toISOString(), publisher: "Mint", excerpt: "Isolated Indian company source excerpt.",
     feedUrl: RSS_SOURCES[0].url, image: { url: imageUrl, caption: "Isolated source caption", credit: "Isolated photo credit" } });
+  const second = withPreparedEditorial({ ...payload.articles[1], url: "https://www.livemint.com/test-next-image",
+    publishedAt: current.toISOString(), publisher: "Mint", feedUrl: RSS_SOURCES[0].url, excerpt: "Isolated Indian RBI source excerpt.",
+    image: { url: secondImageUrl, caption: "Isolated second caption" } });
+  const third = withPreparedEditorial({ ...payload.articles[2], url: "https://www.livemint.com/test-no-image",
+    publishedAt: current.toISOString(), publisher: "Mint", feedUrl: RSS_SOURCES[0].url, excerpt: "Isolated Indian NSE source excerpt." });
+  let showImages = false;
   await page.unroute(sourceRoute);
-  await page.route(sourceRoute, route => route.fulfill({ json: { articles: [article], receivedAt: current.toISOString(),
+  await page.route(sourceRoute, route => route.fulfill({ json: { articles: showImages ? [article, second, third] : [{ ...article, image: undefined }, second, third], receivedAt: current.toISOString(),
     skipped: 0, market: "IN", marketExcluded: 0, source: "Mint + BusinessLine RSS", sourceUrl: RSS_CATALOG_URL,
     dataStatus: "publisher-rss-personal-use-not-realtime", feeds: [] } }));
-  let fail = false, requests = 0;
-  const imageBytes = Buffer.from(await page.evaluate(() => {
+  let fail = false;
+  const requests = new Map<string, number>();
+  let imageBytes = Buffer.from(await page.evaluate(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 640; canvas.height = 360;
     const context = canvas.getContext("2d")!;
@@ -125,87 +134,226 @@ test("original RSS imagery fades vertically without a border and keeps stock-hea
     context.fillRect(0, 0, canvas.width, canvas.height);
     return canvas.toDataURL("image/png").split(",")[1];
   }), "base64");
-  await page.route(imageUrl, route => {
-    requests++;
+  await page.route(/https:\/\/www\.livemint\.com\/lm-img\/isolated-(reader|next)-image\.png/, route => {
+    const url = route.request().url();
+    requests.set(url, (requests.get(url) ?? 0) + 1);
     expect(route.request().headers().referer).toBeUndefined();
     return fail ? route.abort("failed") : route.fulfill({ contentType: "image/png",
       body: imageBytes });
   });
+  await page.context().route(article.url, route => route.fulfill({ contentType: "text/html", body: "<title>Isolated original publisher report</title>" }));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const geometry = () => page.evaluate(() => {
+    const top = document.querySelector(".swipe-stage")!.getBoundingClientRect().top;
+    const bounds = (selector: string) => {
+      const { x, y, width, height } = document.querySelector(selector)!.getBoundingClientRect();
+      return { x, y: y - top, width, height };
+    };
+    return { card: bounds(".swipe-story"), stage: bounds(".swipe-stage"), actions: bounds(".reading-actions") };
+  });
   for (const width of [1440, 390, 320]) {
-    await page.setViewportSize({ width, height: 1000 });
+    await page.setViewportSize({ width, height: 1100 });
+    showImages = false;
     await page.goto("./");
+    await expect(page.locator(".swipe-story h2")).toHaveText(article.title);
+    if (await page.locator(".reading-deck").getAttribute("data-depth") === "true") await toggleDepth(page);
+    const withoutPhoto = await geometry();
+    requests.clear();
+    showImages = true;
+    await page.reload();
     if (width === 390) await page.getByRole("button", { name: "Switch to light theme", exact: true }).click();
     const image = page.locator(".story-image");
     await expect(image.getByRole("img", { name: "Isolated source caption", exact: true })).toBeVisible();
-    await expect.poll(() => image.locator("img").evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-    await expect(image.locator("figcaption")).toContainText("Isolated photo credit");
-    const frame = await page.locator(".swipe-stage").boundingBox();
-    const actions = await page.locator(".reading-actions").boundingBox();
+    await image.locator("img").evaluate(element => (element as HTMLImageElement).decode());
+    const alignment = await page.evaluate(() => {
+      const photo = document.querySelector(".story-image img")!.getBoundingClientRect();
+      return document.querySelector(".swipe-story")!.getBoundingClientRect().top - photo.top - photo.height / 2;
+    });
+    expect(alignment).toBeGreaterThanOrEqual(0);
+    expect(alignment).toBeLessThanOrEqual(2);
+    await expect(page.locator(".story-image-credit")).toContainText("Isolated photo credit");
+    expect(await geometry()).toEqual(withoutPhoto);
     const layout = await page.locator(".swipe-story").evaluate(card => {
       const bounds = (selector: string) => card.querySelector(selector)!.getBoundingClientRect().toJSON();
-      return { header: bounds(".story-opening"), figure: bounds(".story-image"), picture: bounds(".story-image-frame"),
-        tabs: bounds(".reading-modes"), prose: bounds(".tea-hook"),
+      return { header: bounds(".story-opening"), credit: bounds(".story-image-credit"), tabs: bounds(".reading-modes"),
         impact: bounds(".market-impact-summary"), impactHeading: bounds(".market-impact-summary h3") };
     });
-    expect(layout.header.bottom).toBeLessThanOrEqual(layout.figure.top);
-    expect(layout.figure.bottom).toBeLessThanOrEqual(layout.tabs.top);
-    expect(layout.tabs.bottom).toBeLessThanOrEqual(layout.prose.top);
-    expect(layout.figure.width).toBe(layout.prose.width);
-    expect(layout.picture.left).toBe(layout.figure.left);
-    expect(layout.picture.right).toBe(layout.figure.right);
-    expect(layout.picture.top).toBe(layout.figure.top);
+    expect(layout.header.bottom).toBeLessThanOrEqual(layout.credit.top);
+    expect(layout.credit.bottom).toBeLessThanOrEqual(layout.tabs.top);
+    await expect(page.locator(".swipe-story .story-image")).toHaveCount(0);
     expect(layout.impactHeading.top - layout.impact.top).toBeGreaterThanOrEqual(12);
     expect(layout.impactHeading.top - layout.impact.top).toBeLessThanOrEqual(24);
     await expect(image).toHaveCSS("border-top-width", "0px");
     await expect(image).toHaveCSS("box-shadow", "none");
     await expect(image).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    const pixels = await image.locator(".story-image-frame").screenshot({ animations: "disabled" });
-    const colour = await page.evaluate(async encoded => {
-      const bitmap = new Image();
-      bitmap.src = `data:image/png;base64,${encoded}`;
-      await bitmap.decode();
-      const canvas = document.createElement("canvas");
-      canvas.width = bitmap.width; canvas.height = bitmap.height;
-      const context = canvas.getContext("2d")!;
-      context.drawImage(bitmap, 0, 0);
-      const red = (x: number, y: number) => {
-        const [r, g, b] = context.getImageData(Math.floor(x * bitmap.width), Math.floor(y * bitmap.height), 1, 1).data;
-        return r - (g + b) / 2;
-      };
-      return { vertical: [.02, .08, .5, .92, .98].map(y => red(.5, y)), lowerBlend: red(.5, .8),
-        horizontal: [.02, .5, .98].map(x => red(x, .5)) };
-    }, pixels.toString("base64"));
-    expect(colour.vertical[0]).toBeLessThan(colour.vertical[1]);
-    expect(colour.vertical[1]).toBeLessThan(colour.vertical[2]);
-    expect(colour.vertical[4]).toBeLessThan(colour.vertical[3]);
-    expect(colour.vertical[3]).toBeLessThan(colour.vertical[2]);
-    expect(colour.lowerBlend).toBeGreaterThan(70);
-    expect(colour.lowerBlend).toBeLessThan(140);
-    expect(colour.horizontal).toEqual([200, 200, 200]);
+    await expect(page.locator(".swipe-stage")).toHaveCSS("border-radius", "0px");
+    await expect(page.locator(".swipe-story")).toHaveCSS("border-radius", "0px");
+    await expect(page.locator(".swipe-story")).toHaveCSS("backdrop-filter", /blur/);
+    await expect(page.locator(".swipe-story h2")).toHaveCSS("filter", "none");
+    await expect(page.locator(".reading-modes")).toHaveCSS("backdrop-filter", "none");
+    await expect(page.locator(".reading-modes")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(page.locator(".reading-modes>button").first()).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(image.locator("img")).toHaveCSS("object-fit", "contain");
+    if (width === 1440) {
+      const photo = (await image.boundingBox())!;
+      expect(photo.width).toBeGreaterThan(withoutPhoto.card.width + 200);
+      const pixels = await image.locator("img").screenshot({ animations: "disabled" });
+      const colour = await page.evaluate(async encoded => {
+        const bitmap = new Image();
+        bitmap.src = `data:image/png;base64,${encoded}`;
+        await bitmap.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = bitmap.width; canvas.height = bitmap.height;
+        const context = canvas.getContext("2d")!;
+        context.drawImage(bitmap, 0, 0);
+        const red = (x: number, y: number) => {
+          const [r, g, b] = context.getImageData(Math.floor(x * bitmap.width), Math.floor(y * bitmap.height), 1, 1).data;
+          return r - (g + b) / 2;
+        };
+        return { vertical: [.02, .04, .12, .4, .7, .85, .98].map(y => red(.1, y)),
+          sides: [.1, .9].map(x => red(x, .4)), horizontal: [.01, .04, .12, .88, .96, .99].map(x => red(x, .4)),
+          behindGlass: red(.5, .65) };
+      }, pixels.toString("base64"));
+      expect(colour.vertical[0]).toBeLessThan(colour.vertical[1]);
+      expect(colour.vertical[1]).toBeLessThan(colour.vertical[2]);
+      expect(colour.vertical[3]).toBeGreaterThan(155);
+      expect(colour.vertical[3]).toBeLessThan(165);
+      expect(colour.vertical[2]).toBeLessThan(colour.vertical[3] * .8);
+      expect(colour.vertical[4]).toBeGreaterThan(colour.vertical[5]);
+      expect(colour.vertical[5]).toBeGreaterThan(colour.vertical[6]);
+      expect(colour.vertical[5]).toBeLessThan(colour.vertical[3] * .35);
+      expect(Math.abs(colour.sides[0] - colour.sides[1])).toBeLessThan(4);
+      expect(colour.horizontal[0]).toBeLessThan(colour.horizontal[1]);
+      expect(colour.horizontal[1]).toBeLessThan(colour.horizontal[2]);
+      expect(colour.horizontal[3]).toBeGreaterThan(colour.horizontal[4]);
+      expect(colour.horizontal[4]).toBeGreaterThan(colour.horizontal[5]);
+      expect(colour.behindGlass).toBeGreaterThan(5);
+      expect(colour.behindGlass).toBeLessThan(colour.sides[0]);
+    }
+    const contrast = await page.locator(".swipe-story").evaluate(glass => {
+      const components = (value: string) => value.match(/[\d.]+/g)!.map(Number);
+      const background = components(getComputedStyle(glass).backgroundColor);
+      const glint = components(getComputedStyle(glass).getPropertyValue("--reader-glint"));
+      const luminance = (rgb: number[]) => rgb.map(value => {
+        const channel = value / 255;
+        return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+      }).reduce((total, value, index) => total + value * [.2126, .7152, .0722][index], 0);
+      return [...glass.querySelectorAll("h2,.reading-byline,.reading-byline>span")].flatMap(element => {
+        const foreground = luminance(components(getComputedStyle(element).color).slice(0, 3));
+        return [0, 255].flatMap(behind => [0, glint[3]].map(highlight => {
+          const back = luminance(background.slice(0, 3).map((value, index) =>
+            glint[index] * highlight + (value * background[3] + behind * (1 - background[3])) * (1 - highlight)));
+          return (Math.max(foreground, back) + .05) / (Math.min(foreground, back) + .05);
+        }));
+      });
+    });
+    expect(Math.min(...contrast)).toBeGreaterThanOrEqual(4.5);
+    const beforeMode = requests.get(imageUrl);
     await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
     await expect(image.getByRole("img")).toHaveCount(1);
-    expect(await page.locator(".swipe-stage").boundingBox()).toEqual(frame);
-    expect(await page.locator(".reading-actions").boundingBox()).toEqual(actions);
+    expect(await geometry()).toEqual(withoutPhoto);
+    await page.locator(".swipe-story").evaluate(element => { element.scrollTop = element.scrollHeight; });
+    await expect(page.locator(".reading-modes")).toHaveAttribute("data-stuck", "true");
+    await expect(page.locator(".reading-modes")).toHaveCSS("backdrop-filter", /blur/);
+    await page.locator(".swipe-story").evaluate(element => { element.scrollTop = 0; });
+    await expect(page.locator(".reading-modes")).toHaveAttribute("data-stuck", "false");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(requests.get(imageUrl)).toBe(beforeMode);
+    const sourceLink = page.locator(".story-image-original");
+    const photoBounds = (await sourceLink.boundingBox())!;
+    const [original] = await Promise.all([
+      page.waitForEvent("popup"),
+      sourceLink.click({ position: { x: photoBounds.width / 2, y: 24 } }),
+    ]);
+    await expect(original).toHaveURL(article.url);
+    await original.close();
+    await sourceLink.focus();
+    const [keyboardOriginal] = await Promise.all([page.waitForEvent("popup"), page.keyboard.press("Enter")]);
+    await expect(keyboardOriginal).toHaveURL(article.url);
+    await keyboardOriginal.close();
+    await toggleDepth(page);
+    const depthGeometry = await geometry();
+    expect(requests.get(secondImageUrl) ?? 0).toBe(0);
+    await expect(image.locator("img")).toHaveCount(1);
+    await page.getByRole("button", { name: "Next story", exact: true }).click();
+    await expect(image.locator("img")).toHaveAttribute("src", secondImageUrl);
+    expect(await geometry()).toEqual(depthGeometry);
+    await page.getByRole("button", { name: "Next story", exact: true }).click();
+    await expect(page.locator(".swipe-story h2")).toHaveText(third.title);
+    await expect(image).toHaveCount(0);
+    expect(await geometry()).toEqual(depthGeometry);
+    await page.getByRole("button", { name: "Previous story", exact: true }).click();
+    await expect(image.locator("img")).toHaveAttribute("src", secondImageUrl);
+    await page.getByRole("button", { name: "Previous story", exact: true }).click();
+    await expect(image.locator("img")).toHaveAttribute("src", imageUrl);
     await page.getByRole("heading", { name: article.title }).click();
     await expect(page.locator(".article-main .story-image img")).toBeVisible();
     await expect(page.locator(".story-image-link")).toHaveAttribute("href", article.url);
-    const detail = await page.locator(".article-main").evaluate(article => {
-      const figure = article.querySelector(".story-image")!.getBoundingClientRect();
-      const tabs = article.querySelector(".reading-modes")!.getBoundingClientRect();
-      return { figureBottom: figure.bottom, tabsTop: tabs.top };
-    });
-    expect(detail.figureBottom).toBeLessThanOrEqual(detail.tabsTop);
+    await expect(page.locator(".article-main article")).toHaveCSS("backdrop-filter", /blur/);
   }
+  await page.setViewportSize({ width: 1440, height: 1100 });
+  showImages = false;
+  await page.goto("./");
+  await expect(page.locator(".swipe-story h2")).toHaveText(article.title);
+  const withoutPortrait = await geometry();
+  const pageHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+  imageBytes = Buffer.from(await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 320; canvas.height = 1600;
+    return canvas.toDataURL("image/png").split(",")[1];
+  }), "base64");
+  showImages = true;
+  await page.reload();
+  await page.locator(".story-image img").evaluate(element => (element as HTMLImageElement).decode());
+  expect(await geometry()).toEqual(withoutPortrait);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(pageHeight + 765 / 2 + 2);
+  const portrait = await page.locator(".story-image img").boundingBox();
+  const scene = await page.locator(".story-scene").boundingBox();
+  expect(portrait!.height).toBeLessThanOrEqual(scene!.height);
+  await expect(page.locator(".story-image img")).toHaveCSS("object-fit", "contain");
+  await page.getByRole("heading", { name: article.title }).click();
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-transparency", value: "reduce" }] });
+  expect(await page.evaluate(() => matchMedia("(prefers-reduced-transparency: reduce)").matches)).toBe(true);
+  await expect(page.locator(".article-main article")).toHaveCSS("backdrop-filter", "none");
+  await expect(page.locator(".reading-modes")).toHaveCSS("backdrop-filter", "none");
+  await expect(page.locator(".story-image img")).toHaveCSS("mask-image", "none");
+  await session.send("Emulation.setEmulatedMedia", { features: [] });
+  await session.detach();
   await page.emulateMedia({ forcedColors: "active" });
   await expect(page.locator(".story-image img")).toHaveCSS("mask-image", "none");
+  await expect(page.locator(".article-main article")).toHaveCSS("backdrop-filter", "none");
   await page.emulateMedia({ forcedColors: "none" });
   fail = true;
   await page.goto("./");
-  await expect(page.locator(".story-image").getByRole("status")).toContainText("Publisher image unavailable");
-  await expect(page.locator(".tea-hook")).toHaveText(article.title);
+  await expect(page.locator(".story-image-credit").getByRole("status")).toContainText("Publisher image unavailable");
+  await expect(page.locator(".swipe-story .tea-hook")).toHaveText(article.title);
   await expect(page.locator(".story-image img")).toHaveCount(0);
-  expect(requests).toBeGreaterThan(3);
+  await expect(page.locator(".story-scene")).toHaveAttribute("data-image", "unavailable");
+  await expect(page.getByRole("heading", { name: article.title })).toBeVisible();
+  expect(requests.get(imageUrl)).toBeGreaterThan(0);
+});
+
+test("reading paragraphs use the full justified measure in every mode without justifying headings", async ({ page }) => {
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("./");
+    for (const mode of ["Spill the Tea", "Explain Like I'm Five", "Investor Mode"]) {
+      await page.getByRole("tab", { name: mode, exact: true }).click();
+      const paragraphs = page.getByRole("tabpanel").locator("p,dd,blockquote");
+      expect(await paragraphs.count()).toBeGreaterThan(0);
+      const alignment = await paragraphs.evaluateAll(elements => elements.map(element => {
+        const style = getComputedStyle(element);
+        return { alignment: style.textAlign, lastLine: style.textAlignLast, maxWidth: style.maxWidth };
+      }));
+      expect(alignment.every(item => item.alignment === "justify" && item.lastLine === "start" && item.maxWidth === "none")).toBe(true);
+    }
+    const hook = page.locator(".swipe-story h2");
+    expect(await hook.evaluate(element => getComputedStyle(element).textAlign)).not.toBe("justify");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await hook.click();
+    await expect(page.locator(".article-main .tea-hook")).toHaveCSS("text-align", "justify");
+  }
 });
 
 test("Fed question stays source-limited and separate from learning in both actual reader components", async ({ page }) => {
