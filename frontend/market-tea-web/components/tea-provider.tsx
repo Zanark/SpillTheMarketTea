@@ -90,7 +90,8 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
           stories: previous.stories.map(story => {
             const updated = result.stories.find(item => item.id === story.id);
             return updated && updated.title === story.title && updated.excerpt === story.excerpt
-              ? { ...story, editorial: updated.editorial, marketAnalysis: updated.marketAnalysis } : story;
+              ? { ...story, editorial: updated.editorial, marketAnalysis: updated.marketAnalysis,
+                image: updated.image, imageError: updated.imageError } : story;
           }) } : result);
       }
     }).catch((failure: unknown) => {

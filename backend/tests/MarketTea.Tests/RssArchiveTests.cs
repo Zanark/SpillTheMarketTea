@@ -43,6 +43,52 @@ public sealed class RssArchiveTests
         Assert.Equal(RssNewsSource.Feeds.Count, handler.Requests);
     }
 
+    [Theory]
+    [InlineData("Mint", "https://www.livemint.com/lm-img/isolated-test.jpg")]
+    [InlineData("BusinessLine", "https://bl-i.thgim.com/public/isolated-test.jpg")]
+    public async Task Original_feed_image_keeps_its_caption_and_credit_without_fetching_image_bytes(string publisher, string url)
+    {
+        var body = Rss.Replace("<item>", $"""
+            <item xmlns:media="http://search.yahoo.com/mrss/">
+            <media:content medium="image" url="{url}">
+              <media:description>&lt;b&gt;Isolated source caption&lt;/b&gt;</media:description>
+              <media:credit>Isolated photographer</media:credit>
+            </media:content>
+            """, StringComparison.Ordinal);
+        using var handler = new FeedHandler(body);
+        using var client = new HttpClient(handler);
+        using var cache = new RssFeedCache();
+        var result = await new RssNewsSource(client, new FixedClock(), cache).FetchAsync(CancellationToken.None);
+        var article = Assert.Single(result.Articles, item => item.Publisher == publisher);
+        Assert.Equal(new ArticleImage(new(url),
+            "Isolated source caption", "Isolated photographer"), article.Image);
+        Assert.Null(article.ImageError);
+        Assert.Equal(RssNewsSource.Feeds.Count, handler.Requests);
+    }
+
+    [Theory]
+    [InlineData("https://www.livemint.com.attacker.example/lm-img/test.jpg")]
+    [InlineData("https://bl-i.thgim.com/public/test.jpg")]
+    [InlineData("https://www.livemint.com/not-image/test.jpg")]
+    [InlineData("https://www.livemint.com/lm-img/test.svg")]
+    [InlineData("http://www.livemint.com/lm-img/test.jpg")]
+    [InlineData("https://user:password@www.livemint.com/lm-img/test.jpg")]
+    [InlineData("https://www.livemint.com:999/lm-img/test.jpg")]
+    public async Task Unapproved_media_is_withheld_without_discarding_the_actual_story(string url)
+    {
+        var body = Rss.Replace("<item>", $"""
+            <item xmlns:media="http://search.yahoo.com/mrss/">
+            <media:content medium="image" url="{url}" />
+            """, StringComparison.Ordinal);
+        using var client = new HttpClient(new FeedHandler(body));
+        using var cache = new RssFeedCache();
+        var result = await new RssNewsSource(client, new FixedClock(), cache).FetchAsync(CancellationToken.None);
+        var article = Assert.Single(result.Articles, item => item.Publisher == "Mint");
+        Assert.Null(article.Image);
+        Assert.Contains("withheld", article.ImageError);
+        Assert.Equal("Isolated test Indian company earnings", article.Title);
+    }
+
     [Fact]
     public async Task Partial_channel_failure_remains_explicit_beside_available_news()
     {
@@ -98,7 +144,8 @@ public sealed class RssArchiveTests
         var path = Path.Combine(directory.FullName, "archive.json");
         var article = new SourceArticle("Isolated test headline", new Uri("https://example.com/a"), Now.AddHours(-1))
         {
-            FeedUrls = [new("https://www.livemint.com/rss/markets"), new("https://www.livemint.com/rss/companies")]
+            FeedUrls = [new("https://www.livemint.com/rss/markets"), new("https://www.livemint.com/rss/companies")],
+            Image = new(new("https://www.livemint.com/lm-img/isolated-test.jpg"), "Isolated source caption", "Isolated credit")
         };
         try
         {

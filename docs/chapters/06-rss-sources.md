@@ -11,7 +11,9 @@ The owner asked for more RSS choices, all enabled feeds by default, and a
 quiet Brief. Two publishers have both an official feed directory offering
 personal/noncommercial newsreader use and current, directly observed XML.
 The app fetches only their offered metadata/short excerpts and links to the
-originals. It does not retrieve full reports, images or paywalled bodies.
+originals. It does not retrieve full reports or paywalled bodies. The
+December10 image-reference extension below lets the browser display an image
+explicitly offered in the same RSS item, directly from its publisher.
 
 | Enabled feed | Direct official URL |
 | --- | --- |
@@ -46,6 +48,45 @@ Mint News was previously accepted only for legacy archive provenance; it is now
 also fetched and selectable. Its original URL remains valid for saved stories.
 Publisher/channel scope is still not proof every item concerns Indian markets:
 the existing conservative Indian-reference rule runs before inclusion.
+
+### December10 image-use review: references are not a photo archive
+
+The owner asked for the original article's images, arranged around the existing
+text. Both official directories above were reread on December10. Mint restricts
+its feeds to individuals' personal, noncommercial newsreader use; BusinessLine
+also offers personal/noncommercial feeds. These are not an independent photo
+license, commercial aggregation permission or clearance to copy a report's
+complete gallery. We retain that existing personal-reader scope, not a new
+redistribution entitlement.
+
+A bounded direct inspection of the existing Mint News and BusinessLine Companies
+feeds found `media:content` with `medium="image"`, width/height and a story-specific
+image URL. Mint currently offers `/lm-img/` on `www.livemint.com`; BusinessLine
+offers `/public/` on `bl-i.thgim.com`. A separate actual Mint News conversion
+preserved its photo as an Atom `link rel="enclosure" type="image/jpeg"`. This is
+transport/schema evidence from those samples, not proof every feed/story has
+imagery or that the converter retained every image.
+
+The implementation stores only that same-item URL and any supplied bounded
+caption/credit. The API never fetches the image bytes. The browser requests
+the exact offered image directly, without a referrer or optimization proxy,
+and links back to the original report. No photo is downloaded into the
+repository, embedded into an export, copied into a public screenshot/GIF, or
+turned into a new factual evidence field. The publisher or photographer retains
+its rights; "Via Mint RSS" identifies delivery, not ownership.
+
+Only the matching publisher's exact host/path and JPEG/PNG/WebP/AVIF references
+are accepted. Foreign hosts, credentials, nondefault ports, HTTP, SVG and
+misleading publisher lookalikes are withheld explicitly without discarding the
+actual story. Publisher HTML remains escaped text: `img` tags hidden in a
+description are not extracted or executed. Missing images have no invented
+replacement. Failed remote images retain their reserved frame and original
+report link; a hotlink refusal is not bypassed through another service.
+
+This does not scrape article galleries, recover photographs absent from an old
+archive, authenticate imported XML or establish additional photography rights.
+Public/commercial aggregation or copying any image requires a separate rights
+review and permission. No additional feed or image provider has been enabled.
 
 ## 6.2 Other candidates and the evidence boundary
 

@@ -107,6 +107,52 @@ test("compact tabs switch explanation modes without duplicate headings or moving
   }
 });
 
+test("original RSS imagery wraps the prose, survives mode changes and fails without replacing the story", async ({ page }) => {
+  const imageUrl = "https://www.livemint.com/lm-img/isolated-reader-image.png";
+  const article = withPreparedEditorial({ ...payload.articles[0], url: "https://www.livemint.com/test-image",
+    publishedAt: current.toISOString(), publisher: "Mint", excerpt: "Isolated Indian company source excerpt.",
+    feedUrl: RSS_SOURCES[0].url, image: { url: imageUrl, caption: "Isolated source caption", credit: "Isolated photo credit" } });
+  await page.unroute(sourceRoute);
+  await page.route(sourceRoute, route => route.fulfill({ json: { articles: [article], receivedAt: current.toISOString(),
+    skipped: 0, market: "IN", marketExcluded: 0, source: "Mint + BusinessLine RSS", sourceUrl: RSS_CATALOG_URL,
+    dataStatus: "publisher-rss-personal-use-not-realtime", feeds: [] } }));
+  let fail = false, requests = 0;
+  await page.route(imageUrl, route => {
+    requests++;
+    expect(route.request().headers().referer).toBeUndefined();
+    return fail ? route.abort("failed") : route.fulfill({ contentType: "image/png",
+      body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=", "base64") });
+  });
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("./");
+    const image = page.locator(".story-image");
+    await expect(image.getByRole("img", { name: "Isolated source caption", exact: true })).toBeVisible();
+    await expect.poll(() => image.locator("img").evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await expect(image.locator("figcaption")).toContainText("Isolated photo credit");
+    const frame = await page.locator(".swipe-stage").boundingBox();
+    const actions = await page.locator(".reading-actions").boundingBox();
+    const imageBox = await image.boundingBox();
+    const proseBox = await page.locator(".tea-hook").boundingBox();
+    if (width > 520) expect(imageBox!.width).toBeLessThan(proseBox!.width / 2);
+    else expect(imageBox!.y + imageBox!.height).toBeLessThanOrEqual(proseBox!.y);
+    await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
+    await expect(image.getByRole("img")).toHaveCount(1);
+    expect(await page.locator(".swipe-stage").boundingBox()).toEqual(frame);
+    expect(await page.locator(".reading-actions").boundingBox()).toEqual(actions);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.getByRole("heading", { name: article.title }).click();
+    await expect(page.locator(".article-main .story-image img")).toBeVisible();
+    await expect(page.locator(".story-image-link")).toHaveAttribute("href", article.url);
+  }
+  fail = true;
+  await page.goto("./");
+  await expect(page.locator(".story-image").getByRole("status")).toContainText("Publisher image unavailable");
+  await expect(page.locator(".tea-hook")).toHaveText(article.title);
+  await expect(page.locator(".story-image img")).toHaveCount(0);
+  expect(requests).toBeGreaterThan(3);
+});
+
 test("Fed question stays source-limited and separate from learning in both actual reader components", async ({ page }) => {
   test.skip(!apiMode, "Reviewed RSS provenance requires the local API.");
   const article = withPreparedEditorial({ ...payload.articles[0], title: "How US Fed rate hike decision will impact Sensex, Nifty?",

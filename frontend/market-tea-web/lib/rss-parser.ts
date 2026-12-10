@@ -1,4 +1,4 @@
-import { classify, safeSourceUrl, type Story } from "./news";
+import { classify, publisherImage, safeSourceUrl, type Story } from "./news";
 import { rssRelayUrl, rssSource, type RssInput } from "./rss-sources";
 
 export const RSS_MAX_BYTES = 1_000_000;
@@ -8,6 +8,7 @@ export type RssSnapshot = { feedUrl: string; xml: string; observedAt: string; in
 export type RssResult = { stories: Story[]; skipped: number; marketExcluded: number };
 const india = /\b(India|Indian|NSE|BSE|RBI|SEBI|Nifty|Sensex|rupees?|INR|Dalal Street|FIIs?|FPIs?|DIIs?|GST|UPI|e-way|Aadhaar|Reliance|HDFC|ICICI|Infosys|TCS|Tata|Adani|Wipro|Bharti|Bajaj|Mahindra|Maruti|Hindustan|Vedanta|ITC|SBI|Zomato|Swiggy)\b|₹/i;
 const ATOM = "http://www.w3.org/2005/Atom";
+const MEDIA = "http://search.yahoo.com/mrss/";
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function children(element: Element, name: string, namespace: string | null) {
@@ -86,10 +87,21 @@ export function parseRss(snapshot: RssSnapshot, now = Date.now(), stored = false
     if (!india.test(`${title} ${excerpt}`)) { marketExcluded++; continue; }
     if (seen.has(url)) continue;
     seen.add(url);
+    const images = atom ? children(row, "link", ATOM).filter(link => link.getAttribute("rel") === "enclosure"
+      && link.getAttribute("type")?.startsWith("image/"))
+      : [...children(row, "content", MEDIA), ...children(row, "thumbnail", MEDIA),
+        ...children(row, "enclosure", null).filter(link => link.getAttribute("type")?.startsWith("image/"))];
+    let image: Pick<Story, "image" | "imageError"> = {};
+    for (const candidate of images.slice(0, 16)) {
+      image = publisherImage({ url: candidate.getAttribute(atom ? "href" : "url"),
+        caption: plainText(field(candidate, "description", MEDIA) || field(row, "description", MEDIA)).slice(0, 300),
+        credit: plainText(field(candidate, "credit", MEDIA) || field(row, "credit", MEDIA)).slice(0, 160) }, source.url);
+      if (image.image) break;
+    }
     stories.push({ id: url, url, title, firstSeenAt: new Date(observed).toISOString(), publishedAt,
       publisher: source.publisher, domain: new URL(url).hostname.replace(/^www\./, ""),
       feedUrl: source.url, feedUrls: [source.url], ...(excerpt ? { excerpt } : {}), ...classify(title),
-      archived: stored, browserRss: { input: snapshot.input, stored } });
+      ...image, archived: stored, browserRss: { input: snapshot.input, stored } });
   }
   if (rows.length && !stories.length && !marketExcluded) throw new Error("No records passed source, date and freshness checks.");
   return { stories, skipped, marketExcluded };

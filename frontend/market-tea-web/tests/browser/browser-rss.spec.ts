@@ -165,6 +165,34 @@ test("publisher HTML is text only and scope exclusions remain separate from feed
   expect(seen.unexpected).toEqual([]);
 });
 
+test("RSS media and converted image enclosures use only matching publisher images, never embedded HTML", async ({ page }) => {
+  const imageUrl = "https://www.livemint.com/lm-img/isolated-static-photo.jpg";
+  const rows = item().replace("<item>", `<item xmlns:media="http://search.yahoo.com/mrss/"><media:content medium="image" url="${imageUrl}"><media:credit>Isolated source credit</media:credit></media:content>`);
+  const seen = await routeFeeds(page, feedUrl => feedUrl === RSS_SOURCES[0].url ? xml(rows) : xml(""));
+  await page.route(imageUrl, route => route.fulfill({ contentType: "image/png",
+    body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=", "base64") }));
+  await page.goto("./");
+  await expect(page.locator(".story-image img")).toHaveAttribute("src", imageUrl);
+  await expect(page.locator(".story-image figcaption")).toContainText("Isolated source credit");
+  await page.reload();
+  await expect(page.locator(".story-image img")).toHaveAttribute("src", imageUrl);
+  await page.unroute(RSS_SOURCES[0].url);
+  await page.route(RSS_SOURCES[0].url, route => route.abort("failed"));
+  await page.unroute(rssRelayUrl(RSS_SOURCES[0].url));
+  await page.route(rssRelayUrl(RSS_SOURCES[0].url), route => route.fulfill({ contentType: "application/atom+xml",
+    body: atom(RSS_SOURCES[0].url, atomEntry().replace("</entry>", `<link rel="enclosure" type="image/jpeg" href="${imageUrl}"/></entry>`)) }));
+  await page.reload();
+  await expect(page.locator(".story-image img")).toHaveAttribute("src", imageUrl);
+  const control = await openImport(page);
+  await expect(control.getByText("RSS via rss2json (cached conversion)", { exact: false })).toBeVisible();
+  await upload(page, xml(rows.replace(imageUrl, "https://bl-i.thgim.com/public/wrong-publisher.jpg")));
+  await control.locator(":scope > summary").click();
+  await expect(page.locator(".story-image")).toContainText("withheld");
+  await expect(page.locator(".story-image img")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
+  expect(seen.unexpected).toEqual([]);
+});
+
 test("blocked personal storage reports loss risk while import and source links still work", async ({ page }) => {
   await page.addInitScript(() => {
     Storage.prototype.setItem = () => { throw new DOMException("Isolated blocked storage test", "QuotaExceededError"); };

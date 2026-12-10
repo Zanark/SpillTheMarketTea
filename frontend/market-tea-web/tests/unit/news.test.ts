@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { classify, fetchFeed, filterStories, isStale, parseFeed, parseSeenAt, safeSourceUrl, stockMentions } from "../../lib/news";
+import { classify, fetchFeed, filterStories, isStale, parseFeed, parseSeenAt, publisherImage, safeSourceUrl, stockMentions } from "../../lib/news";
 import { reportedMovement } from "../../lib/ai-editorial";
 import { RSS_CATALOG_URL, RSS_SOURCES } from "../../lib/rss-sources";
 import { withPreparedEditorial } from "../fixtures/prepared";
@@ -44,6 +44,37 @@ describe("reported instrument badges", () => {
 });
 
 describe("source metadata boundary", () => {
+  it("admits only original image paths from the matching reviewed publisher", () => {
+    const image = { url: "https://www.livemint.com/lm-img/test.jpg?width=640", caption: "Isolated caption", credit: "Isolated credit" };
+    expect(publisherImage(image, RSS_SOURCES[0].url)).toEqual({ image });
+    expect(publisherImage({ url: "https://bl-i.thgim.com/public/test.webp" }, RSS_SOURCES[3].url).image?.url)
+      .toBe("https://bl-i.thgim.com/public/test.webp");
+    for (const invalid of [
+      { ...image, url: "https://www.livemint.com.attacker.example/lm-img/test.jpg" },
+      { ...image, url: "http://www.livemint.com/lm-img/test.jpg" },
+      { ...image, url: "https://www.livemint.com/not-image/test.jpg" },
+      { ...image, url: "https://www.livemint.com/lm-img/test.svg" },
+      { ...image, url: "https://user:password@www.livemint.com/lm-img/test.jpg" },
+      { ...image, url: "https://bl-i.thgim.com/public/test.jpg" },
+      { ...image, caption: "x".repeat(301) },
+      { ...image, credit: 3 },
+    ]) expect(publisherImage(invalid, RSS_SOURCES[0].url)).toMatchObject({ imageError: expect.stringContaining("withheld") });
+    expect(publisherImage(image)).toMatchObject({ imageError: expect.stringContaining("withheld") });
+  });
+  it("retains a valid story when its optional image is withheld and does not invent an image for legacy records", () => {
+    const original = { ...article, url: "https://www.livemint.com/test", publishedAt: "2026-12-08T06:00:00Z",
+      publisher: "Mint", excerpt: "Isolated source excerpt", feedUrl: RSS_SOURCES[0].url };
+    const payload = { articles: [original], receivedAt: "2026-12-08T07:58:00Z", skipped: 0, source: "Mint RSS",
+      sourceUrl: "https://www.livemint.com/rss", dataStatus: "publisher-rss-personal-use-not-realtime", market: "IN",
+      marketExcluded: 0, feeds: [] };
+    expect(parseFeed(payload, now, true).stories[0].image).toBeUndefined();
+    const image = { url: "https://www.livemint.com/lm-img/test.jpg", credit: "Isolated credit" };
+    expect(parseFeed({ ...payload, articles: [{ ...original, image }] }, now, true).stories[0].image).toEqual(image);
+    const result = parseFeed({ ...payload, articles: [{ ...original, image: { url: "https://example.com/other.jpg" } }] }, now, true);
+    expect(result.stories[0]).toMatchObject({ title: original.title, imageError: expect.stringContaining("withheld") });
+    expect(result.stories[0].image).toBeUndefined();
+    expect(result.skipped).toBe(0);
+  });
   it("keeps source first-seen separate from receipt and only deduplicates exact URLs", () => {
     const result = parseFeed({ articles: [article, { ...article, url: article.url + "#fragment" }, { ...article, url: "https://example.com/b" }] }, now);
     expect(result.stories).toHaveLength(2);

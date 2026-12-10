@@ -127,12 +127,15 @@ public sealed class RssNewsSource(HttpClient client, TimeProvider clock, RssFeed
                     marketExcluded++;
                     continue;
                 }
+                var (image, imageError) = ReadImage(row, publisher);
                 articles.Add(article with
                 {
                     PublishedAt = published.ToUniversalTime(),
                     Publisher = publisher,
                     Excerpt = excerpt,
-                    FeedUrl = url
+                    FeedUrl = url,
+                    Image = image,
+                    ImageError = imageError
                 });
             }
             if (rows.Length > 0 && articles.Count == 0 && marketExcluded == 0)
@@ -159,6 +162,34 @@ public sealed class RssNewsSource(HttpClient client, TimeProvider clock, RssFeed
         {
             return Failed(name, url, $"{name}: invalid text content.");
         }
+    }
+
+    private static (ArticleImage? Image, string? Error) ReadImage(XElement row, string publisher)
+    {
+        XNamespace media = "http://search.yahoo.com/mrss/";
+        var candidates = row.Elements(media + "content").Concat(row.Elements(media + "thumbnail"))
+            .Concat(row.Elements("enclosure").Where(element =>
+                ((string?)element.Attribute("type"))?.StartsWith("image/", StringComparison.Ordinal) == true)).Take(16).ToArray();
+        foreach (var element in candidates)
+        {
+            var value = (string?)element.Attribute("url");
+            if (value is null || value.Length > 2048 || !Uri.TryCreate(value, UriKind.Absolute, out var uri)
+                || uri.Scheme != Uri.UriSchemeHttps || !uri.IsDefaultPort || !string.IsNullOrEmpty(uri.UserInfo)
+                || !(publisher == "Mint" && uri.Host == "www.livemint.com" && uri.AbsolutePath.StartsWith("/lm-img/", StringComparison.Ordinal)
+                    || publisher == "BusinessLine" && uri.Host == "bl-i.thgim.com" && uri.AbsolutePath.StartsWith("/public/", StringComparison.Ordinal))
+                || !new[] { ".jpg", ".jpeg", ".png", ".webp", ".avif" }.Contains(Path.GetExtension(uri.AbsolutePath).ToLowerInvariant()))
+                continue;
+            return (new ArticleImage(new UriBuilder(uri) { Fragment = "" }.Uri,
+                ImageText(element.Element(media + "description")?.Value ?? row.Element(media + "description")?.Value, 300),
+                ImageText(element.Element(media + "credit")?.Value ?? row.Element(media + "credit")?.Value, 160)), null);
+        }
+        return (null, candidates.Length > 0 ? "The feed image was withheld because its publisher URL or image format was not approved." : null);
+    }
+
+    private static string? ImageText(string? value, int limit)
+    {
+        var text = Excerpt(value);
+        return text?.Length > limit ? text[..limit] : text;
     }
 
     private static string? Excerpt(string? value)

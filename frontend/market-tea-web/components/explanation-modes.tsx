@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import { type NewsFeed, type Story } from "../lib/news";
 import { MarketImpactSummary } from "./editorial-session";
 import { InvestorContext, SimpleExplanation, TeaNarrative } from "./story-content";
+import { StoryImage } from "./story-image";
 
 const modes = [
   { id: "tea", label: "Spill the Tea" },
@@ -32,10 +33,13 @@ export function ExplanationModes({ story, feed }: { story: Story; feed: NewsFeed
           tabs.current[next]?.focus();
         }}>{item.label}</button>)}
     </div>
+    <div className="story-illustrated-copy">
+    <StoryImage key={story.image?.url ?? "no-image"} story={story} />
     {modes.map((item, index) => <section key={item.id} className="explanation-panel" id={`${id}-panel-${item.id}`}
       role="tabpanel" aria-labelledby={`${id}-${item.id}`} tabIndex={0} hidden={mode !== index}>
       {mode === index && (index === 0 ? <><TeaNarrative story={story} /><MarketImpactSummary story={story} /></>
         : index === 1 ? <SimpleExplanation story={story} /> : <InvestorContext story={story} feed={feed} />)}
     </section>)}
+    </div>
   </div>;
 }

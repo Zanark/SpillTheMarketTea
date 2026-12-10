@@ -5,6 +5,58 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-10 - A photograph should belong to the story
+
+With the explanation tabs finally quiet, the owner wanted the original report's
+images woven into the reading experience. The feed adapters had deliberately
+kept only headlines and bounded text, so this was not just a missing CSS rule:
+the photograph's source association had to survive ingestion, archive lookup
+and both deployment modes.
+
+The existing feeds supplied the narrower answer. Direct publisher RSS included
+story-specific media references; the conversion service carried its sampled
+Mint image as an Atom enclosure. Those references can travel with the original
+story without fetching its full report or pretending to own its photographs.
+The image is requested directly from the publisher, accompanied by the
+supplied credit when present. The existing personal/noncommercial use boundary
+stays explicit. No image library, generated visual or article-gallery scraper
+was added.
+
+The layout follows the room the card actually has. On wide cards a modest
+figure sits beside the prose; on narrow cards it moves above it. That also
+handles a desktop with3D view enabled, where viewport width alone would choose
+the wrong layout. One figure survives tab changes, with no added panel padding,
+and a failed image keeps a small unavailable frame rather than a broken icon
+or an unrelated replacement.
+
+The first new static-media test reached the converted image successfully but
+looked for a made-up status label. The actual interface still said "RSS via
+rss2json (cached conversion)"; the assertion was corrected to the established
+copy rather than changing the application to satisfy it.
+
+The local API was then replaced with the separately built candidate after a
+stopped-state backup of its archive and complete writer state. The saved
+continuous policy and spent calls were not renewed: the first readback retained
+125 calls. That response contained199 prepared stories and194 offered image
+references, a moving sample rather than a promise that every article has a photo.
+
+Fresh desktop and phone browser contexts loaded the actual BusinessLine
+arecanut story and its offered photograph. The wide figure sat beside the prose;
+the phone figure stacked above it. The complete Tea remained identical to its
+prepared source, and changing modes did not refetch the photograph or move the
+outside actions. Brief and detail used the same reference. Both final captures
+were inspected privately, not added to a public showcase.
+
+The inspection itself needed three corrections. JavaScript normalizes an
+explicit HTTPS443 port that the API's URI serializer retains, so compare the
+same normalized URL rather than declaring two spellings different sources.
+The theme control already lives outside the menu: opening that menu again
+only obstructed the tabs. Finally, wait for the palette transition before
+calling a phone capture light. These were harness errors, not reasons to force
+clicks through overlays or relax the real interaction checks. Public deployment,
+physical-device and human visual acceptance, and new reviewed book/journal
+editions remain separate work.
+
 ## 2026-12-10 - Three modes do not need six headings
 
 Once stock reasoning became visible, another hierarchy problem was obvious.

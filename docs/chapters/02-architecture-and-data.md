@@ -46,7 +46,11 @@ Mint and BusinessLine, plus Mint Money, Industry, Technology, AI and News.
 checked December8 and revisited December9, offer personal, noncommercial newsreader use, not public or
 commercial redistribution clearance. See [the source research catalogue](06-rss-sources.md)
 for exact enabled URLs, current probes and candidates not enabled. No paywall
-or access block is bypassed; full article bodies/images are not fetched.
+or access block is bypassed; full article bodies are not fetched. The
+December10 same-item RSS image reference carries only URL/caption/credit:
+the browser, not the API or an optimization proxy, requests that original
+publisher-hosted photo. See chapter6's image-use review; this is not clearance
+to redistribute galleries or bundle image bytes.
 
 The adapter checks each feed's own publisher host and valid publisher dates,
 rejects observations over one minute in the future or older than 72 hours,

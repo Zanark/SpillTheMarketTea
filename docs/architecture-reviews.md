@@ -1,5 +1,34 @@
 # Architecture review record
 
+## 2026-12-10 - An image reference is not model evidence
+
+Keep the offered RSS image URL/caption/credit on `SourceArticle`, independent
+of generation/cache identity. Infrastructure alone knows publisher image-host
+policy; Domain stays free of provider SDKs. The client revalidates the same
+publisher-specific raster URL boundary. A rejected optional image does not
+discard valid reporting or claim a completed illustration; HTML descriptions
+remain plain text.
+
+The single figure lives outside the selected panel content but below the tab
+row, so tab selection does not remount or refetch it. Container width, not
+viewport width, owns the float-to-stacked switch. Only the active Brief card
+and opened detail request images; inert3D previews remain text-only. Fixed
+aspect reservation preserves action geometry when loading fails. No backend
+image fetch, image proxy, bundled photo or new inference is introduced.
+
+The source-use review records what the two official directories and actual
+same-item RSS/converter samples support, and explicitly does not claim a
+blanket photography license or full-gallery permission.
+
+Actual local activation preserves the complete stopped API/writer state and
+the existing continuous allowance; it does not rerun the previous migration.
+Fresh1440/390browser contexts decode the same actual source-offered photograph
+in Brief/detail, retain exact Tea and fixed outside geometry, and make no new
+image request on mode selection. Both renders were inspected privately; public
+photograph redistribution, human/device acceptance and new rendered editions
+are not inferred. Source imagery remains presentation, never evidence supplied
+to the language model or a reason to renew preparation calls.
+
 ## 2026-12-10 - One owner for explanation selection
 
 The owner rejected decorated section headers and duplicate labels, then asked

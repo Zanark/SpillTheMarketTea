@@ -35,6 +35,8 @@ export type Story = {
   publishedAt?: string;
   publisher?: string;
   excerpt?: string;
+  image?: { url: string; caption?: string; credit?: string };
+  imageError?: string;
   feedUrl?: string;
   feedUrls?: string[];
   archived?: boolean;
@@ -182,6 +184,22 @@ function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every(item => typeof item === "string");
 }
 
+export function publisherImage(value: unknown, feedUrl?: string): Pick<Story, "image" | "imageError"> {
+  if (value === undefined || value === null) return {};
+  const url = isRecord(value) ? safeSourceUrl(value.url) : null;
+  const source = rssSource(feedUrl);
+  const parsed = url ? new URL(url) : null;
+  if (!isRecord(value) || !parsed || !source
+    || !(source.publisher === "Mint" && parsed.hostname === "www.livemint.com" && parsed.pathname.startsWith("/lm-img/")
+      || source.publisher === "BusinessLine" && parsed.hostname === "bl-i.thgim.com" && parsed.pathname.startsWith("/public/"))
+    || !/\.(jpe?g|png|webp|avif)$/i.test(parsed.pathname)
+    || (value.caption != null && (typeof value.caption !== "string" || value.caption.length > 300))
+    || (value.credit != null && (typeof value.credit !== "string" || value.credit.length > 160)))
+    return { imageError: "The feed image was withheld because its publisher URL, image format or caption was not approved." };
+  return { image: { url: parsed.href, ...(value.caption ? { caption: String(value.caption) } : {}),
+    ...(value.credit ? { credit: String(value.credit) } : {}) } };
+}
+
 export function parseFeed(payload: unknown, now = Date.now(), fromApi = false): NewsFeed {
   if (!isRecord(payload) || !Array.isArray(payload.articles) || payload.articles.length > 250) {
     throw new Error("The news source returned an unexpected response. No stories were substituted.");
@@ -268,6 +286,11 @@ export function parseFeed(payload: unknown, now = Date.now(), fromApi = false): 
       story.feedUrl = article.feedUrl;
       story.feedUrls = memberships?.length ? memberships : [article.feedUrl];
       if (article.excerpt) story.excerpt = article.excerpt;
+    }
+    if (fromApi) {
+      Object.assign(story, publisherImage(article.image, story.feedUrl));
+      if (!story.image && !story.imageError && article.imageError != null)
+        story.imageError = "The publisher image was withheld by the local source adapter. Open the original report to view its media.";
     }
     story.archived = fromApi && payload.archived === true;
     if (fromApi && article.stockMentions !== undefined) story.stockMentions = stockMentions(article.stockMentions);

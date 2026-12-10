@@ -3,6 +3,8 @@ using System.Net;
 
 namespace MarketTea.Domain;
 
+public sealed record ArticleImage(Uri Url, string? Caption, string? Credit);
+
 public sealed record SourceArticle(string Title, Uri Url, DateTimeOffset FirstSeenAt)
 {
     public DateTimeOffset? PublishedAt { get; init; }
@@ -10,6 +12,8 @@ public sealed record SourceArticle(string Title, Uri Url, DateTimeOffset FirstSe
     public string? Excerpt { get; init; }
     public Uri? FeedUrl { get; init; }
     public IReadOnlyList<Uri> FeedUrls { get; init; } = [];
+    public ArticleImage? Image { get; init; }
+    public string? ImageError { get; init; }
 
     public static bool TryCreate(string? title, string? url, string? seenDate, string? language,
         DateTimeOffset now, out SourceArticle? article)

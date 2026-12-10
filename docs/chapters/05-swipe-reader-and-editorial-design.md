@@ -62,6 +62,53 @@ desktop/phone-emulated live renders were inspected, with no duplicate visible
 mode headings, modifying requests, page errors or tested horizontal overflow.
 Human aesthetic acceptance is not inferred from those checks.
 
+## December10: put the source image beside the explanation
+
+The next request was to use the photographs that accompany the original report,
+not decorate a financial story with unrelated stock photography. The shared
+reader now carries a small figure between the tabs and their explanation text.
+On a roomy card it floats at the right and prose flows beside it. Once the
+*card's* available width falls below520px, the same figure becomes full-width
+above the text. A container query matters here: the optional3D card can be
+narrow even on a large desktop.
+
+The image stays mounted while a mode changes. It is not three hidden image
+copies, a background image behind text or a new nested carousel. The fixed
+outer story stage and outside actions retain their geometry. `object-fit:
+contain` keeps the supplied picture intact rather than cropping a face or
+caption to fill the16:9 reservation; missing images add no empty hero block.
+The source's caption and photographer credit appear only when supplied, with
+a quiet publisher-RSS delivery label and a link to the original report.
+
+```mermaid
+flowchart TD
+  A[Same publisher RSS item] --> B[Exact image host/path and raster-format check]
+  B --> C[Optional URL, caption and credit on the source record]
+  C --> D[API or browser-RSS boundary validates again]
+  D --> E[One figure shared by all three modes]
+  E --> F[Wide card: image beside prose]
+  E --> G[Narrow card: image above prose]
+  E --> H[Remote failure: explicit unavailable frame and source link]
+```
+
+The media reference is independent of the model's evidence. Adding a photograph
+does not regenerate Tea or change a stock hypothesis, and existing records
+without image metadata remain readable. Quiet same-story updates may add the
+image while preserving the original response time, story position and selected
+mode. Inert3D previews do not request photographs for four invisible neighbors.
+
+**Prediction05-Q-image:** should a320px phone keep the desktop float? No: it
+would leave too few words per line, so the card-width rule puts the image above
+the prose. Now change the failure condition: the image server refuses a request.
+The photo becomes explicitly unavailable, without substituting a generic chart
+or changing the explanation, and the original report remains reachable.
+
+The [source and image-use review](06-rss-sources.md#december10-image-use-review-references-are-not-a-photo-archive)
+records the personal-newsreader limit, exact offered hosts, observed converter
+shape and the distinction between an external RSS image reference and licensed
+redistribution. Full galleries and photographs missing from an old archive
+are not reconstructed.
+
 ## Candidate implementation receipt
 
 **Latest December9 masthead corrections:** the owner kept the centered
