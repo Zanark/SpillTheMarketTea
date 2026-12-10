@@ -38,6 +38,12 @@ image/source identity, retained modes, saves and reload provenance.
 observation time? No. A presentation change cannot manufacture a new source
 request; the existing receipt and collapsed disclosure preserve the original.
 
+**Delivery evidence:** source `f947a4d`, successful run `48563483641` and Pages
+deployment `8443201967`; chapter 4 records exact identities and limits. Actual
+anonymous desktop/phone-emulated browsers compare the visible excerpt against
+their own admitted feed input, retain source/image identity and restore the
+same text after save/detail/reload. Both actual renders were inspected.
+
 **Dated supersession, December8:** this chapter preserves the deterministic
 engine and the first depth-separation milestone. The owner later rejected
 hook-plus-excerpt Tea as a summary rather than storytelling and permitted an

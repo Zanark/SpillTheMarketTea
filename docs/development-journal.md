@@ -51,6 +51,17 @@ reader's dependencies, the correction was checked with the established
 isolated Webpack export and its exact backdrop regression, which passes.
 The next Linux run remains responsible for complete Turbopack qualification.
 
+The corrected release, `f947a4d`, cleared that Linux gate: 153 backend tests,
+60 prepared-reader browser cases and all 15 API-free RSS cases pass, alongside
+the source/unit/type/format checks. Run `48563483641` publishes exact Pages
+deployment `8443201967`. Fresh browsers then read the actual public URL, not
+the local export. Both desktop-dark and phone-light show a real publisher
+photograph behind the unchanged frosted card and the exact supplied feed
+excerpt, without the old filler. Their source links, three modes, saved story
+and reload still work; eight routes respond successfully. Both private
+renders were inspected. That closes the requested public delivery, not the
+remaining physical-device, human design/tone or rendered-book acceptance.
+
 ## 2026-12-10 - Move the photograph, not the reading card
 
 The frosted treatment initially solved the wrong problem again: it put the

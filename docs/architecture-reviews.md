@@ -26,6 +26,16 @@ swatch before applying the existing black/white and glint-endpoint calculation.
 Keep the 4.5:1 threshold and every pixel/geometry assertion; a parser failure
 is not evidence of either passing or failing visual contrast.
 
+Corrected source `f947a4d` passes exact Linux run `48563483641`: 153 backend,
+60 prepared-reader and 15 API-free RSS browser cases plus source/unit/type/
+format checks. Exact Pages deployment `8443201967` succeeds. Fresh actual
+public 1440px dark/390px light contexts decode the source photograph, preserve
+898x588/350x612 cards and 1px midpoint alignment, show transparent resting tabs
+and exact admitted RSS text, and retain modes/save/detail/reload/receipts.
+Eight routes return 200; no local API/modifying requests, page errors or tested
+overflow. Both private actual renders are inspected. Publication is established;
+human/device and reviewed rendered-edition gates remain separate.
+
 ## 2026-12-10 - One active background behind an unchanged reading surface
 
 The owner's whole-card concept supersedes separate header-photo-tabs placement

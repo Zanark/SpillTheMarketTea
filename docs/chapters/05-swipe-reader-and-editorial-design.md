@@ -1,11 +1,19 @@
 # 5. One story, every feature
 
 > State: initial candidate implemented and locally hosted on port 3101;
-> final prefixed production export is qualified; physical-device/human
-> acceptance and hosted redesign publication remain separate gates.
+> the current photo/glass reader is also published and actual-target qualified
+> on Pages; physical-device/human acceptance remains a separate gate.
 > Written December 8; updated December 10, 2026. No human usability or visual acceptance is claimed.
 
 ## December10 current decision: the photograph is behind the unchanged card
+
+Public delivery now includes this shared scene rather than the earlier solid
+reader. Source `f947a4d`, successful run `48563483641` and Pages deployment
+`8443201967` are independently read back. Actual public desktop-dark and
+phone-light browsers show the publisher's same-story image, 1px midpoint
+alignment and unchanged 898x588/350x612 cards; both renders were inspected
+privately. Chapter 4 records delivery scope. In browser-only Tea, chapter 7's
+exact bounded publisher excerpt replaces the rejected generic framing.
 
 How can more of the original photograph remain visible without enlarging the
 reading card? Move the photograph out of the card, rather than making another

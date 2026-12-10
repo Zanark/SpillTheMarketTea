@@ -1,5 +1,30 @@
 # 4. Local operations, verification and delivery
 
+## Current public reader - December 10
+
+The shared publisher-photo/glass design and original RSS-text fallback are
+published at <https://zanark.github.io/SpillTheMarketTea/> from application
+source `f947a4d9146c3e5da220685986d3c2c42409affe`.
+[Run 48563483641](https://github.com/Zanark/SpillTheMarketTea/actions/runs/48563483641)
+passed source/unit/type/format checks, 153 backend, 60 prepared-reader and 15
+API-free RSS browser cases. Pages deployment `8443201967` independently reports
+success for that exact SHA. The preceding run's contrast-calculation failure
+published nothing; the journal retains the failure and measurement correction.
+
+Fresh actual-target Edge contexts at 1440px dark and 390px light decode the
+same-story publisher photograph, retain the card's 898x588/350x612 dimensions
+and align its top within 1px of the image midpoint. Actual displayed text
+equals the admitted source field. Resting tabs are transparent; the card has
+24px frost and the photo has brightness(.8) plus feathered masks. All modes,
+save/detail/reload, collapsed personal-copy receipts and eight public routes
+work in these checks, without local API/modifying requests, page errors or
+tested horizontal overflow. Both private renders were inspected.
+
+These are dated desktop-browser/phone-emulation observations, not physical
+device/Safari/screen-reader qualification, human acceptance or a promise of
+future publisher/converter availability. Publisher text and photographs are
+not bundled in the website or its public documentation.
+
 ## Local frontend
 
 Requirements: supported Node.js (CI uses Node 24), npm, network access to the
