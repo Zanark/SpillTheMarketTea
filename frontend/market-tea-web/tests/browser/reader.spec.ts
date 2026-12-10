@@ -172,13 +172,15 @@ test("original RSS imagery fades vertically without a border and keeps stock-hea
         const [r, g, b] = context.getImageData(Math.floor(x * bitmap.width), Math.floor(y * bitmap.height), 1, 1).data;
         return r - (g + b) / 2;
       };
-      return { vertical: [.02, .08, .5, .92, .98].map(y => red(.5, y)),
+      return { vertical: [.02, .08, .5, .92, .98].map(y => red(.5, y)), lowerBlend: red(.5, .8),
         horizontal: [.02, .5, .98].map(x => red(x, .5)) };
     }, pixels.toString("base64"));
     expect(colour.vertical[0]).toBeLessThan(colour.vertical[1]);
     expect(colour.vertical[1]).toBeLessThan(colour.vertical[2]);
     expect(colour.vertical[4]).toBeLessThan(colour.vertical[3]);
     expect(colour.vertical[3]).toBeLessThan(colour.vertical[2]);
+    expect(colour.lowerBlend).toBeGreaterThan(70);
+    expect(colour.lowerBlend).toBeLessThan(140);
     expect(colour.horizontal).toEqual([200, 200, 200]);
     await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
     await expect(image.getByRole("img")).toHaveCount(1);

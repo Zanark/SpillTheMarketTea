@@ -1,5 +1,10 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-10 | The supplied reader reference softens the transition
+Action: Lengthen the existing vertical mask to24percent top/40percent bottom, preserving opaque center/sides, credits and header-photo-tabs order. Do not copy the reference's photograph, onboarding or title overlay.
+Evidence: Both focused production-prefix image/tab cases, lint/types pass; lower-image pixel assertion rejects the previous short fade. Fully decoded actual desktop-dark/phone-light publisher-photo crops inspected privately.
+Limits: Frontend presentation only; no API restart, cache regeneration, Pages promotion or human acceptance. Existing rights, forced-colors fallback and pending rendered-edition gates remain.
+
 2026-12-10 | The frame disappears; new Tea becomes more expressive
 Action: Supersede bordered framing with photograph-only vertical transparency, opaque sides and forced-colors fallback. Fit the image to its capped reserved window; restore a local16px stock-summary divider inset. Strengthen shared new-draft emoji guidance without frontend embellishment, hard quotas or cache-wide invalidation.
 Evidence: Initial screenshot-pixel check exposes missing bottom fade; corrected positioning passes both production-prefix image/tab cases at1440/390/320alongside lint/types.39existing Copilot cases/solution format and separate API build pass. Complete stopped-state backup precedes known-owned API switch; health and stories respond with existing session/cache/Limit0and190recordedcalls preserved. Reader3101process retained.

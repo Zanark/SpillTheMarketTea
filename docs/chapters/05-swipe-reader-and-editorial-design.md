@@ -69,7 +69,11 @@ fade into the background, only at the top and bottom. This supersedes the
 padded-frame treatment described below, not header-photo-tabs-text order.
 The current figure has no border, shadow, surface fill, rounding or wrapper
 padding. A vertical transparency mask leaves the sides opaque and blends the
-upper/lower16percent into the actual background in either theme. Captions,
+upper24percent and lower40percent into the actual background in either theme.
+The owner's later phone-reader reference refines the initial short symmetric
+fade into this longer, bottom-weighted dissolve; its onboarding controls,
+photograph, overlaid title and screen framing are not copied. The existing
+header-photo-tabs order stays explicit. Captions,
 source links and explicit failures are outside the mask. Forced colors
 disables the decorative mask.
 

@@ -5,6 +5,24 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-10 - A reference makes the dissolve less abrupt
+
+The owner supplied a phone-reader example where the photograph gradually
+disappears into the reading surface, rather than ending as a separate panel.
+The first borderless fade was still short and symmetric. The refinement
+lengthens the upper blend to24percent of the visible photo and the lower
+blend to40percent, leaving the center clear and the sides opaque. It borrows
+that treatment, not the reference's photograph, onboarding controls or
+overlaid headline; the requested header-photo-tabs order stays unchanged.
+
+The image regression now also checks partial transparency well inside the
+lower image, where the previous short fade was fully opaque. Both focused
+production-prefix image/tab cases, lint and TypeScript compilation pass.
+Fully decoded actual publisher-photo crops were inspected privately in
+desktop dark and phone light. Only frontend presentation changes: no API
+restart, browser-initiated writing, cache-wide regeneration or Pages promotion. Human
+acceptance and reviewed rendered documentation editions remain separate.
+
 ## 2026-12-10 - Let the photograph dissolve into the page
 
 Giving the photograph its own place was right; enclosing it in a border was
