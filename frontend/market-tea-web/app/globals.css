@@ -151,6 +151,18 @@ html{scroll-padding-top:calc(var(--masthead-height) + 20px)}
 .swipe-main .tea-narrative>p:last-child{margin-bottom:0}
 .swipe-main .reading-extra{margin-top:16px}
 .swipe-main .reading-extra>summary{padding:14px 0;min-height:48px}
+.reading-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;border:0;border-bottom:1px solid var(--line);background:var(--surface);margin:0 0 12px}
+.reading-modes>button{min-width:0;min-height:44px;padding:6px 0;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:500;line-height:1.4;overflow-wrap:break-word}
+.reading-modes>button:is(:hover,:focus-visible),.reading-modes>button[aria-selected=true]{background:transparent;color:var(--text)}
+.reading-modes>button[aria-selected=true]{border-bottom-color:var(--blue);box-shadow:none}
+.reading-modes>button:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
+.swipe-main .reading-modes{position:sticky;top:0;z-index:2}
+.story-modes .explanation-panel{padding:0;min-height:0}
+.story-modes .explanation-panel>:is(.tea-narrative,.simple-explanation,.investor-context)>h3{display:none}
+.story-modes .explanation-panel[hidden]{display:none}
+.swipe-main .story-modes .tea-narrative{padding-top:0}
+@media(max-width:480px){.reading-modes{gap:8px}.reading-modes>button{font-size:12px}}
+@media(forced-colors:active){.reading-modes{border-color:CanvasText;background:Canvas}.reading-modes>button[aria-selected=true]{color:Highlight;border-bottom-color:Highlight}.reading-modes>button:focus-visible{outline-color:Highlight}}
 @media(max-width:600px){
   .swipe-main .swipe-story{padding:24px 22px}
   .swipe-main .story-opening{padding-bottom:18px}

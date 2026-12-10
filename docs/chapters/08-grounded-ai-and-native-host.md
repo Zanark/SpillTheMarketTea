@@ -556,6 +556,22 @@ receipt without generation requests, page errors or tested horizontal overflow.
 This is not human tone approval, physical-device review or proof that every
 future model result will pass.
 
+**Subsequent local activation:** after stopping only the verified owned API,
+retain complete stopped-state API/writer backups, import only the reviewed
+requested-story analysis and restart the prepared replacement on5100. The
+explicit6-to0 policy migration preserves all six recorded calls; the separate
+finite198-accepted/two-withheld edition and110/200ledger are not reset. Actual
+API lookup and1440/390browser contexts read the original Pavan story's Tea,
+ELI5 and ONGC/IOC/HAL conditions. The moving current source window can contain
+newer Pavan articles: matching search words do not establish the old URL's
+identity. The original remains available through its exact archive lookup.
+
+At15:14:44+05:30 the moving response contained161 prepared stories,38 pending
+and one withheld narrative;100 had ready analysis. The running ledger retained
+61calls under Limit0. These are observations of progress, not an all-story
+completion or semantic-acceptance claim. Invalid identities/output remain
+explicitly unavailable, and subsequent arrivals can change every count.
+
 ### A frozen edition is a job, not an endlessly refreshed queue
 
 On December10 the owner explicitly requested Copilot file batches for all

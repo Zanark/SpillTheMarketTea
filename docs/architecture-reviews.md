@@ -1,5 +1,31 @@
 # Architecture review record
 
+## 2026-12-10 - One owner for explanation selection
+
+The owner rejected decorated section headers and duplicate labels, then asked
+for compact spacing. Share the existing detail-tab interaction with Brief
+through `ExplanationModes`; do not maintain a second pseudo-tab navigation
+over separately labelled accordion headers. Tea is the default, selection is
+per story and quiet readiness updates preserve the component identity. Hidden
+panel shells retain valid ARIA references without mounting hidden copies of
+stock badges/receipts. Native vertical scrolling and outside action geometry
+remain independent of which mode is selected.
+
+The58 prepared-reader cases qualify the final interaction across57 full-run
+passes and one corrected3D fixture rerun. Short standalone ELI5 no longer has
+100px of overflow, so establish the same strict offset in long Investor content
+before checking preservation.13 final browser-RSS cases, exports and lint/types
+pass; actual live1440/390renders show only the compact tab labels. User aesthetic
+acceptance remains unrecorded.
+
+Live analysis activation is also separately qualified: complete stopped-state
+backup, only reviewed exact-source result imported, six recorded calls retained
+when explicitly selecting the continuous application policy, and actual local
+browser receipts. Later moving-window progress reaches100 ready analyses while
+new Tea remains pending. Withheld identity/output failures are not suppressed
+or counted as completed reasoning. No provider-limit bypass or public AI is
+created, and no new main/Pages promotion follows from local activation.
+
 ## 2026-12-10 - Schedule the missing analysis, do not manufacture a badge
 
 The requested appointment story had pending analysis, not a completed finding

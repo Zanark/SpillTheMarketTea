@@ -72,6 +72,41 @@ test("reads headline-only context, keyboard-switches modes and persists saved li
   expect(errors).toEqual([]);
 });
 
+test("compact tabs switch explanation modes without duplicate headings or moving story actions", async ({ page }) => {
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("./");
+    const card = page.getByRole("article", { name: "Scrollable news story" });
+    const navigation = card.getByRole("tablist", { name: "Explanation mode" });
+    await expect(navigation.getByRole("tab")).toHaveCount(3);
+    const frame = await page.locator(".swipe-stage").boundingBox();
+    const actions = await page.locator(".reading-actions").boundingBox();
+    const hook = await card.locator(".tea-hook").innerText();
+    await expect(card.getByRole("heading", { name: "Spill the Tea", exact: true })).toHaveCount(0);
+    const teaTab = navigation.getByRole("tab", { name: "Spill the Tea", exact: true });
+    await teaTab.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(navigation.getByRole("tab", { name: "Explain Like I'm Five", exact: true })).toBeFocused();
+    await expect(card.locator(".simple-explanation")).toBeVisible();
+    await expect(card.getByRole("heading", { name: "Explain Like I'm Five", exact: true })).toHaveCount(0);
+    await page.keyboard.press("End");
+    await expect(card.locator(".investor-context")).toBeVisible();
+    await expect(card.getByRole("link", { name: "Read the original report", exact: true })).toBeVisible();
+    await expect(card.getByRole("heading", { name: "Investor Mode", exact: true })).toHaveCount(0);
+    await page.keyboard.press("Home");
+    await expect(teaTab).toBeFocused();
+    await expect(card.locator(".tea-hook")).toHaveText(hook);
+    await expect(card.locator(".tea-hook")).toBeVisible();
+    expect(await page.locator(".swipe-stage").boundingBox()).toEqual(frame);
+    expect(await page.locator(".reading-actions").boundingBox()).toEqual(actions);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.getByRole("button", { name: "Next story", exact: true }).click();
+    await expect(teaTab).toHaveAttribute("aria-selected", "true");
+    await expect(card.locator("h2")).toHaveText(payload.articles[1].title);
+    expect(await card.evaluate(element => element.scrollTop)).toBe(0);
+  }
+});
+
 test("Fed question stays source-limited and separate from learning in both actual reader components", async ({ page }) => {
   test.skip(!apiMode, "Reviewed RSS provenance requires the local API.");
   const article = withPreparedEditorial({ ...payload.articles[0], title: "How US Fed rate hike decision will impact Sensex, Nifty?",
@@ -90,7 +125,7 @@ test("Fed question stays source-limited and separate from learning in both actua
   await expect(tea).not.toContainText("RSS");
   await expect(tea.locator("blockquote")).toHaveCount(0);
   await expect(page.locator(".reading-receipts")).not.toBeVisible();
-  await page.locator(".reading-extra").filter({ has: page.locator("summary", { hasText: /^Investor Mode$/ }) }).locator(":scope > summary").click();
+  await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
   const concept = page.locator(".related-concept");
   await expect(concept.locator("summary")).toContainText("Why US interest rates matter to India");
   await concept.locator("summary").click();
@@ -138,10 +173,10 @@ test("RSS-supported story keeps Tea short, ELI5 playful and all research inside 
   await expect(page.getByRole("region", { name: "Explain Like I'm Five", exact: true })).not.toBeVisible();
   await expect(tea).not.toContainText("Revenue is money a company earns");
   const hook = await tea.locator(".tea-hook").innerText();
-  await page.locator(".reading-extra").filter({ has: page.locator("summary", { hasText: /^Explain Like I'm Five$/ }) }).locator(":scope > summary").click();
+  await page.getByRole("tab", { name: "Explain Like I'm Five", exact: true }).click();
   await expect(page.getByRole("region", { name: "Explain Like I'm Five", exact: true })).toContainText("lemonade");
   await expect(page.getByRole("region", { name: "Explain Like I'm Five", exact: true })).not.toContainText("RSS");
-  await page.locator(".reading-extra").filter({ has: page.locator("summary", { hasText: /^Investor Mode$/ }) }).locator(":scope > summary").click();
+  await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
   await page.getByText("Show me the receipts", { exact: true }).click();
   await expect(page.locator(".reading-receipts")).toContainText("tea-editorial-v2 / rss-evidence-v1");
   await expect(page.locator(".reading-receipts")).toContainText(`excerpt[0:${article.excerpt.length}]`);
@@ -194,10 +229,10 @@ test("prepared Tea and stock badges render immediately without writer requests o
   await expect(opening.locator(".impact-potential-upside")).toBeVisible();
   await expect(page.locator(".tea-narrative > p")).toHaveText(gossip.map(paragraph => paragraph.text));
   await expect(page.locator(".tea-narrative")).not.toContainText(unknown.text);
-  await page.locator("summary", { hasText: /^Explain Like I'm Five$/ }).click();
+  await page.getByRole("tab", { name: "Explain Like I'm Five", exact: true }).click();
   await expect(page.locator(".simple-explanation > p")).toHaveText(prepared.editorial.editorial!.draft.eli5!.map(paragraph => paragraph.text));
   await expect(page.locator(".simple-explanation")).not.toContainText("not have enough detail");
-  await page.locator("summary", { hasText: /^Investor Mode$/ }).click();
+  await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
   await expect(page.getByRole("region", { name: "Investor Mode", exact: true })).toContainText(unknown.text);
   expect(writerRequests).toEqual([]);
   await page.getByRole("heading", { name: article.title }).click();
@@ -243,13 +278,14 @@ test("indirect AI stocks outside source mentions appear across news views with c
   await expect(page.locator(".story-opening .stock-badge")).toHaveAttribute("data-direction", "down");
   await page.locator(".story-opening .stock-badge").click();
   await expect(page.locator(".story-opening .impact-explanation")).toContainText(candidate.counterCase);
-  await page.locator("summary", { hasText: /^Investor Mode$/ }).click();
+  await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
   const receipt = page.locator(".market-analysis-receipt");
   await expect(receipt).toContainText(candidate.condition);
   await expect(receipt).toContainText("NSE verifies the listed identity only");
   await expect(receipt).toContainText("unverified AI background");
   await page.getByRole("heading", { name: article.title }).click();
   await expect(page.locator(".article-header .stock-badge")).toHaveAttribute("data-direction", "down");
+  await expect(page.getByRole("region", { name: "Possible stock impacts" })).toContainText(candidate.condition);
   await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
   await expect(page.locator(".market-analysis-receipt")).toContainText(candidate.counterCase);
   await navigate(page, /^Companies/);
@@ -257,7 +293,7 @@ test("indirect AI stocks outside source mentions appear across news views with c
   marketAnalysis.analysis.listing.sourceUrl = "https://example.com/not-an-exchange";
   await page.goto("./");
   await expect(page.locator(".tea-narrative")).toBeVisible();
-  await page.locator("summary", { hasText: /^Investor Mode$/ }).click();
+  await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
   await expect(page.locator(".market-analysis-receipt")).toContainText("MARKET_INVALID_RESPONSE");
   expect(writerRequests).toEqual([]);
 });
@@ -874,10 +910,11 @@ for (const [width, height] of [[1440, 1000], [390, 844], [320, 900]]) {
     await page.mouse.wheel(0, 250);
     await expect.poll(() => card.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
     expect(await geometry()).toEqual(original);
-    await card.locator("summary", { hasText: /^Explain Like I'm Five$/ }).click();
+    await card.getByRole("tab", { name: "Explain Like I'm Five", exact: true }).click();
     await expect(card.getByRole("region", { name: "Explain Like I'm Five", exact: true })).toBeVisible();
-    await card.locator("summary", { hasText: /^Investor Mode$/ }).click();
+    await card.getByRole("tab", { name: "Investor Mode", exact: true }).click();
     await expect(card.getByRole("link", { name: "Read the original report", exact: true })).toBeVisible();
+    await card.getByRole("tab", { name: "Spill the Tea", exact: true }).click();
     await expect(paragraphs).toHaveText(text);
     expect(await geometry()).toEqual(original);
     await card.focus();
@@ -965,13 +1002,14 @@ test("optional 3D view preserves the current reading surface, legacy preferences
   const card = page.locator(".swipe-story");
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
   const flatWidth = (await card.boundingBox())!.width;
-  await page.locator(".reading-extra").filter({ hasText: "Explain Like I'm Five" }).locator("summary").first().click();
+  await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
   await card.evaluate(element => { element.scrollTop = 100; });
+  expect(await card.evaluate(element => element.scrollTop)).toBe(100);
   await openMenu(page);
   await toggle.focus();
   await page.keyboard.press("Space");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".reading-extra[open]")).toHaveCount(1);
+  await expect(page.getByRole("tab", { name: "Investor Mode", exact: true })).toHaveAttribute("aria-selected", "true");
   expect(await card.evaluate(element => element.scrollTop)).toBe(100);
   await expect(page.locator(".story-count")).toHaveText("1 / 3 stories");
   await toggleDepth(page);
@@ -1034,7 +1072,7 @@ for (const width of [1440, 768, 390, 320]) {
     const stage = page.locator(".swipe-stage");
     const actions = page.locator(".reading-actions");
     const before = { stage: await stage.boundingBox(), actions: await actions.boundingBox() };
-    await page.locator(".reading-extra").filter({ hasText: "Investor Mode" }).locator("summary").first().click();
+    await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
     expect(await card.evaluate(element => getComputedStyle(element).touchAction)).toBe("pan-y pinch-zoom");
     expect(await card.evaluate(element => getComputedStyle(element).scrollbarWidth)).toBe("none");
     await card.focus();

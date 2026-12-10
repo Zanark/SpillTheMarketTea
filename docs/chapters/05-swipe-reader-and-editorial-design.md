@@ -25,6 +25,43 @@ filters. Two desktop/phone regressions and the existing search/filter case
 pass against the live preview, with lint/types; final release qualification
 must include this later source change.
 
+## December10 correction: modes are tabs, not stock disclosures
+
+The owner found that ELI5 and Investor Mode looked like individual stock
+disclosures. The first tab-shaped headings added too much decoration and still
+duplicated each section name. That candidate was rejected. The replacement is
+one compact, three-column tab row: Spill the Tea, Explain Like I'm Five and
+Investor Mode. Only the selected tab has an underline. There are no additional
+visible mode headings, outlined section boxes or new content padding.
+
+`components/explanation-modes.tsx` owns the same interaction in Brief and the
+detail route. Tea is the default; selecting another tab replaces the explanation
+panel, not the story or outside actions. Native vertical reading/zoom continues
+inside the selected mode. This supersedes Brief's older stacked ELI5/Investor
+disclosures, without removing any mode, source receipt or conditional stock
+reasoning. Tea retains its stock summary; Investor retains the full evidence.
+
+The active tab is the single keyboard entry. Left/Right move between modes,
+Home/End choose the first/last and each panel is labelled by its corresponding
+tab. Inactive panel shells remain hidden; only the selected content is mounted.
+Story identity owns the component lifetime: quiet same-story updates and a3D
+view toggle preserve selection, while Next starts a new story in Tea. Opening
+or changing modes never requests inference.
+
+**Prediction05-Q-tabs:** should changing the3D view reset the selected mode?
+No: that changes presentation, not story identity. Now change the condition to
+Next story. The new story begins at its top in Tea rather than inheriting the
+previous story's Investor scroll position.
+
+Final qualification covers the58 prepared-reader cases across a57-pass full
+run and one corrected3D fixture rerun, plus13 browser-only RSS cases, production
+exports and lint/types. The old3D test tried to scroll a now-short standalone
+ELI5 panel100px; the browser correctly clamped it to zero. It now establishes
+and preserves the same100px offset in the long Investor panel instead. Actual
+desktop/phone-emulated live renders were inspected, with no duplicate visible
+mode headings, modifying requests, page errors or tested horizontal overflow.
+Human aesthetic acceptance is not inferred from those checks.
+
 ## Candidate implementation receipt
 
 **Latest December9 masthead corrections:** the owner kept the centered

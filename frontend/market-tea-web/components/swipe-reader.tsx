@@ -8,8 +8,9 @@ import { swipeAction, swipeIntent, type SwipeIntent } from "../lib/swipe";
 import { RSS_SOURCES } from "../lib/rss-sources";
 import { SourceStatus } from "./reader-desk";
 import { useTea } from "./tea-provider";
-import { InvestorContext, SimpleExplanation, TeaNarrative } from "./story-content";
-import { MarketImpactSummary, StockBadges } from "./editorial-session";
+import { TeaNarrative } from "./story-content";
+import { StockBadges } from "./editorial-session";
+import { ExplanationModes } from "./explanation-modes";
 
 type Gesture = { id: number; x: number; y: number; intent: SwipeIntent };
 const CAROUSEL_STEP = 28;
@@ -233,10 +234,7 @@ function StoryDeck({ stories, depthView }: { stories: Story[]; depthView: boolea
           <h2 ref={offset === 0 ? heading : undefined} tabIndex={offset === 0 ? -1 : undefined}><Link href={`/stories/?id=${encodeURIComponent(item.id)}`}>{item.title}</Link></h2>
           <p className="reading-byline">{item.publisher ?? item.domain}<span>{storyTime(item)}</span></p>
         </header>
-        <TeaNarrative story={item} />
-        <MarketImpactSummary story={item} />
-        {offset === 0 && <><details className="reading-extra"><summary>Explain Like I&apos;m Five</summary><SimpleExplanation story={item} /></details>
-          <details className="reading-extra"><summary>Investor Mode</summary><InvestorContext story={item} feed={feed} /></details></>}
+        {offset === 0 ? <ExplanationModes story={item} feed={feed} /> : <TeaNarrative story={item} />}
       </article>
       {offset !== 0 && <button className="carousel-preview-open" aria-label={`Read story ${index + 1}: ${item.title}`}
         aria-disabled={transitioning || undefined} onClick={() => {

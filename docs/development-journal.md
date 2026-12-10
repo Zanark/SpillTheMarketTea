@@ -5,6 +5,29 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-10 - Three modes do not need six headings
+
+Once stock reasoning became visible, another hierarchy problem was obvious.
+ELI5 and Investor Mode looked like the individual expandable stock rows above
+them. The owner asked for tabs. The first attempt added tab-shaped headings
+and boxed sections while preserving the stacked reader, but the owner rejected
+the appearance, then specifically asked for tab labels only and subtle spacing.
+
+The correction removes that attempt rather than decorating it again. Brief
+and the detail reader now share one understated tab bar with an active
+underline. The content does not repeat the tab's heading. Tea opens first;
+ELI5 and Investor remain one click or an arrow-key movement away. Paragraphs,
+stock conditions and original receipts are unchanged. Vertical reading happens
+within the selected mode, with no new panel padding or moving outside actions.
+
+One existing test needed a meaningful adjustment. Its ELI5 panel had previously
+sat below a long Tea narrative, so it could scroll100pixels. As a standalone
+short tab it could not; the browser correctly returned zero. The test now uses
+the long Investor panel and proves100pixels exists before checking that3D
+preserves it. The failure was not hidden by weakening the scroll assertion.
+Actual local desktop and phone-emulated renders show the compact version, not
+the rejected boxes. That is an inspected result, not a claim of owner approval.
+
 ## 2026-12-10 - A blank badge row was hiding unfinished work
 
 The owner brought back a specific story: Pavan Kapoor's appointment as foreign
@@ -50,8 +73,14 @@ Copilot conversation is now supported, but it does not create subscription
 quota. The explicit continuous application policy preserves the running usage
 count and provider limits instead of silently renewing six calls on restart.
 
-At this checkpoint the candidate is qualified in isolation, not yet activated
-in the owner's reader. The earlier finite edition, its two withheld stories
+The subsequent activation backed up stopped API/writer state, imported only
+the reviewed appointment analysis and explicitly preserved the six spent calls
+when selecting the ongoing application policy. The owner's reader remained
+available. Actual desktop and phone-emulated browsers read that original story
+through its exact URL; a later similar Pavan headline in Brief was not treated
+as the same article. The worker subsequently reached100 ready analyses while
+new narratives were still arriving. Invalid outputs remain unavailable, not
+success-shaped substitutes. The earlier finite edition, its two withheld stories
 and its separate usage history remain untouched. Human editorial acceptance,
 broader live-output review and refreshed reviewed PDF/offline editions remain
 open; neither a schema pass nor this manuscript update closes them.
