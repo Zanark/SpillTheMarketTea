@@ -9,11 +9,15 @@ publisher-specific raster URL boundary. A rejected optional image does not
 discard valid reporting or claim a completed illustration; HTML descriptions
 remain plain text.
 
-The single figure lives outside the selected panel content but below the tab
-row, so tab selection does not remount or refetch it. Container width, not
-viewport width, owns the float-to-stacked switch. Only the active Brief card
+The initial float below the tabs was rejected by the owner. The single framed
+figure now lives below the story header and above the tab row, outside every
+selected panel, so tab selection does not remount or refetch it. Its padded,
+bordered full-width presentation replaces prose wrapping at every width.
+Container width, not viewport width, selects the smaller phone inset. Only the active Brief card
 and opened detail request images; inert3D previews remain text-only. Fixed
-aspect reservation preserves action geometry when loading fails. No backend
+aspect reservation preserves action geometry when loading fails. A centered
+cover crop fills the height-capped frame; the source link opens the original
+report rather than claiming that crop is the full composition. No backend
 image fetch, image proxy, bundled photo or new inference is introduced.
 
 The source-use review records what the two official directories and actual

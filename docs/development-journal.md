@@ -5,6 +5,41 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-10 - Give the photograph its own place
+
+The first photo layout solved the wrong visual problem. It carried the right
+source image, but placed it inside the explanation flow, floating beside the
+words on a desktop. The owner wanted the opposite: a distinct image below the
+headline area and above the three tabs, with enough framing to look deliberate.
+The supplied Inshorts and softer article-reader references clarified that
+separation without asking us to copy their branding or sample news.
+
+The photograph now occupies that same position in Brief and detail. A modest
+inset, quiet outline and rounded image window give it its own surface. The text
+uses the full reading width again; the tabs remain compact and do not gain
+another set of headings. Wide photographs fill a height-capped, centered crop;
+the original report still opens the full source composition. Long stories and
+small screens continue through native vertical reading, not shortened prose or
+a resized outside action bar.
+
+Actual inspection caught one more visual defect: the height cap allowed the
+image window to shrink narrower than its outer frame, leaving a large empty
+area on the right. Giving both the link and image window an explicit full width
+removed it. The regression now checks balanced left and right insets as well as
+the exact header-photo-tabs-text order at1440,390and320pixels.
+
+The final prefixed production export and its two focused image/tab cases pass
+alongside lint and TypeScript compilation. Fresh isolated desktop and phone
+contexts also load actual publisher photos, retain the same image through mode
+changes, preserve outside geometry and native wheel reading, and reach the
+detail route without modifying requests or page errors. The screenshots remain
+private because displaying an RSS reference is not permission to redistribute
+publisher photography. No API restart, allowance change or Pages promotion was
+needed. The owner separately requested local Instagram cards, then explicitly
+deferred that work until after this correction; none are claimed as delivered.
+Human design acceptance and reviewed rendered documentation editions remain
+separate gates.
+
 ## 2026-12-10 - A photograph should belong to the story
 
 With the explanation tabs finally quiet, the owner wanted the original report's

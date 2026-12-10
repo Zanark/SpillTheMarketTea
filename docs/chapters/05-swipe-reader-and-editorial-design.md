@@ -62,21 +62,29 @@ desktop/phone-emulated live renders were inspected, with no duplicate visible
 mode headings, modifying requests, page errors or tested horizontal overflow.
 Human aesthetic acceptance is not inferred from those checks.
 
-## December10: put the source image beside the explanation
+## December10 correction: frame the source image before the tabs
 
 The next request was to use the photographs that accompany the original report,
-not decorate a financial story with unrelated stock photography. The shared
-reader now carries a small figure between the tabs and their explanation text.
-On a roomy card it floats at the right and prose flows beside it. Once the
-*card's* available width falls below520px, the same figure becomes full-width
-above the text. A container query matters here: the optional3D card can be
-narrow even on a large desktop.
+not decorate a financial story with unrelated stock photography. The first
+candidate floated a small photograph beside the explanation on wide cards.
+The owner rejected that placement and supplied Inshorts/news-reader references:
+the photograph should be separate from the body, below the story header and
+above all three tabs, with proper padding and framing.
+
+Brief and detail now share that reading order at every width: header, framed
+photograph, mode tabs, then the selected explanation. The full-width figure has
+a quiet border, rounded corners, a lightly raised surface and12px inset;
+cards at520px or narrower use8px. Container width still matters because the
+optional3D card can be narrow even on a desktop. The explanation itself retains
+zero added panel padding and never wraps around a photograph.
 
 The image stays mounted while a mode changes. It is not three hidden image
 copies, a background image behind text or a new nested carousel. The fixed
-outer story stage and outside actions retain their geometry. `object-fit:
-contain` keeps the supplied picture intact rather than cropping a face or
-caption to fill the16:9 reservation; missing images add no empty hero block.
+outer story stage and outside actions retain their geometry. The16:9 photo
+reservation is capped at260px high on wide cards; `object-fit: cover` makes
+that a centered editorial crop rather than stretching the image or adding
+large side bars. The original report remains the route to the full photograph.
+Missing images add no empty hero block.
 The source's caption and photographer credit appear only when supplied, with
 a quiet publisher-RSS delivery label and a link to the original report.
 
@@ -86,8 +94,8 @@ flowchart TD
   B --> C[Optional URL, caption and credit on the source record]
   C --> D[API or browser-RSS boundary validates again]
   D --> E[One figure shared by all three modes]
-  E --> F[Wide card: image beside prose]
-  E --> G[Narrow card: image above prose]
+  E --> F[Header then padded full-width photograph]
+  F --> G[Compact tabs then selected explanation]
   E --> H[Remote failure: explicit unavailable frame and source link]
 ```
 
@@ -97,9 +105,10 @@ without image metadata remain readable. Quiet same-story updates may add the
 image while preserving the original response time, story position and selected
 mode. Inert3D previews do not request photographs for four invisible neighbors.
 
-**Prediction05-Q-image:** should a320px phone keep the desktop float? No: it
-would leave too few words per line, so the card-width rule puts the image above
-the prose. Now change the failure condition: the image server refuses a request.
+**Prediction05-Q-image:** should choosing Investor move the photograph into
+that panel? No: the image belongs to the story, before the mode navigation,
+and must not remount or refetch when the explanation changes. Now change the
+failure condition: the image server refuses a request.
 The photo becomes explicitly unavailable, without substituting a generic chart
 or changing the explanation, and the original report remains reachable.
 

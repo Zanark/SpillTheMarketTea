@@ -17,6 +17,7 @@ export function ExplanationModes({ story, feed }: { story: Story; feed: NewsFeed
   const [mode, setMode] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   return <div className="story-modes">
+    <StoryImage key={story.image?.url ?? "no-image"} story={story} />
     <div className="reading-modes" role="tablist" aria-label="Explanation mode">
       {modes.map((item, index) => <button key={item.id} id={`${id}-${item.id}`} role="tab"
         ref={element => { tabs.current[index] = element; }} aria-selected={mode === index}
@@ -33,13 +34,10 @@ export function ExplanationModes({ story, feed }: { story: Story; feed: NewsFeed
           tabs.current[next]?.focus();
         }}>{item.label}</button>)}
     </div>
-    <div className="story-illustrated-copy">
-    <StoryImage key={story.image?.url ?? "no-image"} story={story} />
     {modes.map((item, index) => <section key={item.id} className="explanation-panel" id={`${id}-panel-${item.id}`}
       role="tabpanel" aria-labelledby={`${id}-${item.id}`} tabIndex={0} hidden={mode !== index}>
       {mode === index && (index === 0 ? <><TeaNarrative story={story} /><MarketImpactSummary story={story} /></>
         : index === 1 ? <SimpleExplanation story={story} /> : <InvestorContext story={story} feed={feed} />)}
     </section>)}
-    </div>
   </div>;
 }

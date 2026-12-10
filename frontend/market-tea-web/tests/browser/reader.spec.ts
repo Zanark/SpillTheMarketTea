@@ -107,7 +107,7 @@ test("compact tabs switch explanation modes without duplicate headings or moving
   }
 });
 
-test("original RSS imagery wraps the prose, survives mode changes and fails without replacing the story", async ({ page }) => {
+test("original RSS imagery is framed between the header and tabs and survives modes and failure", async ({ page }) => {
   const imageUrl = "https://www.livemint.com/lm-img/isolated-reader-image.png";
   const article = withPreparedEditorial({ ...payload.articles[0], url: "https://www.livemint.com/test-image",
     publishedAt: current.toISOString(), publisher: "Mint", excerpt: "Isolated Indian company source excerpt.",
@@ -132,10 +132,19 @@ test("original RSS imagery wraps the prose, survives mode changes and fails with
     await expect(image.locator("figcaption")).toContainText("Isolated photo credit");
     const frame = await page.locator(".swipe-stage").boundingBox();
     const actions = await page.locator(".reading-actions").boundingBox();
-    const imageBox = await image.boundingBox();
-    const proseBox = await page.locator(".tea-hook").boundingBox();
-    if (width > 520) expect(imageBox!.width).toBeLessThan(proseBox!.width / 2);
-    else expect(imageBox!.y + imageBox!.height).toBeLessThanOrEqual(proseBox!.y);
+    const layout = await page.locator(".swipe-story").evaluate(card => {
+      const bounds = (selector: string) => card.querySelector(selector)!.getBoundingClientRect().toJSON();
+      return { header: bounds(".story-opening"), figure: bounds(".story-image"), picture: bounds(".story-image-frame"),
+        tabs: bounds(".reading-modes"), prose: bounds(".tea-hook") };
+    });
+    expect(layout.header.bottom).toBeLessThanOrEqual(layout.figure.top);
+    expect(layout.figure.bottom).toBeLessThanOrEqual(layout.tabs.top);
+    expect(layout.tabs.bottom).toBeLessThanOrEqual(layout.prose.top);
+    expect(layout.figure.width).toBe(layout.prose.width);
+    expect(layout.picture.left).toBeGreaterThan(layout.figure.left);
+    expect(layout.picture.right).toBeLessThan(layout.figure.right);
+    expect(layout.picture.left - layout.figure.left).toBe(layout.figure.right - layout.picture.right);
+    expect(layout.picture.top).toBeGreaterThan(layout.figure.top);
     await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
     await expect(image.getByRole("img")).toHaveCount(1);
     expect(await page.locator(".swipe-stage").boundingBox()).toEqual(frame);
@@ -144,6 +153,12 @@ test("original RSS imagery wraps the prose, survives mode changes and fails with
     await page.getByRole("heading", { name: article.title }).click();
     await expect(page.locator(".article-main .story-image img")).toBeVisible();
     await expect(page.locator(".story-image-link")).toHaveAttribute("href", article.url);
+    const detail = await page.locator(".article-main").evaluate(article => {
+      const figure = article.querySelector(".story-image")!.getBoundingClientRect();
+      const tabs = article.querySelector(".reading-modes")!.getBoundingClientRect();
+      return { figureBottom: figure.bottom, tabsTop: tabs.top };
+    });
+    expect(detail.figureBottom).toBeLessThanOrEqual(detail.tabsTop);
   }
   fail = true;
   await page.goto("./");
