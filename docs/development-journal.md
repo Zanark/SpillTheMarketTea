@@ -5,6 +5,53 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-10 - Let the photograph dissolve into the page
+
+Giving the photograph its own place was right; enclosing it in a border was
+not the look the owner wanted. The next correction was precise: remove the
+border and let only the top and bottom slowly fade into the page. The new
+image keeps its position above the tabs, but loses the raised surface,
+rounding and wrapper padding. Its sides stay crisp while transparency blends
+the other two edges into whichever theme is underneath.
+
+The first regression made the top fade look convincing while exposing that
+the bottom did not fade at all. The photo was taller than its height-capped
+window, leaving its lower gradient beyond the clipping boundary. Fitting the
+actual image to that reserved window fixed the visible result. Screenshot
+pixels now check both progressive fades and unchanged side edges; merely
+finding a gradient in the stylesheet would have missed the defect.
+
+Another screenshot identified a quieter irritation: the stock-impact heading
+sat directly below its divider. A broad rule removing explanation padding
+also removed the summary's breathing room. A local16px correction restores
+that gap without making the three mode panels bulky again. The final
+production-prefix image/tab checks pass with lint and TypeScript compilation.
+
+Separate desktop-dark and phone-light browser contexts also load fully
+decoded actual publisher photos, retain image identity across modes and keep
+the outside stage/actions fixed without modifying requests, page errors or
+tested horizontal overflow. Both measure17px from divider to heading; private
+captures show the photograph and scrolled stock-summary states. Waiting for
+only an image's natural width initially captured a partially decoded phone
+photo; awaiting actual decoding corrected the inspection harness, not the
+application. Publisher-photo evidence remains private.
+
+The owner also wanted Tea to feel more expressive. The writer had asked for
+only a few emojis, so new-draft guidance now distributes relevant reactions
+through the hook, story and ending instead of saving one token emoji for the
+last line. Sensitivity, factual precision and uncertain stock implications
+outrank the suggested count. Existing prepared prose is preserved, not
+silently embellished or removed for regeneration.
+
+The updated writer passed39existing Copilot cases and formatting before its
+separate API artifact replaced only the known owned API. Complete stopped
+state was backed up; the reusable session, caches and190already recorded
+calls were retained without renewing spending. The existing reader process
+stayed running. This activates guidance for new input, not a claim that every
+cached or recovered batch has acquired emojis. Public Pages and Instagram
+remain untouched; human aesthetic/tone acceptance and reviewed rendered
+book/journal editions remain open.
+
 ## 2026-12-10 - Give the photograph its own place
 
 The first photo layout solved the wrong visual problem. It carried the right

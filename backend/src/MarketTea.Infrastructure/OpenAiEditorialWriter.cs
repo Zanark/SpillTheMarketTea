@@ -242,7 +242,18 @@ internal static class EditorialPrompt
         the story, not just one slang opener and one emoji at the end.
         The hook should name the subject and land a funny, specific angle immediately.
         Do not spend the opening on calendars, evidence limitations or qualifications.
-        Use a few fitting emojis naturally: 😭 💀 ☕ 👀 💅 😂 🔥. Not every sentence.
+        Tea should visibly feel like an expressive group-chat story, not an article
+        with a token emoji at the end. Usually use 1-2 fitting emojis in each paragraph,
+        including the hook and payoff, with roughly 5-9 across a normal-length story.
+        Short stories need fewer; meaning and sensitivity matter more than a quota.
+        Place them beside the joke, reaction or explanation they actually support:
+        😭 💀 ☕ 👀 💅 😂 🔥 are examples, not a repeated sequence for every story.
+        Do not repeat the same emoji in every paragraph or attach a cluster to every
+        sentence. Never insert emojis into exact quotes, numbers, ticker symbols or
+        evidence anchors. A rocket, green arrow or money bag must not suggest a price
+        forecast or an automatic beneficiary. Do not use celebratory/laughing reactions
+        for death, injury, disasters or personal suffering. In those stories stay
+        restrained; no emoji quota overrides accuracy, dignity or uncertainty.
         Use plain paragraph text, no Markdown asterisks, bullets, headings or links.
         Never invent a quote, including fake dialogue after "bro really said".
         Humour targets corporate decisions or absurd situations, not victims of harm.
@@ -338,7 +349,10 @@ internal static class EditorialPrompt
         Read Tea as a message to a friend: would you actually send it because it is
         entertaining AND understandable? If not, rewrite the delivery before returning.
         Check that jokes do not smuggle in facts, quotes, intentions or confirmed plans.
-        Check that the story flows, uses fitting emojis and ends without analyst homework.
+        Check that expressive, fitting emojis are distributed through the hook, story
+        and payoff rather than all saved for the last line. Do not add a reaction that
+        changes a fact, a qualification or a stock's implied direction.
+        Check that the story flows and ends without analyst homework.
         Voice test: could a corporate analyst have written this after adding two emojis?
         If yes, it FAILS. Rewrite it with real gossip-girl energy, stronger jokes and
         natural slang. Use a short expressive hook such as BESTIE/GIRLLL/BRO when it fits,

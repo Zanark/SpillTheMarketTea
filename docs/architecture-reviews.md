@@ -1,5 +1,28 @@
 # Architecture review record
 
+## 2026-12-10 - A fade must belong to the visible photograph
+
+The owner supersedes the preceding bordered-frame choice: no border, surface,
+shadow, wrapper padding or rounding; fade only the photograph's top/bottom.
+Use alpha masking on the image, never a fixed-theme overlay or a mask on
+credits/failure text. Disable this decorative effect in forced colors.
+The relatively positioned reserved window owns an absolutely fitted image:
+otherwise a height cap can clip the bottom mask outside the visible crop.
+Actual screenshot-pixel assertions caught that first failure and now verify
+progressive vertical blending and opaque sides at1440/390/320px.
+
+Keep the16px stock-summary divider inset specific. The broad mode-panel
+padding reset caused the reported crowded heading; padding every panel would
+reintroduce the owner's rejected extra spacing. Both production-prefix
+image/tab cases, frontend lint/types and39Copilot cases/solution format pass.
+
+Emoji density belongs to shared writer instructions, not frontend mutation,
+cache-wide regeneration or a hard publication quota. Preserve compatible
+prepared stories and immutable earlier batch inputs. The separate updated
+API activates with a complete stopped-state backup and unchanged Limit0/
+Calls190ledger; the reader's existing process remains running. New writing
+quality and human acceptance are separate from transport qualification.
+
 ## 2026-12-10 - An image reference is not model evidence
 
 Keep the offered RSS image URL/caption/credit on `SourceArticle`, independent
@@ -9,11 +32,11 @@ publisher-specific raster URL boundary. A rejected optional image does not
 discard valid reporting or claim a completed illustration; HTML descriptions
 remain plain text.
 
-The initial float below the tabs was rejected by the owner. The single framed
+The initial float below the tabs was rejected by the owner. The single
 figure now lives below the story header and above the tab row, outside every
-selected panel, so tab selection does not remount or refetch it. Its padded,
-bordered full-width presentation replaces prose wrapping at every width.
-Container width, not viewport width, selects the smaller phone inset. Only the active Brief card
+selected panel, so tab selection does not remount or refetch it. The intermediate
+padded/bordered frame was also subsequently rejected; the final vertical-mask
+decision above replaces it, not source association or reading order. Only the active Brief card
 and opened detail request images; inert3D previews remain text-only. Fixed
 aspect reservation preserves action geometry when loading fails. A centered
 cover crop fills the height-capped frame; the source link opens the original

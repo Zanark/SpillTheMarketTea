@@ -62,7 +62,40 @@ desktop/phone-emulated live renders were inspected, with no duplicate visible
 mode headings, modifying requests, page errors or tested horizontal overflow.
 Human aesthetic acceptance is not inferred from those checks.
 
-## December10 correction: frame the source image before the tabs
+## December10 final correction: blend only the photograph's top and bottom
+
+The owner subsequently rejected the border and requested edges that slowly
+fade into the background, only at the top and bottom. This supersedes the
+padded-frame treatment described below, not header-photo-tabs-text order.
+The current figure has no border, shadow, surface fill, rounding or wrapper
+padding. A vertical transparency mask leaves the sides opaque and blends the
+upper/lower16percent into the actual background in either theme. Captions,
+source links and explicit failures are outside the mask. Forced colors
+disables the decorative mask.
+
+A height-capped photo exposed a subtle failure: its percentage-height image
+could extend below the visible window, hiding the bottom fade behind clipping.
+Absolutely fitting the image inside the relatively positioned reserved frame
+makes both fades belong to the visible crop. The browser regression samples
+actual screenshot pixels of an isolated solid-color test image at1440/390/320px:
+progressive top/bottom transparency, unchanged opaque side edges and no outer
+frame. The first run failed on the missing bottom fade; the fix, not a weaker
+assertion, makes the production-prefix image/tab cases pass.
+
+The stock summary also needs local breathing room below its divider.
+An explanation-wide zero-top-padding rule had cancelled that summary's inset.
+A specific16px override restores the heading gap without adding padding to
+every mode panel. The same browser case measures a12-24px gap.
+
+**Prediction05-Q-fade:** would a gradient drawn over the photograph using a
+fixed white color work in dark mode? No: it would reveal a white strip rather
+than the real background. Transparency belongs on the photograph; credits
+and failure notices must remain fully readable.
+
+## December10 preceding correction: frame the source image before the tabs
+
+The bordered treatment in this section is superseded by the later correction
+above. Placement, source rights and shared image lifetime remain applicable.
 
 The next request was to use the photographs that accompany the original report,
 not decorate a financial story with unrelated stock photography. The first

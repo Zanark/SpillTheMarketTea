@@ -51,6 +51,29 @@ stock reasoning beyond source-name matching. Current publication uses
 `market-transmission-v4`. Sections8.2/8.2a explain their distinct contracts.
 The preceding v8 observations are retained history, not the current cache key.
 
+## December10 delivery refinement: expressive new drafts, preserved old stories
+
+The owner found Tea short on emojis. The shared `EditorialPrompt.Instructions`
+previously requested only a few. New drafts now normally target1-2 relevant
+reactions per paragraph, roughly5-9 across a normal-length story, distributed
+through its hook, explanation and payoff. These are writing guidelines, not
+an admission quota: short or sensitive reporting needs restraint. Reactions
+must not alter quotes, figures, tickers, evidence or implied stock direction;
+humor must not celebrate death, injury or suffering.
+
+The browser continues to render the actual prepared prose. It does not inject
+decorative reactions into old reporting. The factual/schema/cache contract is
+unchanged, so compatible existing stories remain readable. Previously frozen
+batch instructions and retained outputs keep their original identity; only
+newly created input uses the revised guidance. Do not invalidate the entire
+cache or reset attempts merely to refresh delivery style.
+
+The separate API artifact passes39existing Copilot cases and solution format.
+Activation preserves the stopped API/writer state, reusable session and
+continuous ledger at190recorded calls. This is a dated activation receipt,
+not the current total, provider-limit removal, universal story regeneration
+or human approval of future writing.
+
 ## 8.1 The change in direction
 
 The owner rejected the India-US relations example: a conversational header

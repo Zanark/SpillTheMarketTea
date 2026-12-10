@@ -107,7 +107,7 @@ test("compact tabs switch explanation modes without duplicate headings or moving
   }
 });
 
-test("original RSS imagery is framed between the header and tabs and survives modes and failure", async ({ page }) => {
+test("original RSS imagery fades vertically without a border and keeps stock-heading breathing room", async ({ page }) => {
   const imageUrl = "https://www.livemint.com/lm-img/isolated-reader-image.png";
   const article = withPreparedEditorial({ ...payload.articles[0], url: "https://www.livemint.com/test-image",
     publishedAt: current.toISOString(), publisher: "Mint", excerpt: "Isolated Indian company source excerpt.",
@@ -117,15 +117,24 @@ test("original RSS imagery is framed between the header and tabs and survives mo
     skipped: 0, market: "IN", marketExcluded: 0, source: "Mint + BusinessLine RSS", sourceUrl: RSS_CATALOG_URL,
     dataStatus: "publisher-rss-personal-use-not-realtime", feeds: [] } }));
   let fail = false, requests = 0;
+  const imageBytes = Buffer.from(await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 640; canvas.height = 360;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "rgb(240,40,40)";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/png").split(",")[1];
+  }), "base64");
   await page.route(imageUrl, route => {
     requests++;
     expect(route.request().headers().referer).toBeUndefined();
     return fail ? route.abort("failed") : route.fulfill({ contentType: "image/png",
-      body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=", "base64") });
+      body: imageBytes });
   });
   for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("./");
+    if (width === 390) await page.getByRole("button", { name: "Switch to light theme", exact: true }).click();
     const image = page.locator(".story-image");
     await expect(image.getByRole("img", { name: "Isolated source caption", exact: true })).toBeVisible();
     await expect.poll(() => image.locator("img").evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
@@ -135,16 +144,42 @@ test("original RSS imagery is framed between the header and tabs and survives mo
     const layout = await page.locator(".swipe-story").evaluate(card => {
       const bounds = (selector: string) => card.querySelector(selector)!.getBoundingClientRect().toJSON();
       return { header: bounds(".story-opening"), figure: bounds(".story-image"), picture: bounds(".story-image-frame"),
-        tabs: bounds(".reading-modes"), prose: bounds(".tea-hook") };
+        tabs: bounds(".reading-modes"), prose: bounds(".tea-hook"),
+        impact: bounds(".market-impact-summary"), impactHeading: bounds(".market-impact-summary h3") };
     });
     expect(layout.header.bottom).toBeLessThanOrEqual(layout.figure.top);
     expect(layout.figure.bottom).toBeLessThanOrEqual(layout.tabs.top);
     expect(layout.tabs.bottom).toBeLessThanOrEqual(layout.prose.top);
     expect(layout.figure.width).toBe(layout.prose.width);
-    expect(layout.picture.left).toBeGreaterThan(layout.figure.left);
-    expect(layout.picture.right).toBeLessThan(layout.figure.right);
-    expect(layout.picture.left - layout.figure.left).toBe(layout.figure.right - layout.picture.right);
-    expect(layout.picture.top).toBeGreaterThan(layout.figure.top);
+    expect(layout.picture.left).toBe(layout.figure.left);
+    expect(layout.picture.right).toBe(layout.figure.right);
+    expect(layout.picture.top).toBe(layout.figure.top);
+    expect(layout.impactHeading.top - layout.impact.top).toBeGreaterThanOrEqual(12);
+    expect(layout.impactHeading.top - layout.impact.top).toBeLessThanOrEqual(24);
+    await expect(image).toHaveCSS("border-top-width", "0px");
+    await expect(image).toHaveCSS("box-shadow", "none");
+    await expect(image).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    const pixels = await image.locator(".story-image-frame").screenshot({ animations: "disabled" });
+    const colour = await page.evaluate(async encoded => {
+      const bitmap = new Image();
+      bitmap.src = `data:image/png;base64,${encoded}`;
+      await bitmap.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = bitmap.width; canvas.height = bitmap.height;
+      const context = canvas.getContext("2d")!;
+      context.drawImage(bitmap, 0, 0);
+      const red = (x: number, y: number) => {
+        const [r, g, b] = context.getImageData(Math.floor(x * bitmap.width), Math.floor(y * bitmap.height), 1, 1).data;
+        return r - (g + b) / 2;
+      };
+      return { vertical: [.02, .08, .5, .92, .98].map(y => red(.5, y)),
+        horizontal: [.02, .5, .98].map(x => red(x, .5)) };
+    }, pixels.toString("base64"));
+    expect(colour.vertical[0]).toBeLessThan(colour.vertical[1]);
+    expect(colour.vertical[1]).toBeLessThan(colour.vertical[2]);
+    expect(colour.vertical[4]).toBeLessThan(colour.vertical[3]);
+    expect(colour.vertical[3]).toBeLessThan(colour.vertical[2]);
+    expect(colour.horizontal).toEqual([200, 200, 200]);
     await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
     await expect(image.getByRole("img")).toHaveCount(1);
     expect(await page.locator(".swipe-stage").boundingBox()).toEqual(frame);
@@ -160,6 +195,9 @@ test("original RSS imagery is framed between the header and tabs and survives mo
     });
     expect(detail.figureBottom).toBeLessThanOrEqual(detail.tabsTop);
   }
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(page.locator(".story-image img")).toHaveCSS("mask-image", "none");
+  await page.emulateMedia({ forcedColors: "none" });
   fail = true;
   await page.goto("./");
   await expect(page.locator(".story-image").getByRole("status")).toContainText("Publisher image unavailable");

@@ -158,19 +158,19 @@ html{scroll-padding-top:calc(var(--masthead-height) + 20px)}
 .reading-modes>button:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
 .swipe-main .reading-modes{position:sticky;top:0;z-index:2}
 .story-modes .explanation-panel{padding:0;min-height:0}
+.story-modes .explanation-panel .market-impact-summary{padding-top:16px}
 .story-modes .explanation-panel>:is(.tea-narrative,.simple-explanation,.investor-context)>h3{display:none}
 .story-modes .explanation-panel[hidden]{display:none}
-.story-modes{container-type:inline-size}
-.story-image{margin:0 0 16px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-raised);box-shadow:0 4px 16px #0000000a;break-inside:avoid}
-.story-image-link{display:block;width:100%;color:inherit;border-radius:5px}
-.story-image-frame{display:grid;place-items:center;width:100%;aspect-ratio:16/9;max-height:260px;overflow:hidden;border-radius:5px;background:var(--surface)}
-.story-image img{display:block;width:100%;height:100%;object-fit:cover}
+.story-image{margin:0 0 16px;break-inside:avoid}
+.story-image-link{display:block;width:100%;color:inherit}
+.story-image-frame{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:16/9;max-height:260px;overflow:hidden}
+.story-image img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 16%,#000 84%,transparent)}
 .story-image figcaption{margin-top:8px;color:var(--muted);font-size:11px;line-height:1.55;overflow-wrap:anywhere}
 .story-image-caption{display:block;margin-bottom:3px}
 .story-image-unavailable{padding:10px;font-size:12px;line-height:1.6;text-align:center;color:var(--muted)}
-.story-image-withheld{padding:8px 12px;margin-bottom:12px;box-shadow:none;background:transparent}
+.story-image-withheld{margin-bottom:12px}
 .story-image-withheld a{display:inline-flex;align-items:center;min-height:44px;color:var(--blue)}
-@container(max-width:520px){.story-image{padding:8px}}
+@media(forced-colors:active){.story-image img{-webkit-mask-image:none;mask-image:none}}
 .swipe-main .story-modes .tea-narrative{padding-top:0}
 @media(max-width:480px){.reading-modes{gap:8px}.reading-modes>button{font-size:12px}}
 @media(forced-colors:active){.reading-modes{border-color:CanvasText;background:Canvas}.reading-modes>button[aria-selected=true]{color:Highlight;border-bottom-color:Highlight}.reading-modes>button:focus-visible{outline-color:Highlight}}
