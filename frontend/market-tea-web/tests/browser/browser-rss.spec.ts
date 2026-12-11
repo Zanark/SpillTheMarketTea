@@ -122,6 +122,28 @@ test("direct RSS renders compact sourced badges with one note below them", async
   expect(seen.unexpected).toEqual([]);
 });
 
+test("direct RSS identifies IPO issuers, benchmarks and named stocks without local analysis", async ({ page }) => {
+  const rows = [
+    { title: "OYO parent Oravel Stays IPO opens in India", slug: "ipo", expected: [/IPO issuer, not a trading ticker/] },
+    { title: "Sensex jumps; Nifty falls in India", slug: "benchmarks", expected: [/Sensex: Reported rise/, /Nifty 50: Reported fall/] },
+    { title: "HAL and BEL lead India defence stocks", slug: "defence", expected: [/Hindustan Aeronautics: Not assessed/, /Bharat Electronics: Not assessed/] },
+  ];
+  const seen = await routeFeeds(page, feedUrl => feedUrl === RSS_SOURCES[0].url
+    ? xml(rows.map(({ title, slug }) => item({ title, url: `${articleUrl}-${slug}` })).join("")) : xml(""));
+  await page.goto("./");
+  await expect(page.locator(".swipe-story h2")).toBeVisible();
+  await openMenu(page);
+  await page.getByLabel("Search and filter news", { exact: true }).click();
+  for (const { title, expected } of rows) {
+    await page.getByRole("searchbox", { name: "Search current headlines" }).fill(title.split(" ")[0]);
+    const opening = page.locator(".swipe-story .story-opening");
+    await expect(opening.getByRole("heading", { name: title })).toBeVisible();
+    await expect(opening.locator(".stock-badge")).toHaveCount(expected.length);
+    for (const name of expected) await expect(opening.getByRole("button", { name })).toBeVisible();
+  }
+  expect(seen.unexpected).toEqual([]);
+});
+
 test("all eleven direct and converter failures stay explicit and manual XML is not claimed as automatic success", async ({ page }) => {
   const seen = await routeFeeds(page);
   await openEmpty(page);

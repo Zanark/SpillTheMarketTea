@@ -5,6 +5,16 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-11 - Audit what a reader can identify without backend analysis
+
+The owner asked whether every affected stock appears in both editions.
+The live comparison found OYO and Atomberg issuer labels in both, but the
+local edition alone had the conditional ABSLAMC candidate. The public
+defence headline omitted HAL and BEL, and the Sensex headline omitted the
+benchmarks because no backend mention metadata exists in browser RSS mode.
+The shared reviewed matcher now includes those source-visible names. This
+fix does not claim exhaustive indirect exposure or add public AI analysis.
+
 ## 2026-12-11 - Give the public reader the same compact badge hierarchy
 
 The owner asked to update the public site after seeing the simplified poster.

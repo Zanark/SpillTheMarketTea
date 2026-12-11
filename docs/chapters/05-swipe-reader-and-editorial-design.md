@@ -84,6 +84,10 @@ arrow. One small line under the group summarizes the badge context; the
 gallery and its caption retain the detailed evidence and conditions. The
 reader uses the same summary below its badge rail and keeps the individual
 evidence available on click, including in browser RSS mode without the API.
+Benchmark and reviewed equity aliases can match RSS even without the
+backend's mention list. This does not give Pages the local edition's
+direct or indirect analysis hypotheses. Both editions can leave unnamed
+exposure unassessed; a badge is not a guarantee of complete coverage.
 IPO issuer labels (for example `OYO IPO` for Oravel Stays) are neutral and
 never pass for a trading symbol. Unmatched stories get no placeholder badge.
 Attached publisher photos remain available from the source; the gallery

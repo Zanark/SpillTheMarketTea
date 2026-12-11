@@ -10,6 +10,13 @@ const article = { title: "Test company earnings", url: "https://example.com/a", 
 
 describe("reported instrument badges", () => {
   const eternal = { symbol: "ETERNAL", name: "ETERNAL" };
+  it("finds benchmark indices and named defence shares without backend instrument metadata", () => {
+    expect(storyBadges({ title: "Sensex jumps; Nifty 50 falls" }).map(badge => [badge.code, badge.kind, badge.arrow]))
+      .toEqual([["SENSEX", "index", "up"], ["NIFTY50", "index", "down"]]);
+    expect(storyBadges({ title: "Bank Nifty falls while Nifty IT climbs" }).some(badge => badge.code === "NIFTY50")).toBe(false);
+    expect(storyBadges({ title: "HAL, BEL, Mazagon Dock and Astra Microwave in focus" }).map(badge => badge.code).sort())
+      .toEqual(["ASTRAMICRO", "BEL", "HAL", "MAZDOCK"]);
+  });
   it("finds all four named jewellers without market analysis and does not assign individual moves", () => {
     const badges = storyBadges({ title: "Titan, Kalyan Jewellers, PC Jeweller to Lalithaa: Jewellery stocks dip up to 5%; buy or wait?" });
     expect(badges.map(badge => [badge.code, badge.arrow, badge.mentioned, badge.movement])).toEqual(
