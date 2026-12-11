@@ -5,6 +5,22 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-11 - Compare prepared stories with the public RSS edition
+
+The owner asked to keep unmatched stories as normal RSS while making local
+prepared reading available on overlapping public stories. Pages already has
+its own parser; the missing boundary is a reviewed editorial overlay, not a
+second published news feed. The comparison skill reads the deployed Brief
+and checks local source identity and draft readiness without exporting either
+the publisher text or the drafts. Local readiness and publication approval
+remain separate. No overlay or content was published in this step.
+
+In the live comparison at 17:44 UTC, Pages showed 60 stories: 39 exact
+source matches with prepared Tea and ELI5, 13 matching URLs with different
+source text, and 8 without a local counterpart. The API returned 193 stories,
+141 of which did not appear in that public queue. These are observation-time
+counts, not permanent feed coverage or publication clearance.
+
 ## 2026-12-11 - Navigate Brief stories with horizontal scrolling
 
 The owner asked for horizontal scroll to move between stories. A

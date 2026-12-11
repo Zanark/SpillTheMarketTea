@@ -21,6 +21,7 @@ Tasks:
 - Prepare market analysis independently of Tea/ELI5, with a separate bounded exclusive cache, replaceable IMarketAnalyzer and one shared Copilot slot/call budget. Show pending/failed/unconfigured/completed-empty states without hiding completed stories.
 - Prevent rolling Tea arrivals from starving ready-story analysis. Retain four-story inputs/raw outputs, exact short-label mapping and replayable original generation times; support an explicit continuous application policy and isolated persistent Copilot session without pretending to renew provider quota.
 - Expose conditional stock mechanisms directly after Tea; refresh readiness quietly without replacing the current card or its source observation time, and stop automatic checks on backpressure.
+- Prepare an exact-source overlap preflight for public Pages. A separate public release gate and RSS-preserving overlay are required before copying any local editorial.
 - Keep the future local-model/low-cost-API comparison deferred while native inference is parked; do not download/restart it without a new owner direction.
 - Qualify transport, failures, persistence and existing interactions; update canonical book/journal, tracking and owned continuity.
 Acceptance criteria:

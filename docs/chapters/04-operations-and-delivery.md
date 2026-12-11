@@ -503,3 +503,20 @@ must stop when the build pauses. Private context, narration membership and
 credentials remain outside public Git/Pages. Local Verona narration must be
 checked by its terminal playback result; an open face or queued utterance is
 not completion, and completion is not proof that the user heard or approved it.
+
+## Prepared Tea on Pages: publication preflight
+
+The `sync-market-tea` project skill uses `open-market-tea` for the local edition
+and `node tools\compare-public-tea.mjs` for a read-only comparison. The checker
+walks the deployed Brief's default All feeds queue in a fresh browser and
+compares it with the loopback story API. It matches by exact publisher URL,
+then compares the displayed title and bounded excerpt before classifying a
+local Tea/ELI5 draft as available. An upstream refusal or change can affect what
+is visible in that snapshot. The checker outputs counts and links, not source
+text, model drafts or a deployable artifact.
+
+Pages already parses RSS but does not ingest local editorial. Any future
+overlay needs a publication review separate from preparation, plus a client
+join that preserves browser RSS whenever a record is absent, changed, expired
+or unapproved. Keep public editorial provenance distinct from publisher RSS;
+do not ship the local archive or add a runtime model dependency.
