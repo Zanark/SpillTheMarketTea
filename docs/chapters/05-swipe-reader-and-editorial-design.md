@@ -79,6 +79,9 @@ For example, the jewellery selloff names Titan, Kalyan Jewellers, PC Jeweller
 and Lalithaa. Each badge indicates the reported group decline, not an
 individual 5% move. This is bounded entity matching, not a complete security
 master or a claim about unnamed exposures or the full article.
+On the poster, the chips show only the ticker or issuer label and direction
+arrow. One small line under the group summarizes the badge context; the
+gallery and its caption retain the detailed evidence and conditions.
 IPO issuer labels (for example `OYO IPO` for Oravel Stays) are neutral and
 never pass for a trading symbol. Unmatched stories get no placeholder badge.
 Attached publisher photos remain available from the source; the gallery

@@ -5,6 +5,13 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-11 - Keep explanations out of the badge
+
+The corrected jewellery card repeated the same qualifier four times. The
+owner asked for ticker-and-arrow chips and one small line under the group.
+The poster now separates these jobs without changing the existing badge or
+story font rules. The gallery still retains the per-instrument explanations.
+
 ## 2026-12-11 - A missing analysis must not hide a named stock
 
 The jewellery selloff card named four companies but showed none. The badge

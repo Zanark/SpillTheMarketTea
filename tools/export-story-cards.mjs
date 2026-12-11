@@ -138,10 +138,11 @@ main{position:relative;margin-top:95px;overflow-wrap:anywhere}
 h1{font:400 var(--headline,92px)/1.02 "Times New Roman",Times,serif;letter-spacing:-.045em;margin:19px 0 35px;text-wrap:pretty}
 h1 em{display:block;color:#cad9c9;font-style:italic;font-weight:400}
 ${badgeCss}
-.badges{display:flex;flex-wrap:wrap;gap:8px;margin:-11px 0 29px}
-.badges[hidden]{display:none}
+.badge-block{margin:-11px 0 29px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
 .badges .stock-badge{font:500 23px/1.2 "Segoe UI",sans-serif;letter-spacing:normal;text-transform:none}
 .badges .stock-direction{width:19px;height:19px;flex-basis:19px}
+.badge-note{display:block;color:#bdcbbf;font:500 19px/1.4 "Segoe UI",sans-serif;margin-top:8px;white-space:nowrap}
 p{font:400 34px/1.35 "Segoe UI","Segoe UI Emoji",sans-serif;margin:13px 0 0;text-align:justify}
 section{max-width:755px}
 section::before{content:"";display:block;width:68px;height:2px;background:#cda366;margin:0 0 24px}
@@ -155,7 +156,7 @@ footer span:last-child{text-align:right}
 .compact aside{margin-top:28px}
 .compact aside p{font-size:25px}
 </style><header><img id="wordmark" alt="The Market Tea"><span>INDIA / FRESH BREW</span></header>
-<main><div class="label" id="source"></div><h1></h1><div class="badges" aria-label="Related instruments" hidden></div><section><div class="label">Spill the Tea / The short pour</div></section><aside hidden><div class="label">Conditional stock effect</div></aside></main>
+<main><div class="label" id="source"></div><h1></h1><div class="badge-block" hidden><div class="badges" aria-label="Related instruments"></div><small class="badge-note"></small></div><section><div class="label">Spill the Tea / The short pour</div></section><aside hidden><div class="label">Conditional stock effect</div></aside></main>
 <footer><span>EDUCATIONAL / NOT INVESTMENT ADVICE</span><span>FULL TEA &amp; SOURCE IN CAPTION</span></footer>`;
 
 const browser = await chromium.launch({ channel: values.channel });
@@ -196,10 +197,14 @@ try {
     if (!values.all && exported.length >= Number(values.limit)) break;
     const receipt = article.editorial.editorial;
     const impacts = article.marketAnalysis?.status === "ready" ? article.marketAnalysis.analysis?.stocks ?? [] : [];
-    const badges = storyBadges(article).map(({ code: symbol, kind, mentioned, movement, arrow, label }) => ({
+    const decisions = storyBadges(article);
+    const badges = decisions.map(({ code: symbol, kind, mentioned, movement, arrow, label }) => ({
       symbol, kind, mentioned, arrow, label: kind === "ipo" ? "IPO issuer · No verified ticker" :
         movement ? `Reported ${movement.direction === "up" ? "rise" : "fall"}` : label,
     }));
+    const badgeNote = [...new Set(decisions.map(({ kind, movement, groupMovement, arrow }) =>
+      kind === "ipo" ? "IPO issuers" : movement ? "Reported moves" : groupMovement ? "Group decline; individual moves not stated"
+        : arrow === "unclear" ? "No clear direction" : "Possible effects"))].join(" · ");
     const conditions = impacts.map(({ stock, analysis }) => ({
       symbol: stock.symbol, direction: analysis.direction, condition: analysis.condition,
     }));
@@ -230,7 +235,7 @@ try {
       img.src = `data:image/png;base64,${png}`;
       await img.decode();
     }, mastheads.get(teaFont));
-    const placement = await page.evaluate(({ title, source, summary, condition, badges, badgePath, batch }) => {
+    const placement = await page.evaluate(({ title, source, summary, condition, badges, badgeNote, badgePath, batch }) => {
       const heading = document.querySelector("h1");
       const [lead, ...accent] = title.split(/\r?\n/);
       heading.textContent = lead;
@@ -245,6 +250,7 @@ try {
         const chip = document.createElement("span");
         chip.className = "stock-badge";
         chip.dataset.direction = arrow;
+        chip.title = label;
         const name = document.createElement("b");
         name.textContent = symbol;
         const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -255,10 +261,16 @@ try {
         path.setAttribute("fill", "currentColor");
         path.setAttribute("d", badgePath[arrow]);
         svg.append(path);
-        chip.append(name, label, svg);
+        chip.append(name, svg);
         strip.append(chip);
       }
-      strip.hidden = !badges.length;
+      const block = strip.parentElement;
+      block.hidden = !badges.length;
+      const note = block.querySelector(".badge-note");
+      note.textContent = badgeNote;
+      if (badges.length && note.scrollWidth > note.clientWidth) {
+        throw new Error(`Badge context does not fit on one line: ${title}`);
+      }
       function append(parent, text) {
         const paragraph = document.createElement("p");
         paragraph.textContent = text;
@@ -291,7 +303,7 @@ try {
       }
       return null;
     }, { title, source: `${article.publisher} / ${displayDate.format(new Date(article.publishedAt))} IST`,
-      summary, condition: conditions[0], badges, badgePath, batch: values.all });
+      summary, condition: conditions[0], badges, badgeNote, badgePath, batch: values.all });
     if (!placement) {
       skipped.push({ title: article.title, url: article.url, reason: "The headline or short pour exceeds the poster layout. A reviewed brief headline may fit." });
       continue;
@@ -314,7 +326,7 @@ try {
     exported.push({ file, caption: values.all ? `index.html#${file.replace(".png", "")}` : caption, placement,
       posterHeadline: title, shortPour: summary, teaFont, title: article.title, url: article.url, publisher: article.publisher,
       publishedAt: article.publishedAt, model: receipt.model, generatedAt: receipt.generatedAt,
-      marketAnalysisStatus: article.marketAnalysis?.status ?? "unavailable", group: groupStory(article), badges, conditions,
+      marketAnalysisStatus: article.marketAnalysis?.status ?? "unavailable", group: groupStory(article), badges, badgeNote, conditions,
       publisherPhoto: article.image?.url ? "not cleared for reuse" : "not attached" });
   }
 } finally {
