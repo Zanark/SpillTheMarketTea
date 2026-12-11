@@ -12,6 +12,8 @@ that social images should always be dark and brought back the earlier soft,
 frosted backdrop. Only the background and contrast palette revert: the
 actual masthead, headline, rewritten Tea and no-extra-illustration rule
 remain. The website's own theme switch is unrelated to the export.
+The owner then requested the newspaper's Times New Roman for the headline
+as well, and justified columns for Tea and conditional stock effects.
 
 ## 2026-12-11 - Keep the real masthead and give the short Tea a voice
 

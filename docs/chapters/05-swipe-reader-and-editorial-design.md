@@ -58,6 +58,8 @@ sharing; the outputs are not part of Pages.
 Social cards always use the dark frosted background, regardless of the
 website's active theme. The material comes from soft background gradients,
 not extra illustrations, a boxed text overlay or publisher imagery.
+The news headline uses Times New Roman like the fixed masthead lettering;
+the Tea and stock-effect paragraphs are justified.
 
 ## December 10 published baseline: the photograph is behind the unchanged card
 

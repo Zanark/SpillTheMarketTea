@@ -63,9 +63,9 @@ header{border-bottom:1px solid #bdcbbf44;padding-bottom:24px}
 header img{display:block;width:360px;height:auto}
 main{position:relative;margin-top:95px;overflow-wrap:anywhere}
 .label{color:#e7c68e;text-transform:uppercase}
-h1{font-size:var(--headline,92px);font-weight:600;line-height:1.02;letter-spacing:-.047em;margin:19px 0 35px;text-wrap:pretty}
+h1{font:400 var(--headline,92px)/1.02 "Times New Roman",Times,serif;letter-spacing:-.045em;margin:19px 0 35px;text-wrap:pretty}
 h1 em{display:block;color:#cad9c9;font-style:italic;font-weight:400}
-p{font:400 34px/1.35 "Segoe UI","Segoe UI Emoji",sans-serif;margin:13px 0 0}
+p{font:400 34px/1.35 "Segoe UI","Segoe UI Emoji",sans-serif;margin:13px 0 0;text-align:justify}
 section{max-width:755px}
 section::before{content:"";display:block;width:68px;height:2px;background:#cda366;margin:0 0 24px}
 aside{margin-top:42px;max-width:680px}
