@@ -122,6 +122,33 @@ test("direct RSS renders compact sourced badges with one note below them", async
   expect(seen.unexpected).toEqual([]);
 });
 
+test("Brief horizontal scroll moves one story per gesture without saving or intercepting vertical reading", async ({ page }) => {
+  const headlines = ["India Tata Steel earnings", "India second company earnings", "India third company earnings"];
+  await routeFeeds(page, feedUrl => feedUrl === RSS_SOURCES[0].url ? xml(headlines.map((title, index) =>
+    item({ title, url: `${articleUrl}-${index}`, date: new Date(Date.now() - 3_600_000 - index * 60_000).toUTCString() })).join("")) : xml(""));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./");
+  const card = page.locator(".swipe-story");
+  const heading = card.getByRole("heading", { level: 2 });
+  await expect(heading).toHaveText(headlines[0]);
+  const railAllowedDefault = await card.locator(".stock-badges").evaluate(rail =>
+    rail.dispatchEvent(new WheelEvent("wheel", { deltaX: 120, bubbles: true, cancelable: true })));
+  expect(railAllowedDefault).toBe(true);
+  const readingAllowedDefault = await card.evaluate(story =>
+    story.dispatchEvent(new WheelEvent("wheel", { deltaX: 12, deltaY: 120, bubbles: true, cancelable: true })));
+  expect(readingAllowedDefault).toBe(true);
+  await expect(heading).toHaveText(headlines[0]);
+  await page.waitForTimeout(220);
+  await card.hover();
+  for (const distance of [25, 25, 25, 90]) await page.mouse.wheel(distance, 0);
+  await expect(heading).toHaveText(headlines[1]);
+  await page.waitForTimeout(220);
+  await expect(heading).toHaveText(headlines[1]);
+  await page.mouse.wheel(-100, 0);
+  await expect(heading).toHaveText(headlines[0]);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("market-tea.reader.v1")!).saved)).toEqual([]);
+});
+
 test("direct RSS identifies IPO issuers, benchmarks and named stocks without local analysis", async ({ page }) => {
   const rows = [
     { title: "OYO parent Oravel Stays IPO opens in India", slug: "ipo", expected: [/IPO issuer, not a trading ticker/] },

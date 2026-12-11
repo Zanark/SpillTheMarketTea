@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, CheckCheck, Undo2 } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { filterStories, storyTime, type Story } from "../lib/news";
 import { swipeAction, swipeIntent, type SwipeIntent } from "../lib/swipe";
 import { useTea } from "./tea-provider";
@@ -13,7 +13,10 @@ import { StoryBackdrop } from "./story-image";
 import { ShareStory } from "./share-story";
 
 type Gesture = { id: number; x: number; y: number; intent: SwipeIntent };
+type WheelGesture = { lastAt: number; x: number; y: number; intent: SwipeIntent | "handled" };
 const CAROUSEL_STEP = 28;
+const WHEEL_GAP_MS = 180;
+const WHEEL_TRAVEL_PX = 64;
 const STATIC_MOTION = "(prefers-reduced-motion: reduce), (forced-colors: active)";
 
 function StoryDeck({ stories, depthView }: { stories: Story[]; depthView: boolean }) {
@@ -25,6 +28,7 @@ function StoryDeck({ stories, depthView }: { stories: Story[]; depthView: boolea
   const [notice, setNotice] = useState("");
   const [transitioning, setTransitioning] = useState(false);
   const gesture = useRef<Gesture | null>(null);
+  const wheelGesture = useRef<WheelGesture | null>(null);
   const locked = useRef(false);
   const moved = useRef(false);
   const direction = useRef(1);
@@ -32,6 +36,7 @@ function StoryDeck({ stories, depthView }: { stories: Story[]; depthView: boolea
   const animation = useRef<Animation | null>(null);
   const rotating = useRef(false);
   const rotor = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const surface = useRef<HTMLElement>(null);
   const story = stories.find(item => item.id === order[position]);
@@ -216,10 +221,47 @@ function StoryDeck({ stories, depthView }: { stories: Story[]; depthView: boolea
     setPrevious(null);
     move(previousPosition, "left", "Previous story. Saved links are unchanged.", previousPosition === 0);
   };
+
+  const onWheel = useEffectEvent((event: WheelEvent) => {
+    if (event.ctrlKey || event.metaKey || gesture.current || window.getSelection()?.toString()
+      || (event.target instanceof Element && event.target.closest(".stock-badges,.stock-impacts,input,textarea,select,[contenteditable]"))) return;
+    const unit = event.deltaMode;
+    const x = event.deltaX * (unit === WheelEvent.DOM_DELTA_LINE ? 16 : unit === WheelEvent.DOM_DELTA_PAGE ? stage.current?.clientWidth ?? 1 : 1);
+    const y = event.deltaY * (unit === WheelEvent.DOM_DELTA_LINE ? 16 : unit === WheelEvent.DOM_DELTA_PAGE ? stage.current?.clientHeight ?? 1 : 1);
+    const last = wheelGesture.current;
+    const current: WheelGesture = last && event.timeStamp - last.lastAt < WHEEL_GAP_MS
+      ? last : { lastAt: event.timeStamp, x: 0, y: 0, intent: "pending" };
+    wheelGesture.current = current;
+    current.lastAt = event.timeStamp;
+    if (current.intent === "vertical") return;
+    if (current.intent === "pending") {
+      current.x += x;
+      current.y += y;
+      current.intent = swipeIntent(current.x, current.y);
+    } else if (current.intent === "horizontal") {
+      current.x += x;
+    }
+    if (current.intent === "horizontal" || current.intent === "handled") {
+      if (Math.abs(x) > Math.abs(y)) event.preventDefault();
+      if (current.intent === "horizontal" && Math.abs(current.x) >= WHEEL_TRAVEL_PX) {
+        current.intent = "handled";
+        if (current.x > 0) void act("next");
+        else goPrevious();
+      }
+    }
+  });
+  useEffect(() => {
+    const element = stage.current;
+    if (!element) return;
+    const handleWheel = (event: WheelEvent) => onWheel(event);
+    element.addEventListener("wheel", handleWheel, { passive: false });
+    return () => element.removeEventListener("wheel", handleWheel);
+  }, []);
+
   return <div className="story-reader-layout" data-depth={depthView}>
     <StoryBackdrop story={story}>{imageCredit => <section className="reading-deck" data-depth={depthView} aria-label="One-story reader" aria-roledescription="carousel" aria-busy={transitioning}>
-    <div className="sr-only">Left to save · right for next</div>
-    <div className="swipe-stage">
+    <div className="sr-only">Swipe left to save or right for next. Scroll horizontally for previous or next.</div>
+    <div className="swipe-stage" ref={stage}>
       <div className="carousel-rotor" ref={rotor}>
       {cards.map(({ story: item, offset, index }) => <div className="carousel-slot" key={item.id}
         data-active={offset === 0} data-offset={offset}

@@ -5,6 +5,14 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-11 - Navigate Brief stories with horizontal scrolling
+
+The owner asked for horizontal scroll to move between stories. A
+rightward wheel or trackpad scroll now advances; a leftward one goes back.
+The reader consumes one navigation per horizontal gesture so momentum
+does not skip stories. Vertical scroll, zoom, badge rails and touch
+swipe-to-save stay separate.
+
 ## 2026-12-11 - Set a separate default card opacity for each theme
 
 The owner asked to extend the opacity slider down to zero and set the

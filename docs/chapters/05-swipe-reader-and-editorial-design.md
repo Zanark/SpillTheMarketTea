@@ -14,8 +14,11 @@ owns scrolling, so even a short viewport can reach the last import field and
 then continue into preferences. Escape returns focus to the trigger; an
 outside click closes the menu without consuming that click.
 
-Save, Mark as read, Previous and Next remain in a viewport-fixed dock. Count,
-Undo and Share sit outside the card. The card overlaps about one third of the
+Save, Mark as read, Previous and Next remain in a viewport-fixed dock.
+Trackpad and wheel scrolling on the Brief carousel move right to Next and
+left to Previous, once per horizontal gesture. Vertical reading, stock badge
+scrolling and the separate touch swipe-to-save gesture keep their behavior.
+Count, Undo and Share sit outside the card. The card overlaps about one third of the
 image; the composition moves up without pushing the image beyond the viewport.
 The owner returned to subtle blur after rejecting dithering. The card opacity
 slider runs from 0% to 100%, with defaults of 60% in dark mode and 45% in light
