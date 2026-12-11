@@ -5,6 +5,20 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-11 - Keep the real masthead and give the short Tea a voice
+
+The revised proof still had a made-up monogram. The owner wanted the
+website's own header, Times New Roman for its fixed lettering and a
+different cursive Tea face per post, with no extra figures. The exporter
+captures the rendered brand from the local website instead of restyling
+a substitute. The reference informs hierarchy and spacing, not palette:
+the poster now uses Market Tea's own light paper, ink and masthead green.
+The project remains 3:4 portrait, one story per 1080 x 1440 image.
+The owner also wanted better Tea and fitting emojis. The same stock-split
+proof opens with scissors and the useful distinction between getting more
+shares and getting more money. Its full original Tea remains in the
+caption. No prepared draft or website typography was edited.
+
 ## 2026-12-11 - Make the image a cover, not the whole article
 
 The owner rejected the first social-card design and showed what the

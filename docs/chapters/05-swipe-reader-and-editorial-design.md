@@ -32,8 +32,8 @@ ties, so hydrating a copy cannot reorder equally dated fresh stories.
 The first 3:4 layout boxed the full Tea under the headline. After the owner
 rejected that density and showed DeepSeaFoam's cover and numbered slides,
 the export separated the poster from its caption. The 1080 x 1440 poster
-uses the ready editorial's reported beat, a compact headline and original
-tea illustration; the caption retains every Tea paragraph, the original
+uses the ready editorial's reported beat and a compact headline without
+extra illustrations; the caption retains every Tea paragraph, the original
 headline, the source link and any ready conditional stock effects. The
 poster can show the first ready condition. An unavailable analysis does not
 mean a stock is unaffected: the receipt preserves its status and the image
@@ -46,8 +46,13 @@ folder with up to three cards by default, captions and a `receipt.json`.
 accepts 1 through 20. For one exact `--story` URL, provide an optional
 human-reviewed `--headline` (line break before the italic line). Otherwise
 the publisher title is used verbatim. Oversized copy is skipped instead of
-clipped or squeezed past the type-size limit. The exporter never fetches
-image assets or requests generation. Review content and rights before
+clipped or squeezed past the type-size limit. `--short-pour` is an optional,
+reviewed rewrite for that same exact URL; it never replaces the full Tea in
+the caption. Use an emoji when it clarifies the story, not as decoration.
+The local website must also be running. The exporter captures its actual
+masthead, preserving Times New Roman for the fixed lettering and freezing a
+different loaded cursive `tea` face for each card in a batch. It never fetches
+publisher images or requests generation. Review content and rights before
 sharing; the outputs are not part of Pages.
 
 ## December 10 published baseline: the photograph is behind the unchanged card

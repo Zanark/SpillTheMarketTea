@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -15,6 +16,7 @@ const { values } = parseArgs({ options: {
   channel: { type: "string" },
   story: { type: "string" },
   headline: { type: "string" },
+  "short-pour": { type: "string" },
 } });
 if (!/^\d{4}-\d{2}-\d{2}$/.test(values.date)
   || !Number.isFinite(Date.parse(values.date))
@@ -24,6 +26,9 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(values.date)
 }
 if (values.headline !== undefined && (!values.story || !values.headline.trim() || values.headline.length > 150)) {
   throw new Error("A reviewed --headline (up to 150 characters) requires the exact --story URL.");
+}
+if (values["short-pour"] !== undefined && (!values.story || !values["short-pour"].trim() || values["short-pour"].length > 320)) {
+  throw new Error("A reviewed --short-pour (up to 320 characters) requires the exact --story URL.");
 }
 
 const output = resolve(".local", "story-cards", new Date().toISOString().replaceAll(":", "-"));
@@ -48,39 +53,24 @@ if (!candidates.length) throw new Error(`No prepared Tea stories for ${values.da
 
 const template = `<!doctype html><meta charset="utf-8"><style>
 *{box-sizing:border-box}
-body{margin:0;width:1080px;height:1440px;padding:65px 84px;background:
-radial-gradient(ellipse at 92% 63%,#273f39 0%,transparent 47%),
-radial-gradient(ellipse at 8% 0%,#243d35 0%,transparent 55%),#101c19;
-color:#f3e7d0;font-family:"Segoe UI",sans-serif;overflow:hidden}
+body{margin:0;width:1080px;height:1440px;padding:65px 84px;background:#f4f2eb;
+color:#242b25;font-family:"Segoe UI",sans-serif;overflow:hidden}
 header,footer,.label{font:500 19px/1.4 Consolas,monospace;letter-spacing:.12em}
-header,footer{display:flex;justify-content:space-between;align-items:center;color:#bdcbbf}
-header strong{display:flex;align-items:center;gap:15px;font:italic 600 30px Georgia,serif;letter-spacing:0;color:#f3e7d0}
-.seal{display:grid;place-items:center;width:47px;height:47px;border:1px solid #c5aa78;border-radius:50%;font:24px Georgia,serif;color:#e7c68e}
-main{position:relative;margin-top:96px;overflow-wrap:anywhere}
-.label{color:#e7c68e;text-transform:uppercase}
+header,footer{display:flex;justify-content:space-between;align-items:center;color:#41584d}
+header{border-bottom:1px solid #aeb9af;padding-bottom:24px}
+header img{display:block;width:360px;height:auto}
+main{position:relative;margin-top:95px;overflow-wrap:anywhere}
+.label{color:#286b50;text-transform:uppercase}
 h1{font-size:var(--headline,92px);font-weight:600;line-height:1.02;letter-spacing:-.047em;margin:19px 0 35px;text-wrap:pretty}
-h1 em{display:block;color:#cad9c9;font:italic 400 1.05em/1.08 Georgia,serif;letter-spacing:-.045em}
-p{font:400 32px/1.35 "Segoe UI",sans-serif;color:#d5dfd4;margin:13px 0 0}
+h1 em{display:block;color:#286b50;font-style:italic;font-weight:400}
+p{font:400 34px/1.35 "Segoe UI","Segoe UI Emoji",sans-serif;margin:13px 0 0}
 section{max-width:755px}
-section::before{content:"";display:block;width:68px;height:2px;background:#cda366;margin:0 0 24px}
-aside{margin-top:28px;max-width:550px}
-aside p{font-size:24px}
-#art{position:absolute;right:54px;bottom:165px;width:365px;height:330px}
-footer{position:absolute;bottom:56px;left:84px;right:84px;letter-spacing:.04em}
+section::before{content:"";display:block;width:68px;height:2px;background:#286b50;margin:0 0 24px}
+aside{margin-top:42px;max-width:680px}
+aside p{font-size:27px}
+footer{position:absolute;bottom:56px;left:84px;right:84px;letter-spacing:.04em;padding-top:18px;border-top:1px solid #aeb9af}
 footer span:last-child{text-align:right}
-</style><header><strong><span class="seal" aria-hidden="true">T</span>The Market Tea</strong><span>INDIA / FRESH BREW</span></header>
-<svg id="art" viewBox="0 0 380 345" aria-hidden="true">
-  <circle cx="191" cy="176" r="152" fill="#162923" stroke="#92ad9b" stroke-opacity=".22"/>
-  <circle cx="191" cy="176" r="126" fill="none" stroke="#92ad9b" stroke-opacity=".18"/>
-  <g fill="none" stroke="#c6a674" stroke-width="2.3" stroke-linecap="round">
-    <path d="M92 207h184l-17 35q-12 30-58 30h-34q-46 0-58-30z" fill="#233b32"/>
-    <path d="M270 217c48-16 51 24-10 29M80 281q102 42 209 0" />
-    <path d="M149 177c-30-31 31-63 7-95m40 97c-24-44 34-56 13-112m24 115c-20-19 20-40 16-65" opacity=".8"/>
-    <path d="M302 131h21m-10.5-10.5v21M87 129h13m-6.5-6.5v13" opacity=".5"/>
-  </g>
-  <ellipse cx="184" cy="207" rx="92" ry="15" fill="#243f34" stroke="#c6a674" stroke-width="2.3"/>
-  <path d="M121 209q66-15 126 0" fill="none" stroke="#93ad9a" stroke-opacity=".5" stroke-width="1.5"/>
-</svg>
+</style><header><img id="wordmark" alt="The Market Tea"><span>INDIA / FRESH BREW</span></header>
 <main><div class="label" id="source"></div><h1></h1><section><div class="label">Spill the Tea / The short pour</div></section><aside hidden><div class="label">Conditional stock effect</div></aside></main>
 <footer><span>EDUCATIONAL / NOT INVESTMENT ADVICE</span><span>FULL TEA &amp; SOURCE IN CAPTION</span></footer>`;
 
@@ -89,6 +79,33 @@ const exported = [], skipped = [];
 try {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   await page.route("**/*", (route) => route.abort());
+  const reader = "http://127.0.0.1:3101";
+  const brand = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: "no-preference" });
+  await brand.route("**/*", (route) => {
+    const request = route.request();
+    return new URL(request.url()).origin === reader && request.method() === "GET" ? route.continue() : route.abort();
+  });
+  const brandResponse = await brand.goto(`${reader}/learn/`, { timeout: 15_000 });
+  if (!brandResponse?.ok()) throw new Error("The local reader must be running to capture its masthead.");
+  await brand.locator(".masthead-brand .tea-lettering[data-font-count='30']").waitFor({ timeout: 15_000 });
+  const catalog = await brand.evaluate(async () => {
+    const response = await fetch("/fonts/tea/manifest.json");
+    if (!response.ok) throw new Error("The website's Tea font catalog is unavailable.");
+    const manifest = await response.json();
+    return manifest.fonts?.map((font) => font.family);
+  });
+  if (!Array.isArray(catalog) || catalog.length !== 30 || new Set(catalog).size !== 30) {
+    throw new Error("The website must offer 30 distinct Tea fonts.");
+  }
+  await brand.addStyleTag({ content: `
+    html,body{background:transparent!important}
+    body *{visibility:hidden!important}
+    #poster-brand,#poster-brand *{visibility:visible!important}
+    #poster-brand{position:fixed;inset:0 auto auto 0;width:max-content;background:transparent;
+      display:block;padding:8px;--header-green:#286b50;--surface:#fffef9;color:#242b25}
+    #poster-brand .masthead-brand{width:max-content;padding:0;color:inherit;text-decoration:none}
+  ` });
+  const usedFonts = new Set();
   for (const article of candidates) {
     if (exported.length >= Number(values.limit)) break;
     const receipt = article.editorial.editorial;
@@ -98,7 +115,28 @@ try {
     }));
     await page.setContent(template);
     const title = values.headline?.trim() ?? article.title;
-    const summary = receipt.draft.happened.text;
+    const summary = values["short-pour"]?.trim() ?? receipt.draft.happened.text;
+    const offset = createHash("sha256").update(article.url).digest().readUInt32BE() % catalog.length;
+    const teaFont = [...catalog.slice(offset), ...catalog.slice(0, offset)].find((family) => !usedFonts.has(family));
+    await brand.waitForFunction((family) => {
+      const source = document.querySelector(".masthead-brand");
+      if (source?.querySelector(".tea-lettering")?.dataset.font !== family) return false;
+      if (!getComputedStyle(source).fontFamily.includes("Times New Roman")) {
+        throw new Error("The website masthead is not using Times New Roman for its fixed lettering.");
+      }
+      document.querySelector("#poster-brand")?.remove();
+      const wrapper = document.createElement("div");
+      wrapper.id = "poster-brand";
+      wrapper.className = "newspaper-masthead";
+      wrapper.append(source.cloneNode(true));
+      document.body.append(wrapper);
+      return true;
+    }, teaFont, { timeout: 20_000 });
+    const logo = (await brand.locator("#poster-brand").screenshot({ omitBackground: true })).toString("base64");
+    await page.locator("#wordmark").evaluate(async (img, png) => {
+      img.src = `data:image/png;base64,${png}`;
+      await img.decode();
+    }, logo);
     const fits = await page.evaluate(({ title, source, summary, condition }) => {
       const heading = document.querySelector("h1");
       const [lead, ...accent] = title.split(/\r?\n/);
@@ -121,13 +159,12 @@ try {
         const { symbol, direction, condition: caveat } = condition;
         append(aside, `${symbol} · ${direction.replaceAll("-", " ")} — ${caveat}`);
       }
-      const art = document.querySelector("#art");
+      const footer = document.querySelector("footer");
+      const main = document.querySelector("main");
       for (let size = 94; size >= 58; size -= 6) {
         heading.style.setProperty("--headline", `${size}px`);
-        const top = art.getBoundingClientRect().top;
         if (heading.getBoundingClientRect().height <= size * 3.25
-          && document.querySelector("section").getBoundingClientRect().bottom <= top + 30
-          && (aside.hidden || aside.getBoundingClientRect().bottom <= document.querySelector("footer").getBoundingClientRect().top - 35)) {
+          && main.getBoundingClientRect().bottom <= footer.getBoundingClientRect().top - 80) {
           return true;
         }
       }
@@ -142,6 +179,7 @@ try {
     const file = `${String(exported.length + 1).padStart(2, "0")}-story.png`;
     const caption = file.replace(".png", "-caption.txt");
     await page.screenshot({ path: join(output, file) });
+    usedFonts.add(teaFont);
     const captionText = [
       title.replace(/\s+/g, " "),
       ...receipt.draft.tea.map((beat) => beat.text),
@@ -151,7 +189,7 @@ try {
       `Published: ${article.publishedAt} · Copilot-prepared editorial context, not investment advice.`,
     ].join("\n\n");
     await writeFile(join(output, caption), captionText + "\n", { flag: "wx" });
-    exported.push({ file, caption, posterHeadline: title, title: article.title, url: article.url, publisher: article.publisher,
+    exported.push({ file, caption, posterHeadline: title, shortPour: summary, teaFont, title: article.title, url: article.url, publisher: article.publisher,
       publishedAt: article.publishedAt, model: receipt.model, generatedAt: receipt.generatedAt,
       marketAnalysisStatus: article.marketAnalysis?.status ?? "unavailable", conditions });
   }
