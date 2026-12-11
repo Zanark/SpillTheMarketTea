@@ -29,23 +29,26 @@ ties, so hydrating a copy cannot reorder equally dated fresh stories.
 
 ### A local story card, not a second publisher
 
-The 3:4 export borrows editorial hierarchy from DeepSeaFoam and a quiet
-framing treatment from Whisk & Crumbs, not their assets. A local command
-reads the live stories endpoint, selects ready Tea by **publication date in
-India**, and renders one 1080 x 1440 PNG per story without fetching image
-assets. It attributes the headline to the publisher, identifies Copilot
-preparation, and adds conditional effects only from a ready analysis.
-An unavailable analysis does not mean a stock is unaffected: the receipt
-preserves its status and the card shows no substitute. If the full text does
-not fit above the footer at the minimum type size, the command skips the
-story and records why rather than trimming the explanation.
+The first 3:4 layout boxed the full Tea under the headline. After the owner
+rejected that density and showed DeepSeaFoam's cover and numbered slides,
+the export separated the poster from its caption. The 1080 x 1440 poster
+uses the ready editorial's reported beat, a compact headline and original
+tea illustration; the caption retains every Tea paragraph, the original
+headline, the source link and any ready conditional stock effects. The
+poster can show the first ready condition. An unavailable analysis does not
+mean a stock is unaffected: the receipt preserves its status and the image
+does not substitute an effect.
 
 Run `node tools/export-story-cards.mjs --channel msedge` from the repository
 root while the prepared API is running. It creates a new ignored review
-folder with up to three cards by default and a `receipt.json` with source
-links. `--date YYYY-MM-DD` selects a day and `--limit 1–20` sets the cap.
-No generation request is sent by the exporter. Review the content and
-publisher rights before sharing; these files are not part of Pages.
+folder with up to three cards by default, captions and a `receipt.json`.
+`--date YYYY-MM-DD` selects the publication day in India and `--limit`
+accepts 1 through 20. For one exact `--story` URL, provide an optional
+human-reviewed `--headline` (line break before the italic line). Otherwise
+the publisher title is used verbatim. Oversized copy is skipped instead of
+clipped or squeezed past the type-size limit. The exporter never fetches
+image assets or requests generation. Review content and rights before
+sharing; the outputs are not part of Pages.
 
 ## December 10 published baseline: the photograph is behind the unchanged card
 

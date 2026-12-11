@@ -1,5 +1,10 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-11 | Portrait poster redesign after explicit visual rejection
+Action: Use the DeepSeaFoam references for hierarchy and room around the composition, not for assets. Move full Tea and source links to the caption; keep a reported short pour and a ready conditional effect on the poster.
+Evidence: Re-rendered the same rejected 1080 x 1440 story with a reviewed display headline and original illustration. Inspected both the revised proof and the overly long default headline that motivated the cover line limit. The revised caption retains the original title, all prepared paragraphs, source and conditions.
+Limits: Isolated exporter only. New proof awaits user visual acceptance; no publication or app deployment.
+
 2026-12-11 | Public reader promotion and first local story cards
 Delivery: README and reader source 0b5b78bd6e8f6ef3a7bc268c7fc74c174e5858ce reached main. Exact push run 48756147908 and Pages deployment 8467693993 succeeded. The actual public reader and Learn returned 200; an isolated phone-sized Edge context showed 60% card opacity, made reviewed RSS requests, and made no loopback requests.
 Evidence: Reopened the live 3101 reader with the existing 5100 API launch policy and no budget reset. The tested response offered eight today-dated stories with complete Copilot modes; invalid and pending outputs remained visible. Rendered three 1080 x 1440 local cards after reviewing DeepSeaFoam and Whisk & Crumbs examples; two carry ready stock conditions, and one retains the failed analysis status only in its receipt. Empty-date export fails without writing output.

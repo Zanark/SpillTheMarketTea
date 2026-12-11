@@ -5,6 +5,18 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-11 - Make the image a cover, not the whole article
+
+The owner rejected the first social-card design and showed what the
+DeepSeaFoam posts did differently: a big headline, a quieter italic line,
+unboxed copy and room for one visual. The first Market Tea image had used
+its available space to fit every paragraph. That technically preserved the
+story but made the portrait read like a dense screenshot. The new proof
+uses the same Navin Fluorine story with a reviewed short headline, the
+reported beat and one qualified effect. The original headline, complete Tea,
+source and conditions are still present in the caption. The illustration
+is original, not copied from the reference or taken from the publisher.
+
 ## 2026-12-11 - A fresh local brew and its first share-card proof
 
 The reader was no longer listening when the owner asked for today's news.
