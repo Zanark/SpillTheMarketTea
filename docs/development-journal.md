@@ -5,6 +5,12 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-11 - Put the upload path beside the caption
+
+The owner asked for the full path to each PNG in the gallery, so there is no
+need to match a filename to the export folder while uploading. The displayed
+path is absolute; previews and downloads still point to the neighboring PNG.
+
 ## 2026-12-11 - An IPO badge is not a ticker
 
 The owner spotted that the OYO report had no badge and asked for the actual

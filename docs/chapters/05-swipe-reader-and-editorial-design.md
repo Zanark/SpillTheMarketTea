@@ -57,7 +57,9 @@ sharing; the outputs are not part of Pages.
 
 For the full review batch, add `--all` instead of `--limit`. Open `index.html`
 in the output folder for side-by-side PNGs, copyable full captions, source links
-and omitted-story reasons. Keep the HTML next to the images. A compact layout
+and omitted-story reasons. Each card displays the full local PNG path for the
+upload dialog. Preview and download links remain relative; if you move the
+folder, they still work together but the displayed paths show the export location. A compact layout
 can fit longer copy or move the stock condition to the caption; if the card
 still does not fit, it is listed rather than clipped.
 

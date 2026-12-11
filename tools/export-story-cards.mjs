@@ -314,6 +314,7 @@ if (values.all) {
       ${publisherPhoto === "not cleared for reuse" ? `<p>Attached publisher photo: see the source. Not cleared for reposting.</p>` : ""}
       <label>Full caption<textarea readonly rows="14">${escape(caption)}</textarea></label>
       <button type="button">Copy caption</button> <a href="${file}" download>Download PNG</a>
+      <p class="image-path">Image path: <code>${escape(join(output, file))}</code></p>
       <small role="status">${[...caption].length > 2200 ? "Over 2,200 characters; shorten before posting." : ""}</small></div></article>`);
   });
   const omissions = [...skipped, ...notReady];
@@ -326,6 +327,7 @@ gap:24px;border-top:1px solid #536a60;padding:24px 0}article h3{margin-top:0}img
 nav ul{display:flex;flex-wrap:wrap;gap:8px 24px;padding-left:22px}details{margin:12px 0}section h2{margin-top:40px}
 textarea{display:block;width:100%;margin:6px 0 12px;padding:12px;background:#1a2c26;color:inherit;font:inherit;resize:vertical;min-height:110px}
 button{font:inherit;padding:6px 12px;margin-right:8px;cursor:pointer}small{display:block;margin-top:8px}
+.image-path{overflow-wrap:anywhere}
 @media(max-width:680px){article{grid-template-columns:1fr}}
 </style><h1>Market Tea Instagram · ${values.date} IST</h1>
 <p>${exported.length} cards · ${omissions.length} not exported. Local review only: review the copy and source rights before posting.</p>
