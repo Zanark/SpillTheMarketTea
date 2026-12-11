@@ -4,6 +4,7 @@ DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 Action: Reconcile prior requests under MT-08 and MT-13 without new tracking identities. Retain the rejected dither/midpoint trials as history, move source and filter controls into one bounded menu, preserve fixed outside actions and durable unread/read state, and keep the Instagram work behind the image correction.
 Evidence: The old nested import extended below a 568px viewport. A freshly built browser-only export exercised one native menu scrollport across desktop and phone. Prepared-reader testing caught equal-timestamp reordering on hydration, a picture click intercepted by the overlapping masthead and a mobile grid-row override that could move Target market before Card opacity.
 Qualification: Both fresh production-prefix builds passed: all 60 prepared-reader and 19 browser-only RSS cases, plus 66 frontend unit cases and authored-code lint. Preserve the explicit distinction between current feed errors and retained copies.
+Delivery: Candidate 6c8b006801e894d72e7173f23bccbf3cca0eb524 pushed and read back on design/swipe-reader. Existing issues 8 and 13 mirror the numbered workstreams and remain open / In Progress on Project 18; exact remote body hashes are recorded in tracking.json.
 Limits: Separate fixture qualification, actual local prepared runtime, physical devices, human design acceptance and Pages delivery. No inference, allowance reset, Instagram export or Pages promotion.
 
 2026-12-10 | The actual public reader gets the photo/glass and publisher text
