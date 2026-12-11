@@ -7,6 +7,10 @@
 [Docs](docs/README.md) ·
 [Roadmap](TODO/00_INDEX.todo)
 
+**Two editions, one reading desk.** GitHub Pages reads reviewed publisher RSS in your browser and links to the original reports. It does not run Copilot or include prepared local stories. The local edition uses the .NET API for Copilot-prepared Spill the Tea, ELI5, and Investor Mode when available.
+
+On the Brief, swipe right to advance or left to save and advance. The fixed dock also offers Previous, Next, Save, and Mark as read. Open the masthead menu for feed selection, refresh, search, topic filters, source status, and card opacity. Saved stories and read state stay in the current browser.
+
 **Handwriting**
 
 ![The original newspaper masthead cycles through thirty lowercase tea styles](docs/images/showcase/01-newspaper.gif)
@@ -33,4 +37,4 @@
   <img src="docs/images/showcase/06-pocket-edition.gif" width="390" alt="Phone-sized desktop Edge emulation: menu, empty Saved shelf and Learn">
 </p>
 
-*[Recorded UI](docs/images/showcase/manifest.json). Cached RSS · XML import.*
+*[Recorded UI](docs/images/showcase/manifest.json) from earlier builds. The live reader may look different.*
