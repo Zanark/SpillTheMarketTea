@@ -2,6 +2,16 @@
 
 ## Current public reader - December 11
 
+The stock badge coverage and compact badge note are live on
+[GitHub Pages](https://zanark.github.io/SpillTheMarketTea/) from source
+`5f5e2daa7ef02fabc8ad7362297aee29339cb238`. [Run 48788094867](https://github.com/Zanark/SpillTheMarketTea/actions/runs/48788094867)
+and Pages deployment `8471970053` succeeded. An anonymous 390px Edge context
+at the public URL showed the Vedanta badge and its single source-mention
+note below the rail, issued 22 browser RSS requests and no local API requests,
+and loaded the prefixed Learn route with HTTP 200.
+
+## Earlier public reader - December 11
+
 The one-third-overlap reader, fixed dock, grouped menu and durable read state
 are live on [GitHub Pages](https://zanark.github.io/SpillTheMarketTea/) from
 source `0b5b78bd6e8f6ef3a7bc268c7fc74c174e5858ce`.
