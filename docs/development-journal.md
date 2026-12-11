@@ -5,6 +5,29 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-11 - A fresh local brew and its first share-card proof
+
+The reader was no longer listening when the owner asked for today's news.
+The existing local Copilot policy and counters survived the stop. Bringing
+the API back on that policy admitted new publisher records and prepared
+today-dated Tea without resetting the separate frozen batch. A fresh Edge
+profile exercised the three reader modes; eight December 11 stories had
+complete Copilot outputs in that response. Some later stories were still
+pending and invalid writer outputs were reported rather than filled in.
+
+With the earlier image work qualified, the first portrait-card proof could
+use actual prepared stories. The references suggested a clear headline
+hierarchy and quietly framed reading surface; none of their artwork or the
+publishers' photos was imported. All three PNGs use complete Tea. Two had
+ready conditional stock effects; the failed analysis on the other stayed
+absent from the image and explicit in its receipt. No image was posted.
+
+The public reader got the same updated controls, not the local stories.
+The deployment ran through the API-free export gate; at the actual Pages
+URL, the menu showed the new 60% opacity default while the browser fetched
+publisher feeds rather than calling localhost. That keeps the two editions
+visually aligned without pretending the static page has a story writer.
+
 ## 2026-12-11 - Give the top of the card back to the story
 
 The first constraint was not to remove features just to make the screen look

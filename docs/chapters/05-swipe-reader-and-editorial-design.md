@@ -3,7 +3,7 @@
 > State: initial candidate implemented and locally hosted on port 3101;
 > the current photo/glass reader is also published and actual-target qualified
 > on Pages; physical-device/human acceptance remains a separate gate.
-> Written December 8; updated December 10, 2026. No human usability or visual acceptance is claimed.
+> Written December 8; updated December 11, 2026. No human usability or visual acceptance is claimed.
 
 ## December 11 candidate: move the controls, not the reading
 
@@ -26,6 +26,26 @@ browser RSS stories; an older story keeps its original observation time and an
 earlier-copy label when it is no longer in the latest response. A fresh copy
 wins for the same source URL. The active response's ordering wins on timestamp
 ties, so hydrating a copy cannot reorder equally dated fresh stories.
+
+### A local story card, not a second publisher
+
+The 3:4 export borrows editorial hierarchy from DeepSeaFoam and a quiet
+framing treatment from Whisk & Crumbs, not their assets. A local command
+reads the live stories endpoint, selects ready Tea by **publication date in
+India**, and renders one 1080 x 1440 PNG per story without fetching image
+assets. It attributes the headline to the publisher, identifies Copilot
+preparation, and adds conditional effects only from a ready analysis.
+An unavailable analysis does not mean a stock is unaffected: the receipt
+preserves its status and the card shows no substitute. If the full text does
+not fit above the footer at the minimum type size, the command skips the
+story and records why rather than trimming the explanation.
+
+Run `node tools/export-story-cards.mjs --channel msedge` from the repository
+root while the prepared API is running. It creates a new ignored review
+folder with up to three cards by default and a `receipt.json` with source
+links. `--date YYYY-MM-DD` selects a day and `--limit 1–20` sets the cap.
+No generation request is sent by the exporter. Review the content and
+publisher rights before sharing; these files are not part of Pages.
 
 ## December 10 published baseline: the photograph is behind the unchanged card
 

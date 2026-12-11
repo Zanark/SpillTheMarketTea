@@ -1,6 +1,17 @@
 # 4. Local operations, verification and delivery
 
-## Current public reader - December 10
+## Current public reader - December 11
+
+The one-third-overlap reader, fixed dock, grouped menu and durable read state
+are live on [GitHub Pages](https://zanark.github.io/SpillTheMarketTea/) from
+source `0b5b78bd6e8f6ef3a7bc268c7fc74c174e5858ce`.
+[Run 48756147908](https://github.com/Zanark/SpillTheMarketTea/actions/runs/48756147908)
+and Pages deployment `8467693993` succeeded. At the actual public URL, a fresh
+390px Edge context confirmed the new 60% opacity default and browser RSS
+requests without any loopback requests. The prefixed Learn route returned
+HTTP 200. This is not a physical-device or human acceptance result.
+
+## Previous public reader - December 10
 
 The shared publisher-photo/glass design and original RSS-text fallback are
 published at <https://zanark.github.io/SpillTheMarketTea/> from application

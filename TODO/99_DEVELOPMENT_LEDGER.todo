@@ -1,5 +1,10 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-11 | Public reader promotion and first local story cards
+Delivery: README and reader source 0b5b78bd6e8f6ef3a7bc268c7fc74c174e5858ce reached main. Exact push run 48756147908 and Pages deployment 8467693993 succeeded. The actual public reader and Learn returned 200; an isolated phone-sized Edge context showed 60% card opacity, made reviewed RSS requests, and made no loopback requests.
+Evidence: Reopened the live 3101 reader with the existing 5100 API launch policy and no budget reset. The tested response offered eight today-dated stories with complete Copilot modes; invalid and pending outputs remained visible. Rendered three 1080 x 1440 local cards after reviewing DeepSeaFoam and Whisk & Crumbs examples; two carry ready stock conditions, and one retains the failed analysis status only in its receipt. Empty-date export fails without writing output.
+Limits: No card content, publisher photography, local API or Copilot included in the public build. Human card review and any posting remain separate; rendered book/journal editions have not been refreshed.
+
 2026-12-11 | Work resumes from the latest reader decisions
 Action: Reconcile prior requests under MT-08 and MT-13 without new tracking identities. Retain the rejected dither/midpoint trials as history, move source and filter controls into one bounded menu, preserve fixed outside actions and durable unread/read state, and keep the Instagram work behind the image correction.
 Evidence: The old nested import extended below a 568px viewport. A freshly built browser-only export exercised one native menu scrollport across desktop and phone. Prepared-reader testing caught equal-timestamp reordering on hydration, a picture click intercepted by the overlapping masthead and a mobile grid-row override that could move Target market before Card opacity.
