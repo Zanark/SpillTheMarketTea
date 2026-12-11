@@ -1,5 +1,11 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-11 | Work resumes from the latest reader decisions
+Action: Reconcile prior requests under MT-08 and MT-13 without new tracking identities. Retain the rejected dither/midpoint trials as history, move source and filter controls into one bounded menu, preserve fixed outside actions and durable unread/read state, and keep the Instagram work behind the image correction.
+Evidence: The old nested import extended below a 568px viewport. A freshly built browser-only export exercised one native menu scrollport across desktop and phone. Prepared-reader testing caught equal-timestamp reordering on hydration, a picture click intercepted by the overlapping masthead and a mobile grid-row override that could move Target market before Card opacity.
+Qualification: Both fresh production-prefix builds passed: all 60 prepared-reader and 19 browser-only RSS cases, plus 66 frontend unit cases and authored-code lint. Preserve the explicit distinction between current feed errors and retained copies.
+Limits: Separate fixture qualification, actual local prepared runtime, physical devices, human design acceptance and Pages delivery. No inference, allowance reset, Instagram export or Pages promotion.
+
 2026-12-10 | The actual public reader gets the photo/glass and publisher text
 Action: Publish exactsourcef947a4d9146c3e5da220685986d3c2c42409affe; verify successfulrun48563483641/deployment8443201967and fresh actual public browsers rather than stopping at a local-build claim. Close narrower MT10only; keep MT13human/device/rendered-edition gates open.
 Evidence: Linux153backend/60prepared-reader/15API-freeRSSbrowsercasesand source/unit/type/formatchecks pass. Actual public1440dark/390light decode same-story photo, match visible excerpt to admitted feed text, preserve898x588/350x612cards/1pxmidpointalignment,transparenttabs/24pxfrost/brightness(.8)/masks,modes/save/detail/reload/collapsedreceiptsand8routes200.11conversionrequests/context,no localAPI/modifyingrequests/pageerrors/testedoverflow; both private renders inspected.

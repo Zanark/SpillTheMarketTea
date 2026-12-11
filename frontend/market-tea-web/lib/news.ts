@@ -40,6 +40,7 @@ export type Story = {
   feedUrl?: string;
   feedUrls?: string[];
   archived?: boolean;
+  retained?: boolean;
   browserRss?: { input: RssInput; stored: boolean };
   stockMentions?: StockMention[];
   editorial?: EditorialState;

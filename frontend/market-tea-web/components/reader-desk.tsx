@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUpRight, Bookmark, Check, CircleAlert, Coffee, ExternalLink, RefreshCw, Search, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Bookmark, Check, ChevronDown, CircleAlert, Coffee, ExternalLink, RefreshCw, Search, ShieldCheck, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { filterStories, formatTime, isStale, SOURCE_URL, storyTime, Story, Topic } from "../lib/news";
 import { useTea } from "./tea-provider";
 import { buildEditorial } from "../lib/editorial";
 import { StockBadges } from "./editorial-session";
 import { BrowserRssControls } from "./browser-rss-controls";
+import { RSS_SOURCES } from "../lib/rss-sources";
 
 type Section = "brief" | "markets" | "companies" | "economy" | "saved";
 const headings: Record<Section, { eyebrow: string; title: string; accent: string; description: string }> = {
@@ -18,15 +19,41 @@ const headings: Record<Section, { eyebrow: string; title: string; accent: string
   saved: { eyebrow: "YOUR READING SHELF", title: "Good context.", accent: "Keep it close.", description: "Your source links, saved only in this browser. Current matches are fetched again; old observations are not passed off as live." },
 };
 
+export function BriefFilters() {
+  const { feed, selectedFeed, setSelectedFeed, readyByFeed, browserOnly,
+    readerQuery, setReaderQuery, readerTopic, setReaderTopic } = useTea();
+  return <section className="section-menu-group section-menu-filters" aria-label="Search and filter news">
+    <p className="section-menu-heading">News filters</p>
+    <div className="reader-search">
+      <label className="feed-picker">RSS feed<select value={selectedFeed} onChange={event => setSelectedFeed(event.target.value)}>
+        <option value="all">All feeds</option>{RSS_SOURCES.map(source => {
+          const receipt = feed?.feeds?.find(item => item.url === source.url);
+          return <option key={source.url} value={source.url}>{source.name}{receipt?.status === "unavailable"
+            ? ` · unavailable${readyByFeed[source.url] ? " · personal copy" : ""}`
+            : receipt ? ` · ${readyByFeed[source.url]} ${browserOnly ? "RSS records" : "ready"}` : " · not checked"}</option>;
+        })}
+      </select></label>
+      <label className="search-field"><Search size={17} /><span className="sr-only">Search current headlines</span>
+        <input type="search" value={readerQuery} onChange={event => setReaderQuery(event.target.value)} placeholder="Search your reading library" />
+      </label>
+      <div className="topic-filters" aria-label="Filter current headlines">
+        {([undefined, "Markets", "Companies", "Economy"] as const).map(item =>
+          <button key={item ?? "all"} className={readerTopic === item ? "chip selected" : "chip"} aria-pressed={readerTopic === item}
+            onClick={() => setReaderTopic(item)}>{item ?? "All"}</button>)}
+      </div>
+    </div>
+  </section>;
+}
+
 export function SourceStatus({ compact = false }: { compact?: boolean }) {
   const { feed, loading, error, now, refresh, canRefresh, browserOnly } = useTea();
   const stale = feed && now ? isStale(feed.receivedAt, now) : false;
   const preparation = feed?.preparation?.lastError && <details className="feed-preparation-status">
-    <summary>{feed.preparation.lastError.code === "EDITORIAL_RUN_LIMIT" ? "Preparation paused" : "Preparation issue"}</summary>
+    <summary><CircleAlert size={17} /><span>{feed.preparation.lastError.code === "EDITORIAL_RUN_LIMIT" ? "Preparation paused" : "Preparation issue"}</span><ChevronDown size={15} /></summary>
     <div><p>{feed.preparation.lastError.message}</p><p>{feed.preparation.pending} pending and {feed.preparation.failed} failed in the current source window across all feeds. A successful RSS fetch does not mean a completed story is ready.</p></div>
   </details>;
   if (compact) return <div className="brief-refresh">
-    <button className="text-button" onClick={refresh} disabled={!canRefresh} title={loading ? "Refreshing news" : canRefresh ? "Refresh news" : "Refresh is available once per minute"} aria-busy={loading}><RefreshCw size={15} className={loading ? "spin" : ""} />Refresh</button>
+    <button className="text-button" onClick={refresh} disabled={!canRefresh} title={loading ? "Refreshing news" : canRefresh ? "Refresh news" : "Refresh is available once per minute"} aria-busy={loading}><RefreshCw size={17} className={loading ? "spin" : ""} />Refresh</button>
     {preparation}
     <BrowserRssControls />
     {error && <p className="source-error-detail" role="alert">{error}</p>}

@@ -9,11 +9,17 @@ Tasks:
 - Implement local bookmarks and theme with validated versioned storage.
 - Show saved observations as saved metadata, not current/live facts.
 - Surface unavailable/corrupt storage and provide explicit remove/reset actions.
+- Retain unread stories on this browser across source refreshes. Keep prepared
+  and browser RSS records separate, preserve observation times, and distinguish
+  explicit Mark as read from Save, Next, Previous and Undo. Persist card opacity.
 - Later qualify account/consent/offline requirements before backend identity or PWA caching.
 Acceptance criteria:
 - Local save/remove and theme survive reload; blocked storage remains visibly limited.
 - No telemetry or account dependency is introduced.
 - Browser-local MVP evidence does not mark future auth/PWA complete.
+- A retained record is labelled as an earlier personal copy. A refresh with
+  changed membership or failed sources never silently discards unread records or
+  passes them off as newly fetched. Storage failures remain explicit.
 Completion evidence: Validated versioned market/feed/theme and200-link local shelf implemented with backward-compatible preferences. Bounded API metadata archive supports saved-detail reopening with original receipts; missing/evicted/out-of-scope records retain original links. Isolated reopen/corruption tests and browser archived-detail regression pass; actual Save/detail/reload/API lookup exercised. Selected RSS survives synchronous save-before-next and reload. Navbar theme persists without replaying sunrise at hydration. Full reset/account/consent/offline requirements remain open.
 Completion log:
 - 2026-12-08: Defined local-first slice and separate future persistence gates.

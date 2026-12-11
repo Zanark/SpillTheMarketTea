@@ -12,9 +12,16 @@ const xml = (rows = item()) => `<?xml version="1.0"?><rss version="2.0"><channel
 const escape = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const atomEntry = () => `<entry><id>urn:uuid:isolated-test</id><title type="html">${title}</title><link rel="alternate" href="${articleUrl}"/><published>${new Date(date).toISOString().replace(".000Z", "+00:00")}</published><content type="html">${escape('India profit &amp; revenue <img src="https://example.com/never-load" onerror="alert(1)"><script>window.__rssExecuted=true</script>')}</content></entry>`;
 const atom = (feedUrl = RSS_SOURCES[0].url, rows = atomEntry()) => `<feed xmlns="http://www.w3.org/2005/Atom"><id>${escape(rssRelayUrl(feedUrl))}</id><link rel="self" href="${escape(rssRelayUrl(feedUrl))}"/>${rows}</feed>`;
-const controls = (page: Page) => page.locator(".brief-tools .browser-rss-controls");
+const controls = (page: Page) => page.locator(".section-menu-sources .browser-rss-controls");
+async function openMenu(page: Page) {
+  const nav = page.getByRole("navigation", { name: "All sections" });
+  if (!await nav.isVisible()) await page.getByLabel("Open menu", { exact: true }).click();
+  await expect(nav).toBeVisible();
+}
 async function openImport(page: Page) {
+  await openMenu(page);
   const control = controls(page);
+  await expect(control).toBeVisible();
   if (!await control.evaluate(element => element.hasAttribute("open"))) await control.locator(":scope > summary").click();
   await expect(control.getByLabel("Import RSS XML file", { exact: false })).toBeEnabled();
   return control;
@@ -190,6 +197,134 @@ test("headline-only RSS keeps the real source link without inventing a body or r
   expect(seen.unexpected).toEqual([]);
 });
 
+test("unread library survives replacement, reload and RSS expiry; only explicit read hides a story", async ({ page }) => {
+  const secondTitle = "Isolated India second company report";
+  const secondUrl = "https://www.livemint.com/isolated-second-unread";
+  let rows = item() + item({ title: secondTitle, url: secondUrl });
+  await routeFeeds(page, feedUrl => feedUrl === RSS_SOURCES[0].url ? xml(rows) : xml(""));
+  await page.goto("./");
+  await expect(page.locator(".swipe-story h2")).toHaveText(title);
+  await page.getByRole("button", { name: "Next story", exact: true }).click();
+  await expect(page.locator(".swipe-story h2")).toHaveText(secondTitle);
+  await page.reload();
+  await expect(page.locator(".swipe-story h2")).toHaveText(title);
+  await page.getByRole("button", { name: "Mark as read", exact: true }).focus();
+  await expect(page.getByRole("tooltip", { name: "Mark as read", exact: true })).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".swipe-story h2")).toHaveText(secondTitle);
+  await expect(page.getByRole("button", { name: "Previous story", exact: true })).toBeDisabled();
+  await page.reload();
+  await expect(page.locator(".swipe-story h2")).toHaveText(secondTitle);
+  const later = Date.now() + 4 * 86_400_000;
+  const thirdTitle = "Isolated India newly reported company result";
+  rows = item({ title: thirdTitle, url: "https://www.livemint.com/isolated-third-unread",
+    date: new Date(later - 3_600_000).toUTCString() });
+  await page.evaluate(() => sessionStorage.clear());
+  await page.clock.setFixedTime(later);
+  await page.reload();
+  await expect(page.locator(".swipe-story h2")).toHaveText(thirdTitle);
+  await page.getByRole("button", { name: "Next story", exact: true }).click();
+  await expect(page.locator(".swipe-story h2")).toHaveText(secondTitle);
+  await expect(page.locator(".retained-reading")).toContainText("Earlier personal copy");
+  await expect(page.locator(".story-count")).toHaveText("2 / 2 stories");
+  await page.getByRole("button", { name: "Next story", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "That's this response.", exact: true })).toBeVisible();
+});
+
+test("share copies attributed original-source content and exposes a manual copy on failure", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+      writeText: async (text: string) => {
+        if (Reflect.get(window, "rejectShare")) throw new DOMException("Isolated denial", "NotAllowedError");
+        Object.assign(window, { copiedShare: text });
+      },
+    } });
+  });
+  await routeFeeds(page, feedUrl => feedUrl === RSS_SOURCES[0].url ? xml() : xml(""));
+  await page.goto("./");
+  await page.getByRole("button", { name: "Share story", exact: true }).click();
+  const message = await page.evaluate(() => String(Reflect.get(window, "copiedShare")));
+  expect(message).toContain(title);
+  expect(message).toContain("Mint");
+  expect(message).toContain(articleUrl);
+  expect(message).not.toContain("profit of INR");
+  await page.evaluate(() => Object.assign(window, { rejectShare: true }));
+  await page.getByRole("button", { name: "Share story", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Sharing could not complete");
+  await expect(dialog.getByRole("textbox", { name: "Share message", exact: true })).toHaveValue(message);
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByRole("button", { name: "Share story", exact: true })).toBeFocused();
+});
+
+test("card-opacity tuning persists without resetting the story and reduced transparency wins", async ({ page }) => {
+  await routeFeeds(page, feedUrl => feedUrl === RSS_SOURCES[0].url ? xml() : xml(""));
+  await page.goto("./");
+  await page.getByLabel("Open menu", { exact: true }).click();
+  const slider = page.getByRole("slider", { name: "Card opacity", exact: true });
+  await slider.focus();
+  await page.keyboard.press("End");
+  for (let i = 0; i < 35; i++) await page.keyboard.press("ArrowLeft");
+  await expect(slider).toHaveValue("65");
+  await expect(page.locator(".swipe-story")).toHaveCSS("background-color", "rgba(0, 0, 0, 0.65)");
+  await page.reload();
+  await page.getByLabel("Open menu", { exact: true }).click();
+  await expect(slider).toHaveValue("65");
+  await page.getByLabel("Open menu", { exact: true }).click();
+  await expect(page.locator(".swipe-story h2")).toHaveText(title);
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect(page.locator(".swipe-story")).toHaveCSS("backdrop-filter", "none");
+});
+
+test("viewport dock stays visible through photos, stories, modes, orientation and zoom-sized reflow", async ({ page }) => {
+  const imageUrl = "https://www.livemint.com/lm-img/isolated-viewport-photo.png";
+  const rows = item().replace("<item>", `<item><enclosure type="image/png" url="${imageUrl}"/>`)
+    + item({ title: "Short isolated India company report", url: "https://www.livemint.com/isolated-viewport-second" });
+  await routeFeeds(page, feedUrl => feedUrl === RSS_SOURCES[0].url ? xml(rows) : xml(""));
+  await page.route(imageUrl, route => route.fulfill({ contentType: "image/png",
+    body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=", "base64") }));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [width, height] of [[1440, 1000], [2560, 1350], [390, 844], [844, 390], [640, 450], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("./");
+    const card = page.locator(".swipe-story");
+    await expect(card.locator("h2")).toHaveText(title);
+    await page.locator(".story-image img").evaluate(image => (image as HTMLImageElement).decode());
+    const dock = page.locator(".reading-actions");
+    const original = (await dock.boundingBox())!;
+    expect(original.y).toBeGreaterThanOrEqual(0);
+    expect(original.y + original.height).toBeLessThanOrEqual(height);
+    for (const name of ["Mark as read", "Next story"]) {
+      await expect(page.getByRole("button", { name, exact: true })).toBeInViewport({ ratio: 1 });
+    }
+    const imageAlignment = await page.evaluate(() => {
+      const photo = document.querySelector(".story-image")!.getBoundingClientRect();
+      const card = document.querySelector(".swipe-story")!.getBoundingClientRect();
+      return card.top - photo.top - photo.height / 3;
+    });
+    expect(Math.abs(imageAlignment)).toBeLessThanOrEqual(2);
+    const heading = await card.locator(".story-heading").boundingBox();
+    await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
+    const panel = page.getByRole("tabpanel");
+    await panel.focus();
+    await page.keyboard.press("Control+End");
+    expect(await card.locator(".story-heading").boundingBox()).toEqual(heading);
+    await expect(panel).toHaveCSS("scrollbar-width", "none");
+    expect(await panel.evaluate(element => getComputedStyle(element, "::-webkit-scrollbar").display)).toBe("none");
+    expect(await dock.boundingBox()).toEqual(original);
+    await page.getByRole("button", { name: "Next story", exact: true }).click();
+    await expect(card.locator("h2")).toHaveText("Short isolated India company report");
+    expect(await dock.boundingBox()).toEqual(original);
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(card.locator("h2")).toHaveText(title);
+    expect(await dock.boundingBox()).toEqual(original);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
 test("RSS media and converted image enclosures use only matching publisher images, never embedded HTML", async ({ page }) => {
   const imageUrl = "https://www.livemint.com/lm-img/isolated-static-photo.jpg";
   const rows = item().replace("<item>", `<item xmlns:media="http://search.yahoo.com/mrss/"><media:content medium="image" url="${imageUrl}"><media:credit>Isolated source credit</media:credit></media:content>`);
@@ -359,45 +494,49 @@ test("HTTP access refusal and rate limits do not trigger conversion; converter l
   expect(seen.unexpected).toEqual([]);
 });
 
-test("RSS popup stays within short desktop and phone viewports, scrolls natively and keeps the burger usable", async ({ page }) => {
+test("short desktop and phone menus scroll natively through RSS import and settings", async ({ page }) => {
   const seen = await routeFeeds(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 568 });
     await openEmpty(page);
     const control = await openImport(page);
-    const panel = control.locator(".browser-rss-panel");
-    const bounds = (await panel.boundingBox())!;
+    const header = page.getByRole("banner");
+    const toggle = header.getByLabel("Open menu", { exact: true });
+    const menu = header.getByRole("navigation", { name: "All sections" });
+    const bounds = (await menu.boundingBox())!;
     expect(bounds.x).toBeGreaterThanOrEqual(0);
     expect(bounds.y).toBeGreaterThanOrEqual(0);
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
     expect(bounds.y + bounds.height).toBeLessThanOrEqual(568);
-    expect(await panel.evaluate(element => ({
+    expect(await menu.evaluate(element => ({
       scrollable: ["auto", "scroll"].includes(getComputedStyle(element).overflowY)
         && element.scrollHeight > element.clientHeight,
       horizontalOverflow: element.scrollWidth > element.clientWidth + 1,
     }))).toEqual({ scrollable: true, horizontalOverflow: false });
     await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
     await page.mouse.wheel(0, 10_000);
-    await expect.poll(() => panel.evaluate(element =>
-      element.scrollTop > 0 && element.scrollTop + element.clientHeight >= element.scrollHeight - 1)).toBe(true);
+    await expect.poll(() => menu.evaluate(element => element.scrollTop > 0)).toBe(true);
+    await expect(menu.getByRole("link", { name: "Behind the brew" })).toBeInViewport();
+    await control.getByLabel("Import RSS XML file", { exact: false }).scrollIntoViewIfNeeded();
     await expect(control.getByLabel("Import RSS XML file", { exact: false })).toBeInViewport();
-
-    const header = page.getByRole("banner");
-    await header.locator(".section-menu > summary").click();
-    const menu = header.getByRole("navigation", { name: "All sections" });
-    await expect(menu).toBeVisible();
     await expect(control).toHaveAttribute("open", "");
-    await expect(panel).toBeVisible();
     for (const name of ["The Brief", "Markets", "Companies", "Economy", "Learn", "Saved", "Sources & how it works", "Behind the brew"])
       await expect(menu.getByRole("link", { name, exact: true })).toBeVisible();
-    await expect(menu.locator("select")).toBeVisible();
+    await expect(menu.getByLabel("Target market")).toBeVisible();
     await expect(menu.getByRole("button", { name: /^(Pause|Resume) tea lettering$/ })).toBeVisible();
     const depth = menu.getByRole("button", { name: "3D view", exact: true });
     const previous = await depth.getAttribute("aria-pressed");
     await depth.click();
     await expect(depth).toHaveAttribute("aria-pressed", previous === "true" ? "false" : "true");
     await expect(control).toHaveAttribute("open", "");
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeHidden();
+    await expect(toggle).toBeFocused();
+    await toggle.click();
+    await page.mouse.click(1, 150);
+    await expect(menu).toBeHidden();
+    await toggle.click();
     const sourceLink = menu.getByRole("link", { name: "Sources & how it works", exact: true });
     await sourceLink.scrollIntoViewIfNeeded();
     await sourceLink.click();

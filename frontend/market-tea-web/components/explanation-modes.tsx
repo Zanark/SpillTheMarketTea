@@ -19,14 +19,13 @@ export function ExplanationModes({ story, feed }: { story: Story; feed: NewsFeed
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   useEffect(() => {
     const element = bar.current;
-    const scroller = element?.closest(".swipe-story");
+    const scroller = element?.closest(".swipe-story")?.querySelector(".explanation-panel:not([hidden])");
     if (!element || !scroller) return;
-    const update = () => setStuck(scroller.scrollTop > 0 &&
-      element.getBoundingClientRect().top <= scroller.getBoundingClientRect().top +
-        parseFloat(getComputedStyle(scroller).paddingTop) + 1);
+    const update = () => setStuck(scroller.scrollTop > 0);
+    update();
     scroller.addEventListener("scroll", update, { passive: true });
     return () => scroller.removeEventListener("scroll", update);
-  }, []);
+  }, [mode]);
   return <div className="story-modes">
     <div ref={bar} className="reading-modes" data-stuck={stuck} role="tablist" aria-label="Explanation mode">
       {modes.map((item, index) => <button key={item.id} id={`${id}-${item.id}`} role="tab"

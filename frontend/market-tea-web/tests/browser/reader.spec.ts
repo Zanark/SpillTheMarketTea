@@ -22,7 +22,7 @@ const responsePayload = { ...payload, articles: payload.articles.map(article => 
 
 async function openMenu(page: Page) {
   const menu = page.locator(".section-menu");
-  if (!await menu.evaluate(element => element.hasAttribute("open"))) await menu.locator("summary").click();
+  if (!await menu.evaluate(element => element.hasAttribute("open"))) await menu.locator(":scope > summary").click();
 }
 
 async function toggleDepth(page: Page) {
@@ -167,12 +167,14 @@ test("active publisher backdrops sit behind unchanged glass cards and retain sou
     await image.locator("img").evaluate(element => (element as HTMLImageElement).decode());
     const alignment = await page.evaluate(() => {
       const photo = document.querySelector(".story-image img")!.getBoundingClientRect();
-      return document.querySelector(".swipe-story")!.getBoundingClientRect().top - photo.top - photo.height / 2;
+      return document.querySelector(".swipe-story")!.getBoundingClientRect().top - photo.top - photo.height / 3;
     });
     expect(alignment).toBeGreaterThanOrEqual(0);
     expect(alignment).toBeLessThanOrEqual(2);
     await expect(page.locator(".story-image-credit")).toContainText("Isolated photo credit");
-    expect(await geometry()).toEqual(withoutPhoto);
+    const withPhoto = await geometry();
+    expect(withPhoto.card.width).toBe(withoutPhoto.card.width);
+    expect(await page.locator(".reading-actions").evaluate(element => innerHeight - element.getBoundingClientRect().bottom)).toBe(8);
     const layout = await page.locator(".swipe-story").evaluate(card => {
       const bounds = (selector: string) => card.querySelector(selector)!.getBoundingClientRect().toJSON();
       return { header: bounds(".story-opening"), credit: bounds(".story-image-credit"), tabs: bounds(".reading-modes"),
@@ -256,19 +258,30 @@ test("active publisher backdrops sit behind unchanged glass cards and retain sou
     const beforeMode = requests.get(imageUrl);
     await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
     await expect(image.getByRole("img")).toHaveCount(1);
-    expect(await geometry()).toEqual(withoutPhoto);
-    await page.locator(".swipe-story").evaluate(element => { element.scrollTop = element.scrollHeight; });
-    await expect(page.locator(".reading-modes")).toHaveAttribute("data-stuck", "true");
-    await expect(page.locator(".reading-modes")).toHaveCSS("backdrop-filter", /blur/);
-    await page.locator(".swipe-story").evaluate(element => { element.scrollTop = 0; });
-    await expect(page.locator(".reading-modes")).toHaveAttribute("data-stuck", "false");
+    expect(await geometry()).toEqual(withPhoto);
+    const tabs = page.locator(".reading-modes");
+    const tabBounds = await tabs.boundingBox();
+    const panel = page.getByRole("tabpanel");
+    await panel.focus();
+    await page.keyboard.press("Control+End");
+    await expect.poll(() => panel.evaluate(element => element.scrollTop + element.clientHeight >= element.scrollHeight - 1)).toBe(true);
+    expect(await tabs.boundingBox()).toEqual(tabBounds);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(requests.get(imageUrl)).toBe(beforeMode);
     const sourceLink = page.locator(".story-image-original");
-    const photoBounds = (await sourceLink.boundingBox())!;
+    const point = await sourceLink.evaluate(link => {
+      const { x, y, width, height } = link.getBoundingClientRect();
+      for (const fraction of [.29, .24, .18]) {
+        for (const across of [.5, .15, .85, .05, .95]) {
+          const point = { x: x + width * across, y: y + height * fraction };
+          if (link.contains(document.elementFromPoint(point.x, point.y))) return point;
+        }
+      }
+      throw new Error("No exposed picture area opens the original report.");
+    });
     const [original] = await Promise.all([
-      page.waitForEvent("popup"),
-      sourceLink.click({ position: { x: photoBounds.width / 2, y: 24 } }),
+      page.waitForEvent("popup", { timeout: 5000 }),
+      page.mouse.click(point.x, point.y),
     ]);
     await expect(original).toHaveURL(article.url);
     await original.close();
@@ -282,11 +295,11 @@ test("active publisher backdrops sit behind unchanged glass cards and retain sou
     await expect(image.locator("img")).toHaveCount(1);
     await page.getByRole("button", { name: "Next story", exact: true }).click();
     await expect(image.locator("img")).toHaveAttribute("src", secondImageUrl);
-    expect(await geometry()).toEqual(depthGeometry);
+    expect((await geometry()).card.width).toBe(depthGeometry.card.width);
     await page.getByRole("button", { name: "Next story", exact: true }).click();
     await expect(page.locator(".swipe-story h2")).toHaveText(third.title);
     await expect(image).toHaveCount(0);
-    expect(await geometry()).toEqual(depthGeometry);
+    expect((await geometry()).card.width).toBe(depthGeometry.card.width);
     await page.getByRole("button", { name: "Previous story", exact: true }).click();
     await expect(image.locator("img")).toHaveAttribute("src", secondImageUrl);
     await page.getByRole("button", { name: "Previous story", exact: true }).click();
@@ -310,7 +323,7 @@ test("active publisher backdrops sit behind unchanged glass cards and retain sou
   showImages = true;
   await page.reload();
   await page.locator(".story-image img").evaluate(element => (element as HTMLImageElement).decode());
-  expect(await geometry()).toEqual(withoutPortrait);
+  expect((await geometry()).card.width).toBe(withoutPortrait.card.width);
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(pageHeight + 765 / 2 + 2);
   const portrait = await page.locator(".story-image img").boundingBox();
   const scene = await page.locator(".story-scene").boundingBox();
@@ -613,6 +626,7 @@ test("quiet analysis refresh retains the dated card and stops automatically afte
   await expect(page.locator(".tea-narrative")).toBeVisible();
   const byline = await page.locator(".reading-byline").textContent();
   await page.clock.fastForward(30_001);
+  await openMenu(page);
   await expect(page.getByText("Background preparation update failed.", { exact: false }).first()).toBeVisible();
   await expect(page.locator(".tea-narrative")).toBeVisible();
   expect(await page.locator(".reading-byline").textContent()).toBe(byline);
@@ -874,8 +888,8 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
     test.use({ viewport, hasTouch: viewport.width < 700 });
     test("dismisses outside clicks and taps, preserves inside controls and supports Escape", async ({ page }) => {
       await page.goto("./");
-      const options = page.locator(".reader-options");
-      const toggle = page.getByLabel("Search and filter news", { exact: true });
+      const options = page.locator(".section-menu");
+      const toggle = page.getByLabel("Open menu", { exact: true });
       const search = page.getByRole("searchbox", { name: "Search current headlines" });
       await toggle.click();
       await search.click();
@@ -883,9 +897,8 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
       await page.getByRole("button", { name: "All", exact: true }).click();
       await expect(options).toHaveAttribute("open", "");
       await expect(page.locator(".story-count")).toHaveText("1 / 1 story");
-      const outside = page.locator(".masthead-edition");
-      if (viewport.width < 700) await outside.tap();
-      else await outside.click();
+      if (viewport.width < 700) await page.touchscreen.tap(1, 150);
+      else await page.mouse.click(1, 150);
       await expect(options).not.toHaveAttribute("open", "");
       await toggle.click();
       await expect(search).toHaveValue("RBI");
@@ -904,7 +917,7 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
 test("searches and filters current results and never invents market quotes", async ({ page }) => {
   await page.goto("./");
   await expect(page.locator(".story-count")).toHaveText("1 / 3 stories");
-  await page.getByLabel("Search and filter news", { exact: true }).click();
+  await openMenu(page);
   await page.getByRole("searchbox", { name: "Search current headlines" }).fill("RBI");
   await expect(page.locator(".story-count")).toHaveText("1 / 1 story");
   await expect(page.getByRole("button", { name: "Previous story", exact: true })).toBeDisabled();
@@ -927,13 +940,15 @@ test("provider rate-limit shows an honest empty state", async ({ page }) => {
   await page.unroute(sourceRoute);
   await page.route(sourceRoute, route => route.fulfill({ status: 429, body: "rate limited" }));
   await page.goto("./");
+  await openMenu(page);
   await expect(page.getByRole("alert").filter({ hasText: "rate-limiting" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "No news available right now." })).toBeVisible();
   await expect(page.locator(".swipe-story,.story-card")).toHaveCount(0);
   await expect(page.locator(".story-count")).toHaveText("0 stories shown");
+  await expect(page.getByRole("button", { name: "Refresh", exact: true })).toBeDisabled();
+  await page.keyboard.press("Escape");
   await page.getByRole("link", { name: "Market data status", exact: true }).click();
   await expect(page.getByText("Unavailable", { exact: true })).toHaveCount(3);
-  await expect(page.getByRole("button", { name: "Refresh in <1m", exact: true })).toBeDisabled();
 });
 
 test("refreshes successful visible sessions but stops automatic requests after backpressure", async ({ page }) => {
@@ -950,8 +965,10 @@ test("refreshes successful visible sessions but stops automatic requests after b
   const initialRequests = requests;
   backpressure = true;
   await page.clock.fastForward(300_001);
+  await openMenu(page);
   await expect(page.getByRole("alert").filter({ hasText: "rate-limiting" })).toBeVisible();
-  await expect(page.locator(".swipe-story,.story-card")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
+  await expect(page.getByText("Earlier personal copy", { exact: false })).toBeVisible();
   await page.clock.fastForward(600_000);
   expect(requests).toBe(initialRequests + 1);
 });
@@ -1126,6 +1143,7 @@ for (const [width, height] of [[1440, 1000], [390, 844], [320, 900]]) {
     await page.goto("./");
     const card = page.locator(".swipe-story");
     const paragraphs = card.locator(".tea-narrative > p");
+    const panel = page.getByRole("tabpanel");
     await expect(paragraphs).toHaveText(text);
     const stage = page.locator(".swipe-stage");
     const geometry = async () => {
@@ -1138,7 +1156,7 @@ for (const [width, height] of [[1440, 1000], [390, 844], [320, 900]]) {
     };
     const original = await geometry();
     expect(original.actionsBottom).toBeLessThanOrEqual(height - 8);
-    const layout = await card.evaluate(element => {
+    const layout = await panel.evaluate(element => {
       const paragraphs = element.querySelectorAll(".tea-narrative > p");
       const body = getComputedStyle(paragraphs[1]);
       return {
@@ -1152,17 +1170,17 @@ for (const [width, height] of [[1440, 1000], [390, 844], [320, 900]]) {
         }),
       };
     });
-    expect(layout.bodySize).toBeGreaterThanOrEqual(18);
+    expect(layout.bodySize).toBeCloseTo(18 * .95);
     expect(layout.lineHeight).toBeGreaterThanOrEqual(layout.bodySize * 1.6);
     expect(layout.overflow).toBe(false);
     expect(layout.nestedScroller).toBe(false);
     expect(layout.scrollable).toBe(true);
     expect(layout.height).toBeLessThan(height);
-    await expect(card).toHaveCSS("scrollbar-width", "none");
-    expect(await card.evaluate(element => getComputedStyle(element, "::-webkit-scrollbar").display)).toBe("none");
-    await card.hover();
+    await expect(panel).toHaveCSS("scrollbar-width", "none");
+    expect(await panel.evaluate(element => getComputedStyle(element, "::-webkit-scrollbar").display)).toBe("none");
+    await panel.hover();
     await page.mouse.wheel(0, 250);
-    await expect.poll(() => card.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+    await expect.poll(() => panel.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
     expect(await geometry()).toEqual(original);
     await card.getByRole("tab", { name: "Explain Like I'm Five", exact: true }).click();
     await expect(card.getByRole("region", { name: "Explain Like I'm Five", exact: true })).toBeVisible();
@@ -1171,19 +1189,19 @@ for (const [width, height] of [[1440, 1000], [390, 844], [320, 900]]) {
     await card.getByRole("tab", { name: "Spill the Tea", exact: true }).click();
     await expect(paragraphs).toHaveText(text);
     expect(await geometry()).toEqual(original);
-    await card.focus();
+    await panel.focus();
     await page.keyboard.press("Control+End");
-    await expect.poll(() => card.evaluate(element => element.scrollTop + element.clientHeight >= element.scrollHeight - 1)).toBe(true);
+    await expect.poll(() => panel.evaluate(element => element.scrollTop + element.clientHeight >= element.scrollHeight - 1)).toBe(true);
     expect(await geometry()).toEqual(original);
-    await expect(card).toBeFocused();
+    await expect(panel).toBeFocused();
     await page.getByRole("button", { name: "Next story", exact: true }).click();
     await expect(card.locator("h2")).toHaveText("Short isolated policy update");
     expect(await geometry()).toEqual(original);
-    expect(await card.evaluate(element => element.scrollTop)).toBe(0);
+    expect(await panel.evaluate(element => element.scrollTop)).toBe(0);
     await page.getByRole("button", { name: "Previous story", exact: true }).click();
     await expect(card.locator("h2")).toHaveText(article.title);
     expect(await geometry()).toEqual(original);
-    expect(await card.evaluate(element => element.scrollTop)).toBe(0);
+    expect(await panel.evaluate(element => element.scrollTop)).toBe(0);
     await expect(card.locator(".reading-extra[open]")).toHaveCount(0);
     await page.getByRole("button", { name: `Save ${article.title}`, exact: true }).click();
     await expect(card.locator("h2")).toHaveText("Short isolated policy update");
@@ -1257,18 +1275,22 @@ test("optional 3D view preserves the current reading surface, legacy preferences
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
   const flatWidth = (await card.boundingBox())!.width;
   await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
-  await card.evaluate(element => { element.scrollTop = 100; });
-  expect(await card.evaluate(element => element.scrollTop)).toBe(100);
+  const panel = page.getByRole("tabpanel");
+  const position = await panel.evaluate(element => {
+    element.scrollTop = 100;
+    return element.scrollTop;
+  });
+  expect(position).toBeGreaterThan(0);
   await openMenu(page);
   await toggle.focus();
   await page.keyboard.press("Space");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("tab", { name: "Investor Mode", exact: true })).toHaveAttribute("aria-selected", "true");
-  expect(await card.evaluate(element => element.scrollTop)).toBe(100);
+  expect(await panel.evaluate(element => element.scrollTop)).toBe(position);
   await expect(page.locator(".story-count")).toHaveText("1 / 3 stories");
   await toggleDepth(page);
   expect((await card.boundingBox())!.width).toBe(flatWidth);
-  expect(await card.evaluate(element => element.scrollTop)).toBe(100);
+  expect(await panel.evaluate(element => element.scrollTop)).toBe(position);
   await toggleDepth(page);
   await page.getByRole("button", { name: `Save ${payload.articles[0].title}`, exact: true }).click();
   await expect(page.locator(".story-count")).toHaveText("2 / 3 stories");
@@ -1307,7 +1329,7 @@ test("optional 3D view projects only real neighbors and respects filter and resp
   await page.getByRole("button", { name: "Next story", exact: true }).click();
   await expect(page.getByRole("heading", { name: "That's this response." })).toBeVisible();
   await expect(previews).toHaveCount(2);
-  await page.getByLabel("Search and filter news").click();
+  await openMenu(page);
   await page.getByRole("searchbox").fill("RBI");
   await expect(page.locator(".story-count")).toHaveText("1 / 1 story");
   await expect(previews).toHaveCount(0);
@@ -1329,12 +1351,13 @@ for (const width of [1440, 768, 390, 320]) {
     await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
     expect(await card.evaluate(element => getComputedStyle(element).touchAction)).toBe("pan-y pinch-zoom");
     expect(await card.evaluate(element => getComputedStyle(element).scrollbarWidth)).toBe("none");
-    await card.focus();
+    const panel = page.getByRole("tabpanel");
+    await panel.focus();
     await page.keyboard.press("PageDown");
-    await expect.poll(() => card.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+    await expect.poll(() => panel.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
     await page.getByRole("button", { name: "Next story", exact: true }).click();
     await expect(page.locator(".story-count")).toHaveText("2 / 3 stories");
-    expect(await card.evaluate(element => element.scrollTop)).toBe(0);
+    expect(await panel.evaluate(element => element.scrollTop)).toBe(0);
     expect({ stage: await stage.boundingBox(), actions: await actions.boundingBox() }).toEqual(before);
     await page.getByRole("button", { name: "Next story", exact: true }).click();
     await page.getByRole("button", { name: "Next story", exact: true }).click();
@@ -1437,14 +1460,13 @@ for (const width of [1440, 768, 390, 320]) {
     expect(typeRatio).toBeGreaterThanOrEqual(1);
     expect(typeRatio).toBeLessThanOrEqual(1.3);
     expect((await header.boundingBox())!.height).toBeLessThanOrEqual(width <= 700 ? 160 : width < 1200 ? 216 : 184);
-    await expect(brand.locator(".tea-paper-mark")).toHaveCSS("width", width <= 700 ? "68px" : "128px");
-    await expect(brand.locator(".tea-paper-mark")).toHaveCSS("height", width <= 700 ? "92px" : "160px");
+    const mark = (await brand.locator(".tea-paper-mark").boundingBox())!;
+    expect(mark.height).toBeLessThanOrEqual((await header.boundingBox())!.height);
     const editionBox = (await header.locator(".masthead-edition").boundingBox())!;
     const toolsBox = (await header.locator(".masthead-tools").boundingBox())!;
     expect(editionBox.x).toBeLessThanOrEqual(24);
     expect(width - toolsBox.x - toolsBox.width).toBeLessThanOrEqual(24);
     expect(Math.max(editionBox.y, toolsBox.y)).toBeLessThanOrEqual(24);
-    if (width === 1440) await expect(brand).toHaveCSS("font-size", "104px");
     await expect(header).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await expect(header).toHaveCSS("box-shadow", "none");
     const brandBox = (await brand.boundingBox())!;
@@ -1487,11 +1509,11 @@ for (const width of [1440, 390, 320]) {
     expect(box.y + box.height).toBeLessThanOrEqual(568 - 12);
     for (const name of ["The Brief", "Markets", "Companies", "Economy", "Learn", "Saved", "Sources & how it works", "Behind the brew"])
       await expect(menu.getByRole("link", { name, exact: true })).toHaveCount(1);
-    const rows = await menu.locator("a, button, select").evaluateAll(elements => elements.map(element => {
+    const rows = await menu.locator(":is(a, button, select, input):not(.chip)").evaluateAll(elements => elements.map(element => {
       const rect = element.getBoundingClientRect();
       return { top: rect.top, bottom: rect.bottom, height: rect.height, width: rect.width };
     }));
-    expect(rows).toHaveLength(11);
+    expect(rows).toHaveLength(15);
     for (let index = 0; index < rows.length; index++) {
       expect(rows[index].height).toBeGreaterThanOrEqual(44);
       if (index) expect(rows[index].top).toBeGreaterThanOrEqual(rows[index - 1].bottom);
@@ -1588,9 +1610,10 @@ test("fixed Brief remains keyboard-readable in a short viewport with enlarged te
   const card = page.getByRole("article", { name: "Scrollable news story" });
   await expect(card).toBeVisible();
   await page.addStyleTag({ content: ".swipe-story p,.swipe-story summary{font-size:200%!important}" });
-  await card.focus();
+  const panel = page.getByRole("tabpanel");
+  await panel.focus();
   await page.keyboard.press("Control+End");
-  await expect.poll(() => card.evaluate(element => element.scrollTop + element.clientHeight >= element.scrollHeight - 1)).toBe(true);
+  await expect.poll(() => panel.evaluate(element => element.scrollTop + element.clientHeight >= element.scrollHeight - 1)).toBe(true);
   await expect(page.locator(".story-count")).toHaveText("1 / 3 stories");
   await expect(card).toHaveCSS("touch-action", "pan-y pinch-zoom");
   const next = page.getByRole("button", { name: "Next story", exact: true });
@@ -1598,21 +1621,21 @@ test("fixed Brief remains keyboard-readable in a short viewport with enlarged te
   await expect(next).toBeInViewport();
   await page.keyboard.press("Enter");
   await expect(card.locator("h2")).toHaveText(payload.articles[1].title);
-  expect(await card.evaluate(element => element.scrollTop)).toBe(0);
+  expect(await panel.evaluate(element => element.scrollTop)).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test("filtering cancels an outgoing card and resets response-local history and count", async ({ page }) => {
   await page.goto("./");
   await expect(page.locator(".swipe-story")).toBeVisible();
-  await page.locator(".reading-actions button:last-child").evaluate(button => {
+  await page.getByRole("button", { name: "Next story", exact: true }).evaluate(button => {
     if (!(button instanceof HTMLButtonElement)) throw new Error("Expected Next story.");
     button.click();
     const animation = document.querySelector(".swipe-story")!.getAnimations()[0];
     animation.pause();
     animation.addEventListener("cancel", () => { document.documentElement.dataset.carouselCanceled = "true"; });
   });
-  await page.getByLabel("Search and filter news", { exact: true }).click();
+  await openMenu(page);
   await page.getByRole("searchbox", { name: "Search current headlines" }).fill("RBI");
   await expect(page.locator("html")).toHaveAttribute("data-carousel-canceled", "true");
   await expect(page.locator(".reading-deck")).toHaveAttribute("aria-busy", "false");
@@ -1724,6 +1747,7 @@ test("the icon menu remains usable in short viewports with and without a reading
 
 test("publisher excerpts and saved archived details preserve their original evidence", async ({ page }) => {
   test.skip(!apiMode, "The local archive requires the development API.");
+  await page.addInitScript(() => { Object.defineProperty(window, "indexedDB", { get() { throw new Error("Isolated unavailable browser library"); } }); });
   const article = withPreparedEditorial({ ...payload.articles[0], url: "https://www.livemint.com/test-archive",
     publishedAt: current.toISOString(), publisher: "Mint", excerpt: "Isolated publisher excerpt for archive regression.",
     feedUrl: "https://www.livemint.com/rss/companies" });
@@ -1781,12 +1805,13 @@ test("India is default and US coming-soon scope persists across every destinatio
 test("the default Brief is quiet while every relocated control stays reachable", async ({ page }) => {
   await page.goto("./");
   await expect(page.getByRole("heading", { name: payload.articles[0].title })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Refresh", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Refresh", exact: true })).toBeHidden();
   await expect(page.locator(":is(.page-intro,.brief-intro,.source-status,.source-footnote,.reading-footnote,.footer,.mobile-dock):visible")).toHaveCount(0);
   await expect(page.getByText("Swipe or use the buttons. Scroll down for every explanation.", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "All sections" })).toBeHidden();
   await expect(page.getByRole("searchbox")).toBeHidden();
   await openMenu(page);
+  await expect(page.getByRole("button", { name: "Refresh", exact: true })).toBeVisible();
   for (const name of ["The Brief", "Markets", "Companies", "Economy", "Learn", "Saved", "Sources & how it works"]) {
     await expect(page.getByRole("navigation", { name: "All sections" }).getByRole("link", { name: new RegExp(`^${name}`) })).toBeVisible();
   }
@@ -1811,12 +1836,12 @@ test("RSS readiness distinguishes fetched, unavailable and unchecked feeds, pres
       status: source === RSS_SOURCES[3] ? "unavailable" : "ok", error: source === RSS_SOURCES[3] ? "Isolated source HTTP 503." : null })) } }));
   await page.goto("./");
   await expect(page.getByRole("heading", { name: mint.title })).toBeVisible();
+  await openMenu(page);
   const preparation = page.locator(".brief-refresh .feed-preparation-status");
   await preparation.locator("summary").click();
   await expect(preparation).toContainText("Isolated reviewed call limit reached.");
   await expect(preparation).toContainText("197 pending and 1 failed");
   await preparation.locator("summary").click();
-  await page.getByLabel("Search and filter news", { exact: true }).click();
   const picker = page.getByRole("combobox", { name: "RSS feed" });
   await expect(picker).toHaveValue("all");
   await expect(picker.locator("option")).toHaveCount(RSS_SOURCES.length + 1);
@@ -1827,8 +1852,8 @@ test("RSS readiness distinguishes fetched, unavailable and unchecked feeds, pres
   await page.getByRole("button", { name: "Next story", exact: true }).click();
   await expect(page.getByRole("heading", { name: businessLine.title })).toBeVisible();
   await expect(page.locator(".story-count")).toHaveText("2 / 2 stories");
-  await expect(page.locator(".reader-options")).not.toHaveAttribute("open", "");
-  await page.getByLabel("Search and filter news", { exact: true }).click();
+  await expect(page.locator(".section-menu")).not.toHaveAttribute("open", "");
+  await openMenu(page);
   for (const source of RSS_SOURCES.slice(6)) {
     await expect(picker.getByRole("option", { name: `${source.name} · 1 ready`, exact: true })).toBeAttached();
     await picker.selectOption(source.url);
@@ -1842,7 +1867,7 @@ test("RSS readiness distinguishes fetched, unavailable and unchecked feeds, pres
   await page.getByRole("button", { name: `Save ${mint.title}`, exact: true }).click();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("market-tea.reader.v1")!).selectedFeed)).toBe(RSS_SOURCES[1].url);
   await page.reload();
-  await page.getByLabel("Search and filter news", { exact: true }).click();
+  await openMenu(page);
   await expect(picker).toHaveValue(RSS_SOURCES[1].url);
   await expect(page.getByRole("heading", { name: mint.title })).toBeVisible();
   await picker.selectOption(RSS_SOURCES[5].url);

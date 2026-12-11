@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTea } from "./tea-provider";
 import { ThemeToggle } from "./theme-toggle";
 import { TeaWordmark } from "./tea-wordmark";
+import { BriefFilters, SourceStatus } from "./reader-desk";
 
 export const navigation = [
   { label: "The Brief", href: "/", icon: Newspaper },
@@ -19,7 +20,7 @@ export const navigation = [
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const { saved, storageError, saveWarning, market, setMarket, depthView, setDepthView } = useTea();
+  const { saved, storageError, saveWarning, market, setMarket, depthView, setDepthView, glassOpacity, setGlassOpacity, feed, error } = useTea();
   const normalizedPath = path === "/" ? path : path.replace(/\/$/, "") + "/";
   const isBrief = market === "IN" && normalizedPath === "/";
   const menu = useRef<HTMLDetailsElement>(null);
@@ -31,6 +32,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
     menu.current.querySelector("summary")?.focus();
   };
   useEffect(() => { if (menu.current) menu.current.open = false; }, [path]);
+  useEffect(() => {
+    const dismissOutside = (event: PointerEvent) => {
+      const current = menu.current;
+      if (current?.open && !event.composedPath().includes(current)) current.open = false;
+    };
+    document.addEventListener("pointerdown", dismissOutside, true);
+    return () => document.removeEventListener("pointerdown", dismissOutside, true);
+  }, []);
   const links = navigation.map(({ label, href, icon: Icon }) => <Link key={href} href={href}
     aria-current={normalizedPath === href ? "page" : undefined} className="edition-link">
     <Icon size={17} /><span>{label}</span>{label === "Saved" && saved.length > 0 && <span className="nav-count">{saved.length}</span>}
@@ -61,13 +70,24 @@ export function Shell({ children }: { children: React.ReactNode }) {
           }} onBlur={event => {
             if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
           }}>
-            <summary aria-label="Open menu"><Menu size={19} /></summary>
+            <summary aria-label="Open menu"><Menu size={19} />{isBrief && (error || feed?.preparation?.lastError
+              || feed?.feeds?.some(receipt => receipt.status === "unavailable")) && <span className="menu-source-alert" aria-label="Source or preparation issue">!</span>}</summary>
             <nav aria-label="All sections" onClick={event => {
               if (event.target instanceof Element && event.target.closest("a")) closeMenu();
             }}>
               <div className="section-menu-group" aria-label="Destinations">{links}</div>
+              {isBrief && <section className="section-menu-group section-menu-sources" aria-label="Sources and refresh">
+                <p className="section-menu-heading">Sources &amp; refresh</p>
+                <SourceStatus compact />
+              </section>}
+              {isBrief && <BriefFilters />}
               <section className="section-menu-group section-menu-settings" aria-label="Reading preferences">
               <p className="section-menu-heading">Reading preferences</p>
+              <label className="glass-opacity"><span>Card opacity <output>{glassOpacity}%</output></span>
+                <input aria-label="Card opacity" type="range" min="35" max="100" step="1" value={glassOpacity}
+                  onChange={event => setGlassOpacity(Number(event.target.value))} />
+                <small>Lower is more transparent. Reduced-transparency settings override this control.</small>
+              </label>
               <label className="market-picker"><span>Market</span><select aria-label="Target market" value={market} onChange={event => {
                 if (event.target.value === "IN" || event.target.value === "US") { setMarket(event.target.value); closeMenu(); }
               }}><option value="IN">India</option><option value="US">US · Coming soon</option></select></label>

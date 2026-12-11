@@ -5,6 +5,35 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-11 - Give the top of the card back to the story
+
+The first constraint was not to remove features just to make the screen look
+cleaner. The owner wanted the feed controls, story count and Previous gone
+from above the card, not gone from the app. A review of the older requests
+also caught a stale direction: dithering had been an experiment, and the
+owner explicitly preferred the earlier soft blur. The numbered workstreams
+now distinguish that decision from the published midpoint layout.
+
+The short-window browser test showed why moving controls into the burger
+wasn't enough. The floating RSS panel extended past the bottom of the
+viewport. Making import an inline disclosure gave the menu one scroll
+surface for destinations, receipts, import and settings. The browser-only
+suite passed against a fresh prefixed export. The prepared-reader suite
+then exposed a second issue: an IndexedDB copy of an equally dated story
+could change the ordering of the live response. The merge now keeps live ordering on ties.
+Two further failures mattered when looking at the screen: the blank part
+of the overlaid masthead was intercepting clicks on the source photo, and
+an old mobile grid rule put Target market ahead of Card opacity despite
+the opposite keyboard order. The empty overlay now passes pointer input
+through, and the menu keeps its preference rows in reading order. Both
+fresh production-prefix suites passed, with 60 prepared-reader and 19
+browser-only cases. This is branch qualification, not a public release or
+a completed device review.
+
+The Instagram export is still behind the story-image work. The separate
+frozen batch still has two withheld stories; none were regenerated for
+this UI change.
+
 ## 2026-12-10 - Let the publisher's words be the fallback
 
 The public reader still looked unlike the local preview. The owner supplied

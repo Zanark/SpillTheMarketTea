@@ -5,7 +5,29 @@
 > on Pages; physical-device/human acceptance remains a separate gate.
 > Written December 8; updated December 10, 2026. No human usability or visual acceptance is claimed.
 
-## December10 current decision: the photograph is behind the unchanged card
+## December 11 candidate: move the controls, not the reading
+
+The toolbar used to compete with the image before the first line of the story.
+The current candidate puts feed selection, search, topic filters, Refresh and
+preparation receipts in one grouped menu. RSS import expands inline: the menu
+owns scrolling, so even a short viewport can reach the last import field and
+then continue into preferences. Escape returns focus to the trigger; an
+outside click closes the menu without consuming that click.
+
+Save, Mark as read, Previous and Next remain in a viewport-fixed dock. Count,
+Undo and Share sit outside the card. The card overlaps about one third of the
+image; the composition moves up without pushing the image beyond the viewport.
+The owner returned to subtle blur after rejecting dithering, and chose 60%
+default opacity. Mode content scrolls natively without visible scrollbar chrome.
+
+Bookmarks, navigation history and durable read state solve different problems.
+`lib/reading-library.ts` holds separate IndexedDB records for prepared and
+browser RSS stories; an older story keeps its original observation time and an
+earlier-copy label when it is no longer in the latest response. A fresh copy
+wins for the same source URL. The active response's ordering wins on timestamp
+ties, so hydrating a copy cannot reorder equally dated fresh stories.
+
+## December 10 published baseline: the photograph is behind the unchanged card
 
 Public delivery now includes this shared scene rather than the earlier solid
 reader. Source `f947a4d`, successful run `48563483641` and Pages deployment

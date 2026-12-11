@@ -2,10 +2,11 @@
 /* eslint-disable react-hooks/set-state-in-effect -- Browser-only preference hydration and explicit persistence failures synchronize external storage after SSR. */
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { apiOrigin, fetchFeed, isStale, NewsFeed, safeSourceUrl } from "../lib/news";
+import { apiOrigin, fetchFeed, isStale, NewsFeed, safeSourceUrl, type Story, type Topic } from "../lib/news";
 import { RSS_SOURCES } from "../lib/rss-sources";
 import { browserRssFeed, fetchBrowserRss, readPersonalRss, snapshotReceipt, writePersonalRss } from "../lib/browser-rss";
 import { parseRss, RSS_MAX_BYTES, type RssSnapshot } from "../lib/rss-parser";
+import { mergeLibrary, readLibrary, retainStories } from "../lib/reading-library";
 
 type TeaState = {
   feed: NewsFeed | null; loading: boolean; error: string | null; refresh: () => void;
@@ -14,10 +15,14 @@ type TeaState = {
   saveWarning: string | null; canRefresh: boolean;
   market: "IN" | "US"; setMarket: (market: "IN" | "US") => void;
   selectedFeed: string; setSelectedFeed: (url: string) => void;
+  readerQuery: string; setReaderQuery: (query: string) => void;
+  readerTopic: Topic | undefined; setReaderTopic: (topic: Topic | undefined) => void;
   readyByFeed: Record<string, number>;
   depthView: boolean; setDepthView: (enabled: boolean) => void;
   browserOnly: boolean; importXml: (file: File, feedUrl: string) => Promise<void>;
   importError: string | null; importNotice: string | null;
+  readStories: string[]; markRead: (id: string) => Promise<boolean>;
+  glassOpacity: number; setGlassOpacity: (opacity: number) => void;
 };
 const TeaContext = createContext<TeaState | null>(null);
 const STORAGE_KEY = "market-tea.reader.v1";
@@ -30,7 +35,14 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [market, setMarketState] = useState<"IN" | "US">("IN");
   const [selectedFeed, setSelectedFeed] = useState("all");
+  const [readerQuery, setReaderQuery] = useState("");
+  const [readerTopic, setReaderTopic] = useState<Topic | undefined>();
   const [depthView, setDepthView] = useState(false);
+  const [glassOpacity, setGlassOpacity] = useState(60);
+  const [library, setLibrary] = useState<Story[]>([]);
+  const [readStories, setReadStories] = useState<string[]>([]);
+  const [libraryReady, setLibraryReady] = useState(false);
+  const [libraryError, setLibraryError] = useState<string | null>(null);
   const marketRef = useRef<"IN" | "US">("IN");
   const [storageError, setStorageError] = useState<string | null>(null);
   const [saveWarning, setSaveWarning] = useState<string | null>(null);
@@ -131,11 +143,15 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
           || (value.theme !== "dark" && value.theme !== "light")
           || ("market" in value && value.market !== "IN" && value.market !== "US")
           || ("depthView" in value && typeof value.depthView !== "boolean")
+          || ("glassOpacity" in value && (typeof value.glassOpacity !== "number"
+            || !Number.isInteger(value.glassOpacity) || value.glassOpacity < 35 || value.glassOpacity > 100))
           || ("selectedFeed" in value && value.selectedFeed !== "all"
             && !RSS_SOURCES.some(source => source.url === value.selectedFeed))) throw new Error("Invalid saved preferences");
         setSaved([...new Set<string>(value.saved)]);
         setTheme(value.theme);
         if ("depthView" in value && typeof value.depthView === "boolean") setDepthView(value.depthView);
+        if ("glassOpacity" in value && typeof value.glassOpacity === "number"
+          && "glassOpacityVersion" in value && value.glassOpacityVersion === 2) setGlassOpacity(value.glassOpacity);
         if ("selectedFeed" in value && typeof value.selectedFeed === "string") setSelectedFeed(value.selectedFeed);
         if ("market" in value && (value.market === "IN" || value.market === "US")) {
           marketRef.current = value.market;
@@ -161,6 +177,26 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
       lastQuietAttempt.current = 0;
     };
   }, [refresh, browserOnly]);
+
+  useEffect(() => {
+    let active = true;
+    readLibrary(browserOnly ? "browser" : "prepared").then(value => {
+      if (!active) return;
+      setLibrary(value.stories);
+      setReadStories(value.read);
+    }).catch((failure: unknown) => {
+      if (active) setLibraryError(`The personal reading library could not be restored. Mark-as-read is disabled to protect existing history. ${failure instanceof Error ? failure.message : "Browser storage is unavailable."}`);
+    }).finally(() => { if (active) setLibraryReady(true); });
+    return () => { active = false; };
+  }, [browserOnly]);
+
+  useEffect(() => {
+    if (!libraryReady || !feed || libraryError) return;
+    const stories = feed.stories.filter(story => browserOnly ? Boolean(story.browserRss) : story.editorial?.status === "ready");
+    setLibrary(previous => mergeLibrary(stories, previous));
+    retainStories(stories, browserOnly ? "browser" : "prepared").catch((failure: unknown) =>
+      setLibraryError(`Unread stories could not be retained; existing records were not evicted. Mark-as-read is disabled. ${failure instanceof Error ? failure.message : "Browser storage is unavailable."}`));
+  }, [feed, libraryReady, browserOnly, libraryError]);
 
   const importXml = async (file: File, feedUrl: string) => {
     setImportError(null); setImportNotice(null);
@@ -200,10 +236,11 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    document.documentElement.style.setProperty("--card-opacity", String(glassOpacity / 100));
     if (!ready || storageError) return;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved, theme, market, selectedFeed, depthView })); }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved, theme, market, selectedFeed, depthView, glassOpacity, glassOpacityVersion: 2 })); }
     catch { setStorageError("Browser storage could not save your choices. This visit still works; reload may lose them."); }
-  }, [saved, theme, market, selectedFeed, depthView, ready, storageError]);
+  }, [saved, theme, market, selectedFeed, depthView, glassOpacity, ready, storageError]);
 
   const setMarket = (next: "IN" | "US") => {
     marketRef.current = next;
@@ -237,7 +274,7 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
       return false;
     }
     const next = [...saved, id];
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved: next, theme, market, selectedFeed, depthView })); }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved: next, theme, market, selectedFeed, depthView, glassOpacity, glassOpacityVersion: 2 })); }
     catch {
       setStorageError("Browser storage could not save this story. Your reading position has not changed.");
       return false;
@@ -245,15 +282,35 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
     setSaved(next);
     return true;
   };
+  const allStories = useMemo(() => mergeLibrary(feed?.stories ?? [], library), [feed, library]);
+  const markRead = async (id: string): Promise<boolean> => {
+    const story = allStories.find(item => item.id === id);
+    if (!story || !libraryReady || libraryError) {
+      setSaveWarning("This story was not marked read. A working personal reading library is required; your position is unchanged.");
+      return false;
+    }
+    try {
+      await retainStories([story], browserOnly ? "browser" : "prepared", id);
+      setReadStories(previous => [...new Set([...previous, id])]);
+      return true;
+    } catch (failure) {
+      setSaveWarning(`Could not persist the read marker. Your position is unchanged. ${failure instanceof Error ? failure.message : "Browser storage is unavailable."}`);
+      return false;
+    }
+  };
   const readyByFeed = useMemo(() => Object.fromEntries((feed?.feeds ?? []).map(receipt => [receipt.url,
-    feed!.stories.filter(story => (browserOnly ? Boolean(story.browserRss) : story.editorial?.status === "ready")
-      && (story.feedUrls ?? [story.feedUrl]).includes(receipt.url)).length])), [feed, browserOnly]);
-  const visibleFeed = useMemo(() => feed && { ...feed, stories: feed.stories.filter(story =>
-    (browserOnly ? Boolean(story.browserRss) : story.editorial?.status === "ready") && (selectedFeed === "all" || (story.feedUrls ?? [story.feedUrl]).includes(selectedFeed))) },
-  [feed, selectedFeed, browserOnly]);
-  return <TeaContext value={{ feed: visibleFeed, loading, error, refresh: () => refresh(), saved, toggleSave, saveForLater, storageError: [storageError, contentStorageError].filter(Boolean).join(" ") || null, saveWarning,
+    allStories.filter(story => (browserOnly ? Boolean(story.browserRss) : story.editorial?.status === "ready")
+      && (story.feedUrls ?? [story.feedUrl]).includes(receipt.url)).length])), [feed, allStories, browserOnly]);
+  const visibleFeed = useMemo(() => (feed || library.length ? { ...(feed ?? {
+    receivedAt: library.reduce((latest, story) => story.firstSeenAt > latest ? story.firstSeenAt : latest, library[0].firstSeenAt),
+    source: "Personal reading library · retained observations", skipped: 0,
+  }), stories: allStories.filter(story =>
+    (browserOnly ? Boolean(story.browserRss) : story.editorial?.status === "ready") && (selectedFeed === "all" || (story.feedUrls ?? [story.feedUrl]).includes(selectedFeed))) }
+  : null), [feed, library, allStories, selectedFeed, browserOnly]);
+  return <TeaContext value={{ feed: visibleFeed, loading: loading || !libraryReady, error, refresh: () => refresh(), saved, toggleSave, saveForLater, storageError: [storageError, contentStorageError, libraryError].filter(Boolean).join(" ") || null, saveWarning,
+    readStories, markRead, glassOpacity, setGlassOpacity,
     browserOnly, importXml, importError, importNotice,
-    selectedFeed, setSelectedFeed, readyByFeed, depthView, setDepthView,
+    selectedFeed, setSelectedFeed, readerQuery, setReaderQuery, readerTopic, setReaderTopic, readyByFeed, depthView, setDepthView,
     canRefresh: market === "IN" && !loading && now >= nextRefreshAt, theme, market, setMarket,
     toggleTheme: () => setTheme(previous => previous === "dark" ? "light" : "dark"), now, ready }}>{children}</TeaContext>;
 }

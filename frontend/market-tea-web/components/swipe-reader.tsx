@@ -1,25 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, Search, SlidersHorizontal, Undo2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Bookmark, CheckCheck, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
-import { filterStories, storyTime, type Story, type Topic } from "../lib/news";
+import { filterStories, storyTime, type Story } from "../lib/news";
 import { swipeAction, swipeIntent, type SwipeIntent } from "../lib/swipe";
-import { RSS_SOURCES } from "../lib/rss-sources";
-import { SourceStatus } from "./reader-desk";
 import { useTea } from "./tea-provider";
 import { TeaNarrative } from "./story-content";
 import { StockBadges } from "./editorial-session";
 import { ExplanationModes } from "./explanation-modes";
 import { StoryBackdrop } from "./story-image";
+import { ShareStory } from "./share-story";
 
 type Gesture = { id: number; x: number; y: number; intent: SwipeIntent };
 const CAROUSEL_STEP = 28;
 const STATIC_MOTION = "(prefers-reduced-motion: reduce), (forced-colors: active)";
 
 function StoryDeck({ stories, depthView }: { stories: Story[]; depthView: boolean }) {
-  const { saved, saveForLater, feed } = useTea();
-  const [order] = useState(() => stories.map(story => story.id));
+  const { saved, saveForLater, feed, readStories, markRead } = useTea();
+  const [order] = useState(() => stories.filter(story => !readStories.includes(story.id)).map(story => story.id));
   const [position, setPosition] = useState(0);
   const animatedPosition = useRef(position);
   const [previous, setPrevious] = useState<number | null>(null);
@@ -33,13 +32,12 @@ function StoryDeck({ stories, depthView }: { stories: Story[]; depthView: boolea
   const animation = useRef<Animation | null>(null);
   const rotating = useRef(false);
   const rotor = useRef<HTMLDivElement>(null);
-  const navigation = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const surface = useRef<HTMLElement>(null);
   const story = stories.find(item => item.id === order[position]);
   const cards = (depthView ? [-2, -1, 0, 1, 2] : [0]).flatMap(offset => {
     const item = stories.find(item => item.id === order[position + offset]);
-    return item ? [{ story: item, offset, index: position + offset }] : [];
+    return item && !readStories.includes(item.id) ? [{ story: item, offset, index: position + offset }] : [];
   });
 
   useLayoutEffect(() => {
@@ -53,7 +51,6 @@ function StoryDeck({ stories, depthView }: { stories: Story[]; depthView: boolea
     if (rotor.current) delete rotor.current.dataset.motion;
     if (!moved.current) return;
     if (focusHeading.current) heading.current?.focus({ preventScroll: true });
-    navigation.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
     if (rotating.current || depthView) {
       rotating.current = false;
       locked.current = false;
@@ -167,7 +164,7 @@ function StoryDeck({ stories, depthView }: { stories: Story[]; depthView: boolea
     animation.current = leaving;
     leaving.onfinish = commit;
   };
-  const act = (action: "save" | "next") => {
+  const act = async (action: "save" | "next" | "read") => {
     if (!story || locked.current) return;
     locked.current = true;
     if (action === "save" && !saveForLater(story.id)) {
@@ -176,9 +173,13 @@ function StoryDeck({ stories, depthView }: { stories: Story[]; depthView: boolea
       locked.current = false;
       return;
     }
-    setPrevious(position);
+    if (action === "read" && !await markRead(story.id)) {
+      locked.current = false;
+      return;
+    }
+    setPrevious(action === "read" ? null : position);
     move(position + 1, action === "save" ? "left" : "right",
-      action === "save" ? "Saved to this browser. Next story." : "Next story.");
+      action === "save" ? "Saved to this browser. Next story." : action === "read" ? "Marked read. Hidden from future Brief queues." : "Next story.");
   };
   const pointerDown = (event: PointerEvent<HTMLElement>) => {
     if (!event.isPrimary) { cancel(event.currentTarget); return; }
@@ -208,16 +209,15 @@ function StoryDeck({ stories, depthView }: { stories: Story[]; depthView: boolea
     else cancel(event.currentTarget);
   };
 
-  return <StoryBackdrop story={story}>{imageCredit => <section className="reading-deck" data-depth={depthView} aria-label="One-story reader" aria-roledescription="carousel" aria-busy={transitioning}>
-    <div className="carousel-navigation" ref={navigation}>
-      <button className="carousel-previous" disabled={position === 0} aria-disabled={transitioning || undefined} onClick={() => {
-        if (position === 0 || locked.current) return;
-        locked.current = true;
-        setPrevious(null);
-        move(position - 1, "left", "Previous story. Saved links are unchanged.", position === 1);
-      }}><ArrowLeft size={17} /><span>Previous story</span></button>
-      <p className="story-count"><strong>{Math.min(position + 1, order.length)} / {order.length}</strong> {order.length === 1 ? "story" : "stories"}</p>
-    </div>
+  const previousPosition = order.findLastIndex((id, index) => index < position && !readStories.includes(id));
+  const goPrevious = () => {
+    if (previousPosition < 0 || locked.current) return;
+    locked.current = true;
+    setPrevious(null);
+    move(previousPosition, "left", "Previous story. Saved links are unchanged.", previousPosition === 0);
+  };
+  return <div className="story-reader-layout" data-depth={depthView}>
+    <StoryBackdrop story={story}>{imageCredit => <section className="reading-deck" data-depth={depthView} aria-label="One-story reader" aria-roledescription="carousel" aria-busy={transitioning}>
     <div className="sr-only">Left to save · right for next</div>
     <div className="swipe-stage">
       <div className="carousel-rotor" ref={rotor}>
@@ -231,11 +231,14 @@ function StoryDeck({ stories, depthView }: { stories: Story[]; depthView: boolea
         onPointerDown={offset === 0 ? pointerDown : undefined} onPointerMove={offset === 0 ? pointerMove : undefined}
         onPointerUp={offset === 0 ? pointerUp : undefined}
         onPointerCancel={event => cancel(event.currentTarget)} onLostPointerCapture={event => cancel(event.currentTarget)}>
+        <div className="story-heading">
         <header className="story-opening"><StockBadges story={item} /><p className="topic-label">{item.topic}</p>
           <h2 ref={offset === 0 ? heading : undefined} tabIndex={offset === 0 ? -1 : undefined}><Link href={`/stories/?id=${encodeURIComponent(item.id)}`}>{item.title}</Link></h2>
           <p className="reading-byline">{item.publisher ?? item.domain}<span>{storyTime(item)}</span></p>
         </header>
+        {offset === 0 && item.retained && <p className="retained-reading">Earlier personal copy · original publication and source observation times retained.</p>}
         {offset === 0 && imageCredit}
+        </div>
         {offset === 0 ? <ExplanationModes story={item} feed={feed} /> : <TeaNarrative story={item} />}
       </article>
       {offset !== 0 && <button className="carousel-preview-open" aria-label={`Read story ${index + 1}: ${item.title}`}
@@ -251,45 +254,41 @@ function StoryDeck({ stories, depthView }: { stories: Story[]; depthView: boolea
     </div>
     <div className="reading-actions">
       <button onClick={() => act("save")} disabled={!story} aria-disabled={transitioning || undefined} aria-label={story ? `${saved.includes(story.id) ? "Keep saved and next" : "Save"} ${story.title}` : "Save story"}><ArrowLeft size={16} /><Bookmark size={18} /><span>{story && saved.includes(story.id) ? "Saved · next" : "Save & next"}</span></button>
-      <button className="undo-action" disabled={previous === null} aria-disabled={transitioning || undefined} onClick={() => {
-        if (previous === null || locked.current) return;
-        locked.current = true;
-        move(previous, "left", "Previous story. Saved links are unchanged.");
-        setPrevious(null);
-      }}><Undo2 size={17} /><span>Undo</span></button>
-      <button onClick={() => act("next")} disabled={!story} aria-disabled={transitioning || undefined}><span>Next story</span><ArrowRight size={19} /></button>
+      <button className="mark-read-action" onClick={() => act("read")} disabled={!story} aria-disabled={transitioning || undefined}
+        aria-label="Mark as read" aria-describedby="mark-read-tooltip" title="Mark as read — hide from future Brief queues">
+        <CheckCheck size={22} /><span className="reader-tooltip" role="tooltip" id="mark-read-tooltip">Mark as read</span>
+      </button>
+      <div className="reading-forward">
+        <button className="reader-previous-icon carousel-previous" onClick={goPrevious} disabled={previousPosition < 0}
+          aria-disabled={transitioning || undefined} aria-label="Previous story" title="Previous story">
+          <ArrowLeft size={19} />
+        </button>
+        <button onClick={() => act("next")} disabled={!story} aria-disabled={transitioning || undefined}
+          aria-label="Next story" title="Next story"><span>Next story</span><ArrowRight size={19} /></button>
+      </div>
     </div>
     <p className="sr-only" role="status">{notice}</p>
-  </section>}</StoryBackdrop>;
+  </section>}</StoryBackdrop>
+    <div className="reader-secondary-actions" aria-label="Story tools">
+      <p className="story-count"><strong>{Math.min(position + 1, order.length)} / {order.length}</strong><span> {order.length === 1 ? "story" : "stories"}</span></p>
+      <button className="reader-icon-button undo-action" aria-label="Undo" title="Undo last navigation" disabled={previous === null}
+        aria-disabled={transitioning || undefined} onClick={() => {
+          if (previous === null || locked.current) return;
+          locked.current = true;
+          move(previous, "left", "Previous story. Saved links are unchanged.");
+          setPrevious(null);
+        }}><Undo2 size={17} /></button>
+      {story && <ShareStory key={story.id} story={story} />}
+    </div>
+  </div>;
 }
 
 export function SwipeReader() {
-  const { feed, loading, error, selectedFeed, setSelectedFeed, readyByFeed, depthView, browserOnly } = useTea();
-  const [query, setQuery] = useState("");
-  const [topic, setTopic] = useState<Topic | undefined>();
-  const options = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    const dismiss = (event: Event) => {
-      if (options.current?.open && event.target instanceof Node && !options.current.contains(event.target))
-        options.current.open = false;
-    };
-    document.addEventListener("pointerdown", dismiss, true);
-    return () => document.removeEventListener("pointerdown", dismiss, true);
-  }, []);
+  const { feed, loading, error, selectedFeed, depthView, browserOnly, readerQuery: query, readerTopic: topic } = useTea();
   const stories = filterStories(feed?.stories ?? [], query, topic);
   const selectedReceipt = feed?.feeds?.find(receipt => receipt.url === selectedFeed);
   return <main id="main-content" className="reader-main swipe-main" data-depth={depthView}>
     <h1 className="sr-only">The Brief</h1>
-    <div className="brief-tools"><SourceStatus compact /><details ref={options} className="reader-options" onKeyDown={event => {
-      if (event.key === "Escape" && event.currentTarget.open) {
-        event.currentTarget.open = false;
-        event.currentTarget.querySelector("summary")?.focus();
-      }
-    }}><summary aria-label="Search and filter news"><SlidersHorizontal size={18} /></summary><div className="reader-search"><label className="feed-picker">RSS feed<select value={selectedFeed} onChange={event => setSelectedFeed(event.target.value)}><option value="all">All feeds</option>{RSS_SOURCES.map(source => {
-      const receipt = feed?.feeds?.find(item => item.url === source.url);
-      return <option key={source.url} value={source.url}>{source.name}{receipt?.status === "unavailable"
-        ? ` · unavailable${readyByFeed[source.url] ? " · personal copy" : ""}` : receipt ? ` · ${readyByFeed[source.url]} ${browserOnly ? "RSS records" : "ready"}` : " · not checked"}</option>;
-    })}</select></label><label className="search-field"><Search size={17} /><span className="sr-only">Search current headlines</span><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search this response" /></label><div className="topic-filters" aria-label="Filter current headlines">{([undefined, "Markets", "Companies", "Economy"] as const).map(item => <button key={item ?? "all"} className={topic === item ? "chip selected" : "chip"} aria-pressed={topic === item} onClick={() => setTopic(item)}>{item ?? "All"}</button>)}</div></div></details></div>
     <h2 className="sr-only">What&apos;s brewing</h2>
     {loading ? <div className="deck-empty"><h2>Opening the reading desk.</h2><p>{browserOnly ? "Requesting reviewed RSS feeds in your browser: direct first, then a disclosed rss2json conversion if browser access fails." : "Loading completed stories and their source receipts."}</p></div> : stories.length > 0 ? <StoryDeck key={`${feed!.receivedAt}:${selectedFeed}:${query}:${topic ?? ""}`} stories={stories} depthView={depthView} /> : <div className="deck-empty"><p className="story-count">0 stories shown</p><h2>{error ? "No news available right now." : browserOnly ? "No matching browser RSS stories." : "No matching prepared stories."}</h2><p>{browserOnly ? "Open Browser RSS sources & XML import for individual publisher/converter errors, cached-copy provenance and a manual file alternative. No invented or replacement stories are shown. Try another feed, search or topic if records were admitted." : error ? "The source request failed. We will not fill this space with fictional stories or old observations labelled live." : selectedReceipt?.status === "ok"
       ? "This RSS feed was retrieved successfully, but no completed Tea matches this channel and your current filters. Feed availability and story readiness are different checks."
