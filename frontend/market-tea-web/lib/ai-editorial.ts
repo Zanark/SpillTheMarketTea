@@ -17,30 +17,6 @@ export type EditorialState = {
   configured: boolean; stocks: StockMention[]; editorial: AiEditorial | null;
 };
 
-export function reportedMovement(story: Pick<Story, "title" | "excerpt">, stock: StockMention): { direction: "up" | "down"; quote: string } | null {
-  const aliases = [...new Set([stock.name, stock.symbol, ...stock.aliases ?? []])];
-  const up = "up|higher|rose|rises?|gained|gains?|rallied|rallies|surged|surges?|jumped|jumps?|climbed|climbs?";
-  const down = "down|lower|fell|falls?|lost|loses?|dropped|drops?|slipped|slips?|declined|declines?|tumbled|tumbles?";
-  const link = "(?:\\s+(?:shares?|stock|index|is|was|were|trades?|traded|trading|edged|moved|closed|ended|settled|modestly|slightly|sharply)){0,4}\\s+";
-  const movements: { direction: "up" | "down"; quote: string }[] = [];
-  for (const text of [story.title, story.excerpt ?? ""]) {
-    for (const clause of text.split(/(?<=[;!?\n])|(?<!\d)\.(?!\d)/)) {
-      if (clause.includes("?") || /\b(can|will|should|likely|not|never|denies?|denied|false|rumou?rs?|could|may|might|would|expected|expects?|forecasts?|projected|predicts?|potential|targets?|recommend(?:s|ed)?|outlook|if|unless)\b/i.test(clause)) continue;
-      for (const alias of aliases) {
-        const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        for (const match of clause.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])${link}(${up}|${down})\\b`, "giu"))) {
-          if (stock.symbol === "NIFTY50" && /^nifty$/i.test(alias)
-            && /\b(?:Bank|IT|Auto|Pharma|Metal|Realty|Energy|FMCG|Financial|Finserv|Midcap|Smallcap|Next|Private|PSU|Healthcare|Consumer|Alpha|Quality|Low|Total|Microcap|Infrastructure|MNC|CPSE|PSE|Services|100|200|500)\s+$/i.test(clause.slice(0, match.index))) continue;
-          const direction = new RegExp(`^(?:${up})$`, "i").test(match[1]) ? "up" : "down";
-          if (new RegExp(`\\b(?:${direction === "up" ? down : up})\\b`, "i").test(clause.slice(match.index + match[0].length).split(",")[0])) return null;
-          movements.push({ direction, quote: match[0] });
-        }
-      }
-    }
-  }
-  return movements.length && movements.every(move => move.direction === movements[0].direction) ? movements[0] : null;
-}
-
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }

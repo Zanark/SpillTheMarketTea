@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { classify, fetchFeed, filterStories, isStale, parseFeed, parseSeenAt, publisherImage, safeSourceUrl, stockMentions } from "../../lib/news";
-import { reportedMovement } from "../../lib/ai-editorial";
+import { reportedMovement, storyBadges } from "../../lib/story-badges";
 import { RSS_CATALOG_URL, RSS_SOURCES } from "../../lib/rss-sources";
 import { withPreparedEditorial } from "../fixtures/prepared";
 
@@ -10,6 +10,18 @@ const article = { title: "Test company earnings", url: "https://example.com/a", 
 
 describe("reported instrument badges", () => {
   const eternal = { symbol: "ETERNAL", name: "ETERNAL" };
+  it("uses neutral issuer badges for named IPOs without inventing trading tickers", () => {
+    const badges = storyBadges({ title: "PRISM (Oravel Stays) and Atomberg Technologies IPO anchor books" });
+    expect(badges.map(({ code, kind, movement }) => ({ code, kind, movement }))).toEqual([
+      { code: "OYO IPO", kind: "ipo", movement: null }, { code: "Atomberg IPO", kind: "ipo", movement: null },
+    ]);
+    expect(storyBadges({ title: "OYO parent names a new executive" })).toEqual([]);
+  });
+  it("keeps a publisher instrument when the editorial mention list is empty", () => {
+    const badges = storyBadges({ title: "ETERNAL shares rose 3%", stockMentions: [eternal],
+      editorial: { status: "not-generated", configured: true, stocks: [], editorial: null } });
+    expect(badges).toMatchObject([{ code: "ETERNAL", mentioned: true, arrow: "up", movement: { direction: "up" } }]);
+  });
   it("binds the explicit move to each named instrument, including the Nifty50 alias", () => {
     const story = { title: "Isolated India market: Sensex up 100 points, Nifty near 25000; Eternal shares up 6%",
       excerpt: "Sensex and Nifty50 traded modestly higher." };

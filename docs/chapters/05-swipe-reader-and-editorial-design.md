@@ -63,10 +63,14 @@ still does not fit, it is listed rather than clipped.
 
 The gallery puts each PNG in one headline-based topic group, with a separate
 ticker and index directory that can link to the same PNG from several symbols.
-The poster badges use reviewed instrument identities: a source mention is
-neutral unless a ready analysis provides an explicitly labelled possible or
-unclear effect. Indirect candidates are not counted as source mentions.
-Unmatched stories do not get placeholder badges or made-up directions.
+The reader and poster use the same badge decisions, arrow shapes and square,
+glowing badge CSS. Reviewed source mentions and ready direct/indirect
+candidates are deduplicated. A dated, explicitly reported move is distinguished
+from a possible effect, and an indirect candidate is not a source mention.
+IPO issuer labels (for example `OYO IPO` for Oravel Stays) are neutral and
+never pass for a trading symbol. Unmatched stories get no placeholder badge.
+Attached publisher photos remain available from the source; the gallery
+flags them as not cleared rather than copying them into social PNGs.
 
 Social cards always use the dark frosted background, regardless of the
 website's active theme. The material comes from soft background gradients,

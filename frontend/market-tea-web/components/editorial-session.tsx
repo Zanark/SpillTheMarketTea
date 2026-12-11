@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { type Story } from "../lib/news";
-import { reportedMovement } from "../lib/ai-editorial";
+import { badgePath, storyBadges } from "../lib/story-badges";
 
 export function TeaWriter({ story }: { story: Story }) {
   const draft = story.editorial?.editorial?.draft;
@@ -31,36 +31,25 @@ export function TeaWriter({ story }: { story: Story }) {
 }
 
 export function StockBadges({ story }: { story: Story }) {
-  const state = story.editorial;
   const [expanded, setExpanded] = useState(false);
-  const stocks = state?.stocks ?? story.stockMentions ?? [];
-  const impacts = state?.editorial?.draft.impacts ?? [];
-  const analysis = story.marketAnalysis?.analysis;
-  const candidates = analysis?.stocks ?? [];
-  const displayedStocks = [...new Map([...candidates.map(item => item.stock), ...stocks].map(stock => [stock.symbol, stock])).values()];
-  if (!displayedStocks.length) return null;
+  const badges = storyBadges(story);
+  if (!badges.length) return null;
   return <div className="stock-impacts" aria-label="News-related market instruments">
-    <div className="stock-badges">{displayedStocks.map(stock => {
-      const candidate = candidates.find(item => item.stock.symbol === stock.symbol)?.analysis;
-      const impact = candidate ?? impacts.find(item => item.symbol === stock.symbol);
-      const move = candidate?.relationship === "indirect" && !stocks.some(item => item.symbol === stock.symbol) ? null : reportedMovement(story, stock);
-      const direction = move ? `reported-${move.direction}` : impact?.direction ?? "unassessed";
-      const arrow = direction === "reported-up" || direction === "potential-upside" ? "up" : direction === "reported-down" || direction === "potential-downside" ? "down" : "unclear";
-      const label = move ? `Reported ${move.direction === "up" ? "rise" : "fall"} in this story` : `${candidate ? `${candidate.relationship} ` : ""}${direction === "potential-upside" ? "Possible upside" : direction === "potential-downside" ? "Possible downside" : direction === "unclear" ? "Unclear" : "Not assessed"}`;
-      return <button key={stock.symbol} className={`stock-badge impact-${direction}`} onClick={() => setExpanded(!expanded)}
-        data-direction={arrow} data-basis={move ? "reported" : "interpretation"}
-        aria-expanded={expanded} aria-label={`${stock.name}: ${label}. Show impact limitations.`}>
-        <span>{candidate ? stock.symbol : stock.name}</span>
+    <div className="stock-badges">{badges.map(badge => {
+      const direction = badge.movement ? `reported-${badge.movement.direction}` : badge.impact?.direction ?? "unassessed";
+      const label = !badge.movement && badge.candidate ? `${badge.candidate.relationship} ${badge.label}` : badge.label;
+      return <button key={badge.key} className={`stock-badge impact-${direction}`} onClick={() => setExpanded(!expanded)}
+        data-direction={badge.arrow} data-basis={badge.movement ? "reported" : "interpretation"}
+        aria-expanded={expanded} aria-label={`${badge.name}: ${label}. Show impact limitations.`}>
+        <span>{badge.title}</span>
         <svg className="stock-direction" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-          <path fill="currentColor" d={arrow === "up" ? "M6 2 11 10H1Z" : arrow === "down" ? "M1 2H11L6 10Z" : "M2 1 10 6 2 11Z"} />
+          <path fill="currentColor" d={badgePath[badge.arrow]} />
         </svg>
       </button>;
     })}</div>{expanded && <div className="impact-explanation"><p>Arrows show a move reported in this story when explicit; otherwise they show conditional AI interpretation. Neither is a live quote or a promise of the next price move. Grey means unclear or not assessed, never unaffected.</p>
-      {displayedStocks.map(stock => {
-        const candidate = candidates.find(item => item.stock.symbol === stock.symbol)?.analysis;
-        const impact = candidate ?? impacts.find(item => item.symbol === stock.symbol);
-        const move = candidate?.relationship === "indirect" && !stocks.some(item => item.symbol === stock.symbol) ? null : reportedMovement(story, stock);
-        return <p key={stock.symbol}><strong>{stock.name} · {stock.exchange ?? "NSE"} {stock.kind === "index" ? "index " : ""}{stock.symbol}</strong>
+      {badges.map(({ key, code, name, kind, exchange, candidate, impact, movement: move }) => {
+        if (kind === "ipo") return <p key={key}><strong>{name}</strong> — {code} identifies the issuer; it is not a verified trading ticker.</p>;
+        return <p key={key}><strong>{name} · {exchange ?? "NSE"} {kind === "index" ? "index " : ""}{code}</strong>
           {move && <> — Reported {move.direction === "up" ? "rise" : "fall"}: <q>{move.quote}</q>. This is a dated source observation, not a live quote or forecast.</>} — {impact
           ? `${impact.rationale} Condition: ${impact.condition} Horizon: ${impact.horizon}; confidence: ${impact.confidence}.`
           : "Named in the source; no stock-specific assessment is available."}

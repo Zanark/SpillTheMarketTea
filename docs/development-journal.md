@@ -5,6 +5,16 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-11 - An IPO badge is not a ticker
+
+The owner spotted that the OYO report had no badge and asked for the actual
+square glowing treatment on the posters, without smaller text. The reader
+and exporter now share the same badge decisions and visual rules. A known
+issuer named in an IPO headline can be shown even before a ticker is verified;
+it is kept outside the listed-instrument and price-move claims. The attached
+Mint and BusinessLine photographs have source attribution, not cleared social
+reuse rights, so the gallery points to their sources and the PNGs omit them.
+
 ## 2026-12-11 - Keep related uploads together
 
 The next review request was to put related reports next to each other and
