@@ -5,6 +5,13 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-11 - Match the story controls to the masthead
+
+The owner asked for the website's green accents on the buttons. The story
+controls now reuse the masthead green in both themes: Next has the filled
+treatment, while Save, Mark as read and Previous use green outlines. Disabled
+controls keep a neutral treatment. Reading and navigation behavior are unchanged.
+
 ## 2026-12-11 - Audit what a reader can identify without backend analysis
 
 The owner asked whether every affected stock appears in both editions.
