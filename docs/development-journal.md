@@ -5,6 +5,13 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-11 - Give the public reader the same compact badge hierarchy
+
+The owner asked to update the public site after seeing the simplified poster.
+The reader and exporter now share the one-line context. The reader keeps its
+scrollable ticker rail and click-through evidence; browser RSS can surface
+reviewed source identities without depending on the local backend.
+
 ## 2026-12-11 - Keep explanations out of the badge
 
 The corrected jewellery card repeated the same qualifier four times. The

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { type Story } from "../lib/news";
-import { badgePath, storyBadges } from "../lib/story-badges";
+import { badgePath, stockBadgeNote, storyBadges } from "../lib/story-badges";
 
 export function TeaWriter({ story }: { story: Story }) {
   const draft = story.editorial?.editorial?.draft;
@@ -34,8 +34,9 @@ export function StockBadges({ story }: { story: Story }) {
   const [expanded, setExpanded] = useState(false);
   const badges = storyBadges(story);
   if (!badges.length) return null;
+  const note = stockBadgeNote(badges);
   return <div className="stock-impacts" aria-label="News-related market instruments">
-    <div className="stock-badges">{badges.map(badge => {
+    <div className="stock-badge-summary"><div className="stock-badges">{badges.map(badge => {
       const reported = badge.movement || badge.groupMovement;
       const direction = reported ? `reported-${badge.arrow}` : badge.impact?.direction ?? "unassessed";
       const label = !reported && badge.candidate ? `${badge.candidate.relationship} ${badge.label}` : badge.label;
@@ -47,7 +48,8 @@ export function StockBadges({ story }: { story: Story }) {
           <path fill="currentColor" d={badgePath[badge.arrow]} />
         </svg>
       </button>;
-    })}</div>{expanded && <div className="impact-explanation"><p>Arrows show a move reported in this story when explicit; otherwise they show conditional AI interpretation. Neither is a live quote or a promise of the next price move. Grey means unclear or not assessed, never unaffected.</p>
+    })}</div><small className="stock-badge-note" title={note}>{note}</small></div>
+    {expanded && <div className="impact-explanation"><p>Arrows show a move reported in this story when explicit; otherwise they show conditional AI interpretation. Neither is a live quote or a promise of the next price move. Grey means unclear or not assessed, never unaffected.</p>
       {badges.map(({ key, code, name, kind, exchange, candidate, impact, movement: move, groupMovement }) => {
         if (kind === "ipo") return <p key={key}><strong>{name}</strong> — {code} identifies the issuer; it is not a verified trading ticker.</p>;
         return <p key={key}><strong>{name} · {exchange ?? "NSE"} {kind === "index" ? "index " : ""}{code}</strong>

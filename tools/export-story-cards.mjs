@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
-import { badgePath, storyBadges } from "../frontend/market-tea-web/lib/story-badges.ts";
+import { badgePath, stockBadgeNote, storyBadges } from "../frontend/market-tea-web/lib/story-badges.ts";
 
 const width = 1080, height = 1440;
 const limitOf = (value) => /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 20;
@@ -202,9 +202,7 @@ try {
       symbol, kind, mentioned, arrow, label: kind === "ipo" ? "IPO issuer · No verified ticker" :
         movement ? `Reported ${movement.direction === "up" ? "rise" : "fall"}` : label,
     }));
-    const badgeNote = [...new Set(decisions.map(({ kind, movement, groupMovement, arrow }) =>
-      kind === "ipo" ? "IPO issuers" : movement ? "Reported moves" : groupMovement ? "Group decline; individual moves not stated"
-        : arrow === "unclear" ? "No clear direction" : "Possible effects"))].join(" · ");
+    const badgeNote = stockBadgeNote(decisions);
     const conditions = impacts.map(({ stock, analysis }) => ({
       symbol: stock.symbol, direction: analysis.direction, condition: analysis.condition,
     }));

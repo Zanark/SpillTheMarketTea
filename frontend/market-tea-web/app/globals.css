@@ -54,7 +54,9 @@ html{scroll-padding-top:110px}.editorial-shell{display:block;max-width:none}.mas
 .stock-badges{display:flex;flex-wrap:wrap;gap:8px}
 .story-opening{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:68px auto auto auto}
 .story-opening>.stock-impacts{display:contents}
-.story-opening .stock-badges{grid-row:1;min-width:0;height:68px;margin-inline:-5px;padding:9px 5px 21px;flex-wrap:nowrap;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom}
+.story-opening .stock-badge-summary{grid-row:1;min-width:0}
+.stock-badge-note{display:block;color:var(--muted);font-size:12px;line-height:16px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.story-opening .stock-badges{min-width:0;height:48px;margin-inline:-5px;padding:9px 5px 4px;flex-wrap:nowrap;align-items:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom}
 .story-opening .stock-badge{flex:0 0 auto;max-width:none;white-space:nowrap}
 .story-opening>.topic-label{grid-row:2;margin-top:0}
 .story-opening>h2{grid-row:3}
@@ -300,6 +302,7 @@ html[data-theme=light] .depth-preview::after{background:linear-gradient(150deg,r
 @media(max-width:600px){.is-brief .reader-main.swipe-main{padding-inline:16px}}
 @media(max-height:650px){.editorial-shell.is-brief{--masthead-height:64px}.is-brief .masthead.newspaper-masthead{grid-template-rows:minmax(0,1fr)}.is-brief .newspaper-masthead .masthead-brand{grid-row:1;justify-self:start;font-size:clamp(18px,4vw,36px)}.is-brief .newspaper-masthead .masthead-brand>.tea-paper-mark{width:28px;height:36px}.is-brief .masthead-edition{display:none}.is-brief .story-scene{--story-photo-height:min(32dvh,calc(var(--story-photo-width)*var(--story-photo-ratio)))}.is-brief .story-heading{max-height:45%}.is-brief .swipe-main .story-opening h2{font-size:24px}.is-brief .reading-deck .swipe-story{padding:10px 16px}.is-brief .story-opening{grid-template-rows:44px auto auto auto}.is-brief .story-opening .stock-badges{height:44px;padding-block:4px}.is-brief .reading-modes>button{font-size:12px}}
 @media(prefers-reduced-transparency:reduce),(forced-colors:active){.story-backdrop img,.is-brief .story-modes .explanation-panel:not([hidden]){-webkit-mask-image:none;mask-image:none}}
+@media(max-height:650px){.is-brief .story-opening:has(.stock-badge-summary){grid-template-rows:58px auto auto auto}.is-brief .story-opening .stock-badges{height:39px}}
 .reading-actions{display:grid;grid-template-columns:1fr 44px 1fr;align-items:center}
 .reading-actions>button:first-child{justify-self:start}
 .reading-actions>button:last-child{justify-self:end}

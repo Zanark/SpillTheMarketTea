@@ -48,6 +48,12 @@ export function storyBadges(story: Pick<Story, "title" | "excerpt" | "stockMenti
   return [...ipos, ...equities];
 }
 
+export function stockBadgeNote(badges: ReturnType<typeof storyBadges>) {
+  return [...new Set(badges.map(({ kind, movement, groupMovement, arrow, mentioned }) =>
+    kind === "ipo" ? "IPO issuers" : movement ? "Reported moves" : groupMovement ? "Group decline; individual moves not stated"
+      : arrow !== "unclear" ? "Possible effects" : mentioned ? "Source mentions" : "Unclear effects"))].join(" · ");
+}
+
 export function reportedMovement(story: Pick<Story, "title" | "excerpt">, stock: StockMention): { direction: "up" | "down"; quote: string } | null {
   const aliases = [...new Set([stock.name, stock.symbol, ...stock.aliases ?? []])];
   const up = "up|higher|rose|rises?|gained|gains?|rallied|rallies|surged|surges?|jumped|jumps?|climbed|climbs?";

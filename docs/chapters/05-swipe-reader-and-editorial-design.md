@@ -81,7 +81,9 @@ individual 5% move. This is bounded entity matching, not a complete security
 master or a claim about unnamed exposures or the full article.
 On the poster, the chips show only the ticker or issuer label and direction
 arrow. One small line under the group summarizes the badge context; the
-gallery and its caption retain the detailed evidence and conditions.
+gallery and its caption retain the detailed evidence and conditions. The
+reader uses the same summary below its badge rail and keeps the individual
+evidence available on click, including in browser RSS mode without the API.
 IPO issuer labels (for example `OYO IPO` for Oravel Stays) are neutral and
 never pass for a trading symbol. Unmatched stories get no placeholder badge.
 Attached publisher photos remain available from the source; the gallery

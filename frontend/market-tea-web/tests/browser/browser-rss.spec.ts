@@ -98,6 +98,30 @@ test("direct RSS keeps exact-feed union, India filtering and all three non-AI mo
   expect(seen.unexpected).toEqual([]);
 });
 
+test("direct RSS renders compact sourced badges with one note below them", async ({ page }) => {
+  const headline = "Titan, Kalyan Jewellers, PC Jeweller to Lalithaa: Jewellery stocks dip in India";
+  const seen = await routeFeeds(page, feedUrl => feedUrl === RSS_SOURCES[0].url
+    ? xml(item({ title: headline })) : xml(""));
+  await page.setViewportSize({ width: 390, height: 640 });
+  await page.goto("./");
+  const opening = page.locator(".swipe-story .story-opening");
+  await expect(opening.getByRole("heading", { name: headline })).toBeVisible();
+  await expect(opening.locator(".stock-badge")).toHaveCount(4);
+  const note = opening.locator(".stock-badge-note");
+  await expect(note).toHaveText("Group decline; individual moves not stated");
+  const geometry = await opening.evaluate(element => ({
+    railBottom: element.querySelector(".stock-badges")!.getBoundingClientRect().bottom,
+    noteTop: element.querySelector(".stock-badge-note")!.getBoundingClientRect().top,
+    noteBottom: element.querySelector(".stock-badge-note")!.getBoundingClientRect().bottom,
+    headlineTop: element.querySelector("h2")!.getBoundingClientRect().top,
+  }));
+  expect(geometry.noteTop).toBeGreaterThanOrEqual(geometry.railBottom);
+  expect(geometry.noteBottom).toBeLessThan(geometry.headlineTop);
+  await opening.getByRole("button", { name: /^Titan Company:/ }).click();
+  await expect(opening.getByText("The group move does not establish an individual percentage.", { exact: false }).first()).toBeVisible();
+  expect(seen.unexpected).toEqual([]);
+});
+
 test("all eleven direct and converter failures stay explicit and manual XML is not claimed as automatic success", async ({ page }) => {
   const seen = await routeFeeds(page);
   await openEmpty(page);
