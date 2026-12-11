@@ -21,6 +21,8 @@ The owner returned to subtle blur after rejecting dithering. The card opacity
 slider runs from 0% to 100%, with defaults of 60% in dark mode and 45% in light
 mode. A manually selected value persists across themes and reloads. At 0% the
 base tint disappears, but blur and reduced-transparency overrides remain.
+With a photo present, a theme-aware backdrop filter bounds its luminance
+behind the glass to keep text readable without retinting the exposed photo.
 Mode content scrolls natively without visible scrollbar chrome.
 
 Bookmarks, navigation history and durable read state solve different problems.

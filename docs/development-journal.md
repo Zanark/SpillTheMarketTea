@@ -14,6 +14,12 @@ only a manual override; the previous release always saved 60% even when
 untouched, so old 60% entries now follow the theme default. Other saved
 manual values are preserved.
 
+The first Pages verification stopped on the photo contrast check: a lower
+base tint let the darkest light-theme backdrops overpower text. The card now
+adjusts photo luminance only behind the filtered glass, leaving the exposed
+photo and the selected tint unchanged. The contrast regression covers the
+theme defaults and zero tint.
+
 ## 2026-12-11 - Separate the reader button accents
 
 The owner asked for more than one accent and pointed to the Instagram cards'

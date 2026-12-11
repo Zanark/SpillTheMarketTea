@@ -232,9 +232,15 @@ test("active publisher backdrops sit behind unchanged glass cards and retain sou
       expect(colour.behindGlass).toBeGreaterThan(5);
       expect(colour.behindGlass).toBeLessThan(colour.sides[0]);
     }
-    const contrast = await page.locator(".swipe-story").evaluate(glass => {
+    const measureContrast = () => page.locator(".swipe-story").evaluate(glass => {
       const components = (value: string) => value.match(/[\d.]+/g)!.map(Number);
-      const background = components(getComputedStyle(glass).backgroundColor);
+      const style = getComputedStyle(glass);
+      const background = components(style.backgroundColor);
+      const photoExtremes = [0, 255].map(value =>
+        [...style.backdropFilter.matchAll(/(brightness|invert)\(([\d.]+)\)/g)].reduce((channel, [, filter, amount]) => {
+          const factor = Number(amount);
+          return filter === "brightness" ? Math.min(255, channel * factor) : channel * (1 - factor) + (255 - channel) * factor;
+        }, value));
       // Resolve custom colors through CSS: production minifiers may serialize them as hex.
       const swatch = document.createElement("span");
       swatch.style.color = "var(--reader-glint)";
@@ -247,14 +253,23 @@ test("active publisher backdrops sit behind unchanged glass cards and retain sou
       }).reduce((total, value, index) => total + value * [.2126, .7152, .0722][index], 0);
       return [...glass.querySelectorAll("h2,.reading-byline,.reading-byline>span")].flatMap(element => {
         const foreground = luminance(components(getComputedStyle(element).color).slice(0, 3));
-        return [0, 255].flatMap(behind => [0, glint[3]].map(highlight => {
+        return photoExtremes.flatMap(behind => [0, glint[3]].map(highlight => {
           const back = luminance(background.slice(0, 3).map((value, index) =>
             glint[index] * highlight + (value * background[3] + behind * (1 - background[3])) * (1 - highlight)));
           return (Math.max(foreground, back) + .05) / (Math.min(foreground, back) + .05);
         }));
       });
     });
-    expect(Math.min(...contrast)).toBeGreaterThanOrEqual(4.5);
+    expect(Math.min(...await measureContrast())).toBeGreaterThanOrEqual(4.5);
+    const defaultOpacity = await page.evaluate(() => {
+      const style = document.documentElement.style;
+      const previous = style.getPropertyValue("--card-opacity");
+      style.setProperty("--card-opacity", "0");
+      return previous;
+    });
+    await expect(page.locator(".swipe-story")).toHaveCSS("background-color", /rgba\([^)]*, 0\)$/);
+    expect(Math.min(...await measureContrast())).toBeGreaterThanOrEqual(4.5);
+    await page.evaluate(previous => document.documentElement.style.setProperty("--card-opacity", previous), defaultOpacity);
     const beforeMode = requests.get(imageUrl);
     await page.getByRole("tab", { name: "Investor Mode", exact: true }).click();
     await expect(image.getByRole("img")).toHaveCount(1);
