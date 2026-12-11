@@ -53,22 +53,24 @@ if (!candidates.length) throw new Error(`No prepared Tea stories for ${values.da
 
 const template = `<!doctype html><meta charset="utf-8"><style>
 *{box-sizing:border-box}
-body{margin:0;width:1080px;height:1440px;padding:65px 84px;background:#f4f2eb;
-color:#242b25;font-family:"Segoe UI",sans-serif;overflow:hidden}
+body{margin:0;width:1080px;height:1440px;padding:65px 84px;background:
+radial-gradient(ellipse at 92% 63%,#273f39 0%,transparent 47%),
+radial-gradient(ellipse at 8% 0%,#243d35 0%,transparent 55%),#101c19;
+color:#f3e7d0;font-family:"Segoe UI",sans-serif;overflow:hidden}
 header,footer,.label{font:500 19px/1.4 Consolas,monospace;letter-spacing:.12em}
-header,footer{display:flex;justify-content:space-between;align-items:center;color:#41584d}
-header{border-bottom:1px solid #aeb9af;padding-bottom:24px}
+header,footer{display:flex;justify-content:space-between;align-items:center;color:#bdcbbf}
+header{border-bottom:1px solid #bdcbbf44;padding-bottom:24px}
 header img{display:block;width:360px;height:auto}
 main{position:relative;margin-top:95px;overflow-wrap:anywhere}
-.label{color:#286b50;text-transform:uppercase}
+.label{color:#e7c68e;text-transform:uppercase}
 h1{font-size:var(--headline,92px);font-weight:600;line-height:1.02;letter-spacing:-.047em;margin:19px 0 35px;text-wrap:pretty}
-h1 em{display:block;color:#286b50;font-style:italic;font-weight:400}
+h1 em{display:block;color:#cad9c9;font-style:italic;font-weight:400}
 p{font:400 34px/1.35 "Segoe UI","Segoe UI Emoji",sans-serif;margin:13px 0 0}
 section{max-width:755px}
-section::before{content:"";display:block;width:68px;height:2px;background:#286b50;margin:0 0 24px}
+section::before{content:"";display:block;width:68px;height:2px;background:#cda366;margin:0 0 24px}
 aside{margin-top:42px;max-width:680px}
 aside p{font-size:27px}
-footer{position:absolute;bottom:56px;left:84px;right:84px;letter-spacing:.04em;padding-top:18px;border-top:1px solid #aeb9af}
+footer{position:absolute;bottom:56px;left:84px;right:84px;letter-spacing:.04em;padding-top:18px;border-top:1px solid #bdcbbf44}
 footer span:last-child{text-align:right}
 </style><header><img id="wordmark" alt="The Market Tea"><span>INDIA / FRESH BREW</span></header>
 <main><div class="label" id="source"></div><h1></h1><section><div class="label">Spill the Tea / The short pour</div></section><aside hidden><div class="label">Conditional stock effect</div></aside></main>
@@ -102,7 +104,7 @@ try {
     body *{visibility:hidden!important}
     #poster-brand,#poster-brand *{visibility:visible!important}
     #poster-brand{position:fixed;inset:0 auto auto 0;width:max-content;background:transparent;
-      display:block;padding:8px;--header-green:#286b50;--surface:#fffef9;color:#242b25}
+      display:block;padding:8px;--header-green:#84bda4;--surface:#202421;color:#efeee8}
     #poster-brand .masthead-brand{width:max-content;padding:0;color:inherit;text-decoration:none}
   ` });
   const usedFonts = new Set();

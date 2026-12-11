@@ -55,6 +55,10 @@ different loaded cursive `tea` face for each card in a batch. It never fetches
 publisher images or requests generation. Review content and rights before
 sharing; the outputs are not part of Pages.
 
+Social cards always use the dark frosted background, regardless of the
+website's active theme. The material comes from soft background gradients,
+not extra illustrations, a boxed text overlay or publisher imagery.
+
 ## December 10 published baseline: the photograph is behind the unchanged card
 
 Public delivery now includes this shared scene rather than the earlier solid

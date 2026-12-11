@@ -5,6 +5,14 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-11 - Keep the frost, not the artwork
+
+The light paper edition was not the intended direction. The owner clarified
+that social images should always be dark and brought back the earlier soft,
+frosted backdrop. Only the background and contrast palette revert: the
+actual masthead, headline, rewritten Tea and no-extra-illustration rule
+remain. The website's own theme switch is unrelated to the export.
+
 ## 2026-12-11 - Keep the real masthead and give the short Tea a voice
 
 The revised proof still had a made-up monogram. The owner wanted the
