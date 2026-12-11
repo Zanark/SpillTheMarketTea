@@ -11,6 +11,8 @@ The owner asked for more than one accent and pointed to the Instagram cards'
 warm yellow. Save and Previous now use that gold in dark mode and a deeper
 gold in light mode for contrast. Next remains the filled masthead green;
 Mark as read keeps the green outline. No button behavior or badge colors changed.
+The owner then asked to dim both colors. The controls now use muted green
+and gold variants in each theme without changing the masthead or stock badges.
 
 ## 2026-12-11 - Match the story controls to the masthead
 
