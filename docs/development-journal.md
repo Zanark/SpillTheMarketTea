@@ -5,6 +5,17 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-11 - A missing analysis must not hide a named stock
+
+The jewellery selloff card named four companies but showed none. The badge
+union trusted the instruments supplied by an incomplete backend analysis
+or a small source list. Auditing the headline and bounded excerpt uncovered
+the same gap in airline, bank, corporate-action and watchlist stories. The
+reader and exporter now recover reviewed exchange identities independent of
+analysis status and keep group declines distinct from individual moves.
+A previous gallery receipt can also recover ready archive stories rotated
+out of the current feed during a revision.
+
 ## 2026-12-11 - Put the upload path beside the caption
 
 The owner asked for the full path to each PNG in the gallery, so there is no

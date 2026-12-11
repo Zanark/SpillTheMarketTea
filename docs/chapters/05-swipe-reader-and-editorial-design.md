@@ -62,6 +62,10 @@ upload dialog. Preview and download links remain relative; if you move the
 folder, they still work together but the displayed paths show the export location. A compact layout
 can fit longer copy or move the stock condition to the caption; if the card
 still does not fit, it is listed rather than clipped.
+When revising an existing gallery, pass `--include-receipt` with the previous
+same-date receipt to also retrieve completed cards that aged out of the
+current feed. A failed lookup or an ineligible original is reported rather
+than silently dropping the story.
 
 The gallery puts each PNG in one headline-based topic group, with a separate
 ticker and index directory that can link to the same PNG from several symbols.
@@ -69,6 +73,12 @@ The reader and poster use the same badge decisions, arrow shapes and square,
 glowing badge CSS. Reviewed source mentions and ready direct/indirect
 candidates are deduplicated. A dated, explicitly reported move is distinguished
 from a possible effect, and an indirect candidate is not a source mention.
+Reviewed aliases from the NSE equity and SME directories and BSE security
+records also match the source headline and excerpt when analysis is absent.
+For example, the jewellery selloff names Titan, Kalyan Jewellers, PC Jeweller
+and Lalithaa. Each badge indicates the reported group decline, not an
+individual 5% move. This is bounded entity matching, not a complete security
+master or a claim about unnamed exposures or the full article.
 IPO issuer labels (for example `OYO IPO` for Oravel Stays) are neutral and
 never pass for a trading symbol. Unmatched stories get no placeholder badge.
 Attached publisher photos remain available from the source; the gallery

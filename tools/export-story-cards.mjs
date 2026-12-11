@@ -19,6 +19,7 @@ const { values } = parseArgs({ options: {
   headline: { type: "string" },
   "short-pour": { type: "string" },
   all: { type: "boolean" },
+  "include-receipt": { type: "string" },
 } });
 if (!/^\d{4}-\d{2}-\d{2}$/.test(values.date)
   || !Number.isFinite(Date.parse(values.date))
@@ -33,14 +34,37 @@ if (values["short-pour"] !== undefined && (!values.story || !values["short-pour"
   throw new Error("A reviewed --short-pour (up to 320 characters) requires the exact --story URL.");
 }
 if (values.all && values.story) throw new Error("--all exports the whole date; omit --story.");
+if (values["include-receipt"] && !values.all) throw new Error("--include-receipt requires --all.");
 
 const output = resolve(".local", "story-cards", new Date().toISOString().replaceAll(":", "-"));
-const response = await fetch("http://127.0.0.1:5100/api/v1/stories", {
-  signal: AbortSignal.timeout(15_000), redirect: "error",
-});
-if (!response.ok) throw new Error(`Local stories API returned HTTP ${response.status}.`);
-const feed = await response.json();
-if (!Array.isArray(feed.articles)) throw new Error("Local stories API returned no article list.");
+async function readStories(path) {
+  const response = await fetch(`http://127.0.0.1:5100/api/v1/stories${path}`, {
+    signal: AbortSignal.timeout(15_000), redirect: "error",
+  });
+  if (!response.ok) throw new Error(`Local stories API returned HTTP ${response.status} for ${path || "current feed"}.`);
+  const result = await response.json();
+  if (!Array.isArray(result.articles)) throw new Error("Local stories API returned no article list.");
+  return result;
+}
+const feed = await readStories("");
+const previouslyExported = new Set();
+if (values["include-receipt"]) {
+  const previous = JSON.parse(await readFile(values["include-receipt"], "utf8"));
+  if (previous.date !== values.date || !Array.isArray(previous.exported)) {
+    throw new Error("The included receipt must be for the same publication date.");
+  }
+  const current = new Set(feed.articles.map(({ url }) => url));
+  for (const { url } of previous.exported) {
+    if (typeof url !== "string" || !url.startsWith("https://")) throw new Error("Invalid source URL in the included receipt.");
+    if (previouslyExported.has(url)) continue;
+    previouslyExported.add(url);
+    if (current.has(url)) continue;
+    const archived = await readStories(`/lookup?${new URLSearchParams({ url })}`);
+    const original = archived.articles.find(article => article.url === url);
+    if (!original) throw new Error(`The archive did not return ${url}.`);
+    feed.articles.push(original);
+  }
+}
 const candidates = feed.articles.filter((article) => {
   const receipt = article.editorial?.editorial;
   return (!values.story || article.url === values.story)
@@ -53,6 +77,10 @@ const candidates = feed.articles.filter((article) => {
     && receipt.draft?.tea?.length && receipt.draft.tea.every((beat) => typeof beat.text === "string" && beat.text.trim());
 });
 if (!candidates.length) throw new Error(`No prepared Tea stories for ${values.date} IST; no cards created.`);
+const eligibleUrls = new Set(candidates.map(({ url }) => url));
+for (const url of previouslyExported) {
+  if (!eligibleUrls.has(url)) throw new Error(`A previously exported story is no longer eligible: ${url}.`);
+}
 const notReady = values.all ? feed.articles.filter((article) =>
   Number.isFinite(Date.parse(article.publishedAt)) && dateInIndia.format(new Date(article.publishedAt)) === values.date
   && !candidates.includes(article)

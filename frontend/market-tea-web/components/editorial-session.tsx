@@ -36,10 +36,11 @@ export function StockBadges({ story }: { story: Story }) {
   if (!badges.length) return null;
   return <div className="stock-impacts" aria-label="News-related market instruments">
     <div className="stock-badges">{badges.map(badge => {
-      const direction = badge.movement ? `reported-${badge.movement.direction}` : badge.impact?.direction ?? "unassessed";
-      const label = !badge.movement && badge.candidate ? `${badge.candidate.relationship} ${badge.label}` : badge.label;
+      const reported = badge.movement || badge.groupMovement;
+      const direction = reported ? `reported-${badge.arrow}` : badge.impact?.direction ?? "unassessed";
+      const label = !reported && badge.candidate ? `${badge.candidate.relationship} ${badge.label}` : badge.label;
       return <button key={badge.key} className={`stock-badge impact-${direction}`} onClick={() => setExpanded(!expanded)}
-        data-direction={badge.arrow} data-basis={badge.movement ? "reported" : "interpretation"}
+        data-direction={badge.arrow} data-basis={reported ? "reported" : "interpretation"}
         aria-expanded={expanded} aria-label={`${badge.name}: ${label}. Show impact limitations.`}>
         <span>{badge.title}</span>
         <svg className="stock-direction" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
@@ -47,10 +48,11 @@ export function StockBadges({ story }: { story: Story }) {
         </svg>
       </button>;
     })}</div>{expanded && <div className="impact-explanation"><p>Arrows show a move reported in this story when explicit; otherwise they show conditional AI interpretation. Neither is a live quote or a promise of the next price move. Grey means unclear or not assessed, never unaffected.</p>
-      {badges.map(({ key, code, name, kind, exchange, candidate, impact, movement: move }) => {
+      {badges.map(({ key, code, name, kind, exchange, candidate, impact, movement: move, groupMovement }) => {
         if (kind === "ipo") return <p key={key}><strong>{name}</strong> — {code} identifies the issuer; it is not a verified trading ticker.</p>;
         return <p key={key}><strong>{name} · {exchange ?? "NSE"} {kind === "index" ? "index " : ""}{code}</strong>
-          {move && <> — Reported {move.direction === "up" ? "rise" : "fall"}: <q>{move.quote}</q>. This is a dated source observation, not a live quote or forecast.</>} — {impact
+          {move && <> — Reported {move.direction === "up" ? "rise" : "fall"}: <q>{move.quote}</q>. This is a dated source observation, not a live quote or forecast.</>}
+          {!move && groupMovement && <> — Reported group decline: <q>{groupMovement}</q>. The group move does not establish an individual percentage.</>} — {impact
           ? `${impact.rationale} Condition: ${impact.condition} Horizon: ${impact.horizon}; confidence: ${impact.confidence}.`
           : "Named in the source; no stock-specific assessment is available."}
           {candidate && <> {candidate.relationship} · {candidate.channel}. Countercase: {candidate.counterCase} Business context is AI background, not separately verified; no supplier/partner relationship is implied.</>}</p>;

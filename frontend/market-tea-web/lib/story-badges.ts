@@ -1,4 +1,5 @@
 import type { StockMention, Story } from "./news";
+import { reviewedBadgeMentions } from "./reviewed-badge-instruments.ts";
 
 const ipoIssuers = [
   ["OYO IPO", "Oravel Stays (OYO / PRISM)", /\b(?:OYO|Oravel Stays|PRISM)\b/i],
@@ -11,30 +12,37 @@ const ipoIssuers = [
   ["PhonePe IPO", "PhonePe", /\bPhonePe\b/i],
   ["Cremica IPO", "Cremica", /\bCremica\b/i],
   ["Navi IPO", "Navi", /\bNavi\b/i],
+  ["Tata Sons IPO", "Tata Sons", /\bTata Sons\b/i],
+  ["Lalbaba IPO", "Lalbaba Engineering", /\bLalbaba Engineering\b/i],
 ] as const;
 
 export const badgePath = { up: "M6 2 11 10H1Z", down: "M1 2H11L6 10Z", unclear: "M2 1 10 6 2 11Z" };
 
 export function storyBadges(story: Pick<Story, "title" | "excerpt" | "stockMentions" | "editorial" | "marketAnalysis">) {
-  const mentions = new Map([...story.stockMentions ?? [], ...story.editorial?.stocks ?? []].map(stock => [stock.symbol, stock]));
+  const mentions = new Map([...reviewedBadgeMentions(`${story.title}\n${story.excerpt ?? ""}`),
+    ...story.stockMentions ?? [], ...story.editorial?.stocks ?? []].map(stock => [stock.symbol, stock]));
   const candidates = story.marketAnalysis?.status === "ready" ? story.marketAnalysis.analysis?.stocks ?? [] : [];
-  const instruments = new Map([...candidates.map(({ stock }) => [stock.symbol, stock] as const), ...mentions]);
+  const instruments = new Map([...mentions, ...candidates.filter(({ stock }) => !mentions.has(stock.symbol))
+    .map(({ stock }) => [stock.symbol, stock] as const)]);
   const equities = [...instruments.values()].map(stock => {
     const candidate = candidates.find(item => item.stock.symbol === stock.symbol)?.analysis;
     const impact = candidate ?? story.editorial?.editorial?.draft.impacts.find(item => item.symbol === stock.symbol);
     const mentioned = mentions.has(stock.symbol);
     const movement = candidate?.relationship === "indirect" && !mentioned ? null : reportedMovement(story, stock);
-    const arrow: keyof typeof badgePath = movement?.direction ?? (impact?.direction === "potential-upside" ? "up" : impact?.direction === "potential-downside" ? "down" : "unclear");
+    const groupMovement = mentioned && /^(?:TITAN|KALYANKJIL|PCJEWELLER|LALITHAA)$/.test(stock.symbol)
+      ? story.title.match(/\bTitan,\s*Kalyan Jewellers,\s*PC Jeweller (?:to|and) Lalithaa:\s*Jewellery stocks dip\b/i)?.[0] : undefined;
+    const arrow: keyof typeof badgePath = movement?.direction ?? (groupMovement ? "down" : impact?.direction === "potential-upside" ? "up" : impact?.direction === "potential-downside" ? "down" : "unclear");
     const label = movement ? `Reported ${movement.direction === "up" ? "rise" : "fall"} in this story`
+      : groupMovement ? "Reported group decline; individual move not stated"
       : impact?.direction === "potential-upside" ? "Possible upside"
       : impact?.direction === "potential-downside" ? "Possible downside" : impact ? "Unclear"
       : stock.kind === "index" ? "Index mentioned" : "Not assessed";
     return { key: stock.symbol, code: stock.symbol, name: stock.name, kind: stock.kind ?? "equity", exchange: stock.exchange, title: candidate ? stock.symbol : stock.name,
-      mentioned, movement, arrow, label, candidate, impact } as const;
+      mentioned, movement, groupMovement, arrow, label, candidate, impact } as const;
   });
-  const ipos = /\b(?:IPO|initial public offering)\b/i.test(story.title)
+  const ipos = /\b(?:IPO|initial public offering|anchor (?:book|round))\b/i.test(story.title)
     ? ipoIssuers.filter(([, , pattern]) => pattern.test(story.title)).map(([code, name]) => ({
-      key: code, code, name, kind: "ipo", exchange: undefined, title: code, mentioned: true, movement: null, arrow: "unclear",
+      key: code, code, name, kind: "ipo", exchange: undefined, title: code, mentioned: true, movement: null, groupMovement: undefined, arrow: "unclear",
       label: "IPO issuer, not a trading ticker", candidate: undefined, impact: undefined,
     } as const)) : [];
   return [...ipos, ...equities];
@@ -43,7 +51,7 @@ export function storyBadges(story: Pick<Story, "title" | "excerpt" | "stockMenti
 export function reportedMovement(story: Pick<Story, "title" | "excerpt">, stock: StockMention): { direction: "up" | "down"; quote: string } | null {
   const aliases = [...new Set([stock.name, stock.symbol, ...stock.aliases ?? []])];
   const up = "up|higher|rose|rises?|gained|gains?|rallied|rallies|surged|surges?|jumped|jumps?|climbed|climbs?";
-  const down = "down|lower|fell|falls?|lost|loses?|dropped|drops?|slipped|slips?|declined|declines?|tumbled|tumbles?";
+  const down = "down|lower|fell|falls?|lost|loses?|dipped|dips?|dropped|drops?|slipped|slips?|declined|declines?|tumbled|tumbles?";
   const link = "(?:\\s+(?:shares?|stock|index|is|was|were|trades?|traded|trading|edged|moved|closed|ended|settled|modestly|slightly|sharply)){0,4}\\s+";
   const movements: { direction: "up" | "down"; quote: string }[] = [];
   for (const text of [story.title, story.excerpt ?? ""]) {

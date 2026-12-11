@@ -10,6 +10,17 @@ const article = { title: "Test company earnings", url: "https://example.com/a", 
 
 describe("reported instrument badges", () => {
   const eternal = { symbol: "ETERNAL", name: "ETERNAL" };
+  it("finds all four named jewellers without market analysis and does not assign individual moves", () => {
+    const badges = storyBadges({ title: "Titan, Kalyan Jewellers, PC Jeweller to Lalithaa: Jewellery stocks dip up to 5%; buy or wait?" });
+    expect(badges.map(badge => [badge.code, badge.arrow, badge.mentioned, badge.movement])).toEqual(
+      ["TITAN", "KALYANKJIL", "PCJEWELLER", "LALITHAA"].map(code => [code, "down", true, null]));
+    expect(badges.every(badge => badge.label.includes("individual move not stated"))).toBe(true);
+  });
+  it("uses excerpt mentions and distinguishes similar company names", () => {
+    const story = { title: "Tata Motors to hike commercial vehicle prices", excerpt: "SpiceJet and SBI Mutual Fund were also mentioned." };
+    expect(storyBadges(story).map(badge => [badge.code, badge.exchange])).toEqual([["TMCV", "NSE"], ["SPICEJET", "BSE"]]);
+    expect(storyBadges({ title: "Tata Motors Passenger Vehicles update" }).some(badge => badge.code === "TMCV")).toBe(false);
+  });
   it("uses neutral issuer badges for named IPOs without inventing trading tickers", () => {
     const badges = storyBadges({ title: "PRISM (Oravel Stays) and Atomberg Technologies IPO anchor books" });
     expect(badges.map(({ code, kind, movement }) => ({ code, kind, movement }))).toEqual([
