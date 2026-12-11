@@ -17,8 +17,11 @@ outside click closes the menu without consuming that click.
 Save, Mark as read, Previous and Next remain in a viewport-fixed dock. Count,
 Undo and Share sit outside the card. The card overlaps about one third of the
 image; the composition moves up without pushing the image beyond the viewport.
-The owner returned to subtle blur after rejecting dithering, and chose 60%
-default opacity. Mode content scrolls natively without visible scrollbar chrome.
+The owner returned to subtle blur after rejecting dithering. The card opacity
+slider runs from 0% to 100%, with defaults of 60% in dark mode and 45% in light
+mode. A manually selected value persists across themes and reloads. At 0% the
+base tint disappears, but blur and reduced-transparency overrides remain.
+Mode content scrolls natively without visible scrollbar chrome.
 
 Bookmarks, navigation history and durable read state solve different problems.
 `lib/reading-library.ts` holds separate IndexedDB records for prepared and

@@ -26,6 +26,7 @@ type TeaState = {
 };
 const TeaContext = createContext<TeaState | null>(null);
 const STORAGE_KEY = "market-tea.reader.v1";
+const CARD_OPACITY_DEFAULT = { dark: 60, light: 45 };
 
 export function TeaProvider({ children }: { children: React.ReactNode }) {
   const [feed, setFeed] = useState<NewsFeed | null>(null);
@@ -38,7 +39,8 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
   const [readerQuery, setReaderQuery] = useState("");
   const [readerTopic, setReaderTopic] = useState<Topic | undefined>();
   const [depthView, setDepthView] = useState(false);
-  const [glassOpacity, setGlassOpacity] = useState(60);
+  const [opacityOverride, setGlassOpacity] = useState<number>();
+  const glassOpacity = opacityOverride ?? CARD_OPACITY_DEFAULT[theme];
   const [library, setLibrary] = useState<Story[]>([]);
   const [readStories, setReadStories] = useState<string[]>([]);
   const [libraryReady, setLibraryReady] = useState(false);
@@ -144,14 +146,19 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
           || ("market" in value && value.market !== "IN" && value.market !== "US")
           || ("depthView" in value && typeof value.depthView !== "boolean")
           || ("glassOpacity" in value && (typeof value.glassOpacity !== "number"
-            || !Number.isInteger(value.glassOpacity) || value.glassOpacity < 35 || value.glassOpacity > 100))
+            || !Number.isInteger(value.glassOpacity) || value.glassOpacity < 0 || value.glassOpacity > 100))
           || ("selectedFeed" in value && value.selectedFeed !== "all"
             && !RSS_SOURCES.some(source => source.url === value.selectedFeed))) throw new Error("Invalid saved preferences");
         setSaved([...new Set<string>(value.saved)]);
         setTheme(value.theme);
         if ("depthView" in value && typeof value.depthView === "boolean") setDepthView(value.depthView);
         if ("glassOpacity" in value && typeof value.glassOpacity === "number"
-          && "glassOpacityVersion" in value && value.glassOpacityVersion === 2) setGlassOpacity(value.glassOpacity);
+          && "glassOpacityVersion" in value
+          && (value.glassOpacityVersion === 3
+            // Version 2 saved the 60% default even when the slider was untouched.
+            || (value.glassOpacityVersion === 2 && value.glassOpacity !== CARD_OPACITY_DEFAULT.dark))) {
+          setGlassOpacity(value.glassOpacity);
+        }
         if ("selectedFeed" in value && typeof value.selectedFeed === "string") setSelectedFeed(value.selectedFeed);
         if ("market" in value && (value.market === "IN" || value.market === "US")) {
           marketRef.current = value.market;
@@ -238,9 +245,9 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.dataset.theme = theme;
     document.documentElement.style.setProperty("--card-opacity", String(glassOpacity / 100));
     if (!ready || storageError) return;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved, theme, market, selectedFeed, depthView, glassOpacity, glassOpacityVersion: 2 })); }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved, theme, market, selectedFeed, depthView, glassOpacity: opacityOverride, glassOpacityVersion: 3 })); }
     catch { setStorageError("Browser storage could not save your choices. This visit still works; reload may lose them."); }
-  }, [saved, theme, market, selectedFeed, depthView, glassOpacity, ready, storageError]);
+  }, [saved, theme, market, selectedFeed, depthView, glassOpacity, opacityOverride, ready, storageError]);
 
   const setMarket = (next: "IN" | "US") => {
     marketRef.current = next;
@@ -274,7 +281,7 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
       return false;
     }
     const next = [...saved, id];
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved: next, theme, market, selectedFeed, depthView, glassOpacity, glassOpacityVersion: 2 })); }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ saved: next, theme, market, selectedFeed, depthView, glassOpacity: opacityOverride, glassOpacityVersion: 3 })); }
     catch {
       setStorageError("Browser storage could not save this story. Your reading position has not changed.");
       return false;

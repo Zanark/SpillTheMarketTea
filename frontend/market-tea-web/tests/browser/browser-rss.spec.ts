@@ -305,24 +305,45 @@ test("share copies attributed original-source content and exposes a manual copy 
   await expect(page.getByRole("button", { name: "Share story", exact: true })).toBeFocused();
 });
 
-test("card-opacity tuning persists without resetting the story and reduced transparency wins", async ({ page }) => {
+test("card opacity defaults by theme and persists a zero override without disabling accessibility", async ({ page }) => {
   await routeFeeds(page, feedUrl => feedUrl === RSS_SOURCES[0].url ? xml() : xml(""));
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("./");
-  await page.getByLabel("Open menu", { exact: true }).click();
+  await openMenu(page);
   const slider = page.getByRole("slider", { name: "Card opacity", exact: true });
-  await slider.focus();
-  await page.keyboard.press("End");
-  for (let i = 0; i < 35; i++) await page.keyboard.press("ArrowLeft");
-  await expect(slider).toHaveValue("65");
-  await expect(page.locator(".swipe-story")).toHaveCSS("background-color", "rgba(0, 0, 0, 0.65)");
+  const card = page.locator(".swipe-story");
+  await expect(slider).toHaveValue("60");
+  await expect(card).toHaveCSS("background-color", "rgba(0, 0, 0, 0.6)");
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await openMenu(page);
+  await expect(slider).toHaveValue("45");
+  await expect(card).toHaveCSS("background-color", "rgba(255, 254, 249, 0.45)");
+  await slider.press("End");
+  await expect(slider).toHaveValue("100");
+  await slider.press("Home");
+  await expect(slider).toHaveValue("0");
+  await expect(card).toHaveCSS("background-color", "rgba(255, 254, 249, 0)");
   await page.reload();
-  await page.getByLabel("Open menu", { exact: true }).click();
-  await expect(slider).toHaveValue("65");
-  await page.getByLabel("Open menu", { exact: true }).click();
-  await expect(page.locator(".swipe-story h2")).toHaveText(title);
+  await openMenu(page);
+  await expect(slider).toHaveValue("0");
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  await openMenu(page);
+  await expect(slider).toHaveValue("0");
+  await expect(card.locator("h2")).toHaveText(title);
   await page.emulateMedia({ forcedColors: "active" });
-  await expect(page.locator(".swipe-story")).toHaveCSS("backdrop-filter", "none");
+  await expect(card).toHaveCSS("backdrop-filter", "none");
 });
+
+for (const [stored, expected] of [[60, 45], [72, 72]]) {
+  test(`migrates legacy ${stored}% card opacity to ${expected}% in light mode`, async ({ page }) => {
+    await routeFeeds(page, feedUrl => feedUrl === RSS_SOURCES[0].url ? xml() : xml(""));
+    await page.addInitScript(glassOpacity => localStorage.setItem("market-tea.reader.v1",
+      JSON.stringify({ saved: [], theme: "light", glassOpacity, glassOpacityVersion: 2 })), stored);
+    await page.goto("./");
+    await openMenu(page);
+    await expect(page.getByRole("slider", { name: "Card opacity", exact: true })).toHaveValue(String(expected));
+  });
+}
 
 test("viewport dock stays visible through photos, stories, modes, orientation and zoom-sized reflow", async ({ page }) => {
   const imageUrl = "https://www.livemint.com/lm-img/isolated-viewport-photo.png";

@@ -84,7 +84,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <section className="section-menu-group section-menu-settings" aria-label="Reading preferences">
               <p className="section-menu-heading">Reading preferences</p>
               <label className="glass-opacity"><span>Card opacity <output>{glassOpacity}%</output></span>
-                <input aria-label="Card opacity" type="range" min="35" max="100" step="1" value={glassOpacity}
+                <input aria-label="Card opacity" type="range" min="0" max="100" step="1" value={glassOpacity}
                   onChange={event => setGlassOpacity(Number(event.target.value))} />
                 <small>Lower is more transparent. Reduced-transparency settings override this control.</small>
               </label>

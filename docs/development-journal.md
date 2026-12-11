@@ -5,6 +5,15 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-11 - Set a separate default card opacity for each theme
+
+The owner asked to extend the opacity slider down to zero and set the
+displayed defaults to 60% in dark mode and 45% in light mode. Zero removes
+the base tint without disabling blur or accessibility overrides. We store
+only a manual override; the previous release always saved 60% even when
+untouched, so old 60% entries now follow the theme default. Other saved
+manual values are preserved.
+
 ## 2026-12-11 - Separate the reader button accents
 
 The owner asked for more than one accent and pointed to the Instagram cards'
