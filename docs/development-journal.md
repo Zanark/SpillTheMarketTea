@@ -5,6 +5,13 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-11 - Separate the reader button accents
+
+The owner asked for more than one accent and pointed to the Instagram cards'
+warm yellow. Save and Previous now use that gold in dark mode and a deeper
+gold in light mode for contrast. Next remains the filled masthead green;
+Mark as read keeps the green outline. No button behavior or badge colors changed.
+
 ## 2026-12-11 - Match the story controls to the masthead
 
 The owner asked for the website's green accents on the buttons. The story
