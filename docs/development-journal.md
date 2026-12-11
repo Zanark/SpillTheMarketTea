@@ -5,6 +5,15 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-11 - Put the whole Fresh Brew in one upload folder
+
+The owner asked for every available story card and its caption in a single
+local review gallery, to upload manually. The exporter now renders an
+entire Indian publication date and keeps the PNGs beside one offline HTML
+page. Longer stories get a compact layout before being skipped; stock copy
+that does not fit remains in the full caption. The gallery surfaces
+unavailable stories instead of dressing them up as finished posts.
+
 ## 2026-12-11 - Keep the frost, not the artwork
 
 The light paper edition was not the intended direction. The owner clarified

@@ -51,9 +51,15 @@ reviewed rewrite for that same exact URL; it never replaces the full Tea in
 the caption. Use an emoji when it clarifies the story, not as decoration.
 The local website must also be running. The exporter captures its actual
 masthead, preserving Times New Roman for the fixed lettering and freezing a
-different loaded cursive `tea` face for each card in a batch. It never fetches
-publisher images or requests generation. Review content and rights before
+different loaded cursive `tea` face for each card until all 30 have been used.
+It never fetches publisher images or requests generation. Review content and rights before
 sharing; the outputs are not part of Pages.
+
+For the full review batch, add `--all` instead of `--limit`. Open `index.html`
+in the output folder for side-by-side PNGs, copyable full captions, source links
+and omitted-story reasons. Keep the HTML next to the images. A compact layout
+can fit longer copy or move the stock condition to the caption; if the card
+still does not fit, it is listed rather than clipped.
 
 Social cards always use the dark frosted background, regardless of the
 website's active theme. The material comes from soft background gradients,
