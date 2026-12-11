@@ -268,7 +268,7 @@ function StoryDeck({ stories, depthView }: { stories: Story[]; depthView: boolea
         style={{ transform: `rotateY(${-offset * CAROUSEL_STEP}deg) translateZ(var(--carousel-radius))` }}>
       <article ref={offset === 0 ? surface : undefined} className={`carousel-face ${offset === 0 ? "swipe-story" : "depth-preview"}`}
         data-side={offset < 0 ? "previous" : offset > 0 ? "next" : undefined} data-distance={Math.abs(offset)}
-        data-story-id={item.id} tabIndex={offset === 0 ? 0 : undefined}
+        data-story-id={item.id} data-published-at={item.publishedAt} tabIndex={offset === 0 ? 0 : undefined}
         aria-label={offset === 0 ? "Scrollable news story" : undefined} aria-hidden={offset !== 0 || undefined} inert={offset !== 0}
         onPointerDown={offset === 0 ? pointerDown : undefined} onPointerMove={offset === 0 ? pointerMove : undefined}
         onPointerUp={offset === 0 ? pointerUp : undefined}
@@ -332,6 +332,7 @@ export function SwipeReader() {
   return <main id="main-content" className="reader-main swipe-main" data-depth={depthView}>
     <h1 className="sr-only">The Brief</h1>
     <h2 className="sr-only">What&apos;s brewing</h2>
+    {feed?.overlayUnavailable && <p role="status">Published write-ups could not be verified. Showing the original RSS view.</p>}
     {loading ? <div className="deck-empty"><h2>Opening the reading desk.</h2><p>{browserOnly ? "Requesting reviewed RSS feeds in your browser: direct first, then a disclosed rss2json conversion if browser access fails." : "Loading completed stories and their source receipts."}</p></div> : stories.length > 0 ? <StoryDeck key={`${feed!.receivedAt}:${selectedFeed}:${query}:${topic ?? ""}`} stories={stories} depthView={depthView} /> : <div className="deck-empty"><p className="story-count">0 stories shown</p><h2>{error ? "No news available right now." : browserOnly ? "No matching browser RSS stories." : "No matching prepared stories."}</h2><p>{browserOnly ? "Open Browser RSS sources & XML import for individual publisher/converter errors, cached-copy provenance and a manual file alternative. No invented or replacement stories are shown. Try another feed, search or topic if records were admitted." : error ? "The source request failed. We will not fill this space with fictional stories or old observations labelled live." : selectedReceipt?.status === "ok"
       ? "This RSS feed was retrieved successfully, but no completed Tea matches this channel and your current filters. Feed availability and story readiness are different checks."
       : "Only stories with completed Tea appear here. Try another feed, search or topic; new stories are prepared before publication."}</p>{feed?.preparation && <p>{feed.preparation.pending} pending and {feed.preparation.failed} failed in the current source window across all feeds, not a count for this selected channel.</p>}{feed?.preparation?.lastError && <p role="alert">{feed.preparation.lastError.message}</p>}<Link href="/learn/">Read a concept in Learn <ArrowUpRight size={16} /></Link><Link href="/markets/">Market data status <ArrowUpRight size={16} /></Link></div>}

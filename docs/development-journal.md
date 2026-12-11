@@ -5,6 +5,15 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-12 - Give the comparison a reviewed publication path
+
+The comparison alone could not change Pages. The new overlay keeps publisher
+RSS as the primary source and attaches approved original Tea, ELI5 and
+Investor notes only when the current URL, timestamp and source digest match.
+Private review candidates and approval digests stay outside Git. The publish
+path reruns the live match before creating the public bundle; it does not copy
+quotes, publisher images, source text or the local archive.
+
 ## 2026-12-11 - Compare prepared stories with the public RSS edition
 
 The owner asked to keep unmatched stories as normal RSS while making local

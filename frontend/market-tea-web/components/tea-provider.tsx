@@ -7,6 +7,7 @@ import { RSS_SOURCES } from "../lib/rss-sources";
 import { browserRssFeed, fetchBrowserRss, readPersonalRss, snapshotReceipt, writePersonalRss } from "../lib/browser-rss";
 import { parseRss, RSS_MAX_BYTES, type RssSnapshot } from "../lib/rss-parser";
 import { mergeLibrary, readLibrary, retainStories } from "../lib/reading-library";
+import { publicTeaFor } from "../lib/public-tea";
 
 type TeaState = {
   feed: NewsFeed | null; loading: boolean; error: string | null; refresh: () => void;
@@ -85,7 +86,7 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
     // A previous response must never appear to be a newly refreshed feed.
     if (!browserOnly && !quiet) setFeed(null);
     const timer = setTimeout(() => active.abort(), browserOnly ? 45_000 : 20_000);
-    const request = browserOnly ? fetchBrowserRss(active.signal, snapshots.current).then(result => {
+    const request = browserOnly ? fetchBrowserRss(active.signal, snapshots.current).then(async result => {
       if (!mounted.current || controller.current !== active) return result.feed;
       const current = new Set(result.snapshots.map(snapshot => snapshot.feedUrl));
       const copies = snapshots.current.filter(snapshot => !current.has(snapshot.feedUrl)).filter(snapshot => {
@@ -95,7 +96,16 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
       storedFeeds.current = new Set([...copies.map(snapshot => snapshot.feedUrl),
         ...(result.feed.feeds ?? []).filter(receipt => receipt.status === "stored").map(receipt => receipt.url)]);
       persistContent(snapshots.current);
-      return browserRssFeed(snapshots.current, result.feed.feeds ?? [], Date.now(), storedFeeds.current);
+      const received = Date.now();
+      const publicFeed = browserRssFeed(snapshots.current, result.feed.feeds ?? [], received, storedFeeds.current);
+      try {
+        const overlays = await Promise.all(publicFeed.stories.map(story => publicTeaFor(story, received)));
+        publicFeed.stories = publicFeed.stories.map((story, index) => overlays[index] ? { ...story, publicTea: overlays[index] } : story);
+      } catch (failure) {
+        console.warn("Published editorial could not be verified; showing publisher RSS.", failure);
+        publicFeed.overlayUnavailable = true;
+      }
+      return publicFeed;
     }) : fetchFeed(active.signal);
     request.then(result => {
       if (mounted.current && controller.current === active) {

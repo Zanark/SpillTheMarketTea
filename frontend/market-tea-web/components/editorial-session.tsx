@@ -10,6 +10,8 @@ export function TeaWriter({ story }: { story: Story }) {
   if (story.browserRss) {
     return <section className="story-explanation tea-narrative" aria-label="Spill the Tea">
       <h3>Spill the Tea</h3>
+      {story.publicTea && <><p className="editorial-context-label">Market Tea · Reviewed AI-assisted write-up</p>
+        {story.publicTea.tea.map((text, index) => <p className={index === 0 ? "tea-hook" : "tea-story"} key={index}>{text}</p>)}</>}
       <p className="editorial-context-label">{story.publisher ?? story.domain} · Original feed</p>
       {story.excerpt && <p className="tea-story publisher-feed-text">{story.excerpt}</p>}
       <a className="original-report" href={story.url} target="_blank" rel="noreferrer">Read the original report <ArrowUpRight size={17} /></a>
@@ -90,6 +92,9 @@ export function MarketImpactSummary({ story }: { story: Story }) {
 export function AiReceipt({ story }: { story: Story }) {
   const state = story.editorial;
   const entry = state?.editorial;
+  if (story.publicTea) return <section className="ai-receipt"><h4>Published Market Tea editorial</h4>
+    <p>Prepared {new Date(story.publicTea.generatedAt).toLocaleString("en-IN")}. AI-assisted interpretation, reviewed for publication, not independently verified reporting or investment advice. No inference runs on this site.</p>
+  </section>;
   if (story.browserRss) return <section className="ai-receipt">
     <h4>Browser RSS context, not prepared AI</h4>
     <p>No AI writer or market-impact service is requested in this static mode. Tea displays the supplied publisher RSS excerpt without a generated opening; ELI5 uses original illustrative analogies. These are not verified article summaries or stock assessments.</p>

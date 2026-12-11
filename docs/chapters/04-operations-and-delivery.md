@@ -515,8 +515,16 @@ local Tea/ELI5 draft as available. An upstream refusal or change can affect what
 is visible in that snapshot. The checker outputs counts and links, not source
 text, model drafts or a deployable artifact.
 
-Pages already parses RSS but does not ingest local editorial. Any future
-overlay needs a publication review separate from preparation, plus a client
-join that preserves browser RSS whenever a record is absent, changed, expired
-or unapproved. Keep public editorial provenance distinct from publisher RSS;
-do not ship the local archive or add a runtime model dependency.
+The public release starts with an empty overlay. `--review` writes a private
+candidate list; `--stage public-tea-approved.json` rechecks the deployed
+Brief and emits only entries approved by exact digest. The public bundle
+contains URLs, publication/generation times, source hashes and original
+write-ups, not copied RSS, evidence quotations or local archives. Publish
+through the normal `main` verification workflow and verify the live site.
+
+The browser joins on URL, publication time and SHA-256 of URL/title/excerpt.
+It preserves ordinary RSS if the overlay is absent, changed, expired or
+unapproved, and won't attach overlays to personal XML or retained stories.
+The publication window is bounded by the existing 72-hour RSS window; the
+footprint of a published Git blob remains public after the reader stops
+displaying it. No model or local API runs on Pages.

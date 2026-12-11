@@ -2,6 +2,7 @@ import { RSS_CATALOG_URL, RSS_SOURCES, rssSource, type RssInput } from "./rss-so
 import { classifyEvent } from "./editorial";
 import { parseEditorial, type EditorialState } from "./ai-editorial";
 import { MarketAnalysisParseError, parseMarketAnalysis, type MarketAnalysisState } from "./market-analysis";
+import type { PublicTea } from "./public-tea";
 
 export type Topic = "Economy" | "Companies" | "Markets";
 export type StockMention = { symbol: string; name: string; aliases?: string[]; kind?: "equity" | "index"; exchange?: "NSE" | "BSE" };
@@ -45,6 +46,7 @@ export type Story = {
   stockMentions?: StockMention[];
   editorial?: EditorialState;
   marketAnalysis?: MarketAnalysisState;
+  publicTea?: PublicTea;
   topic: Topic;
   conceptId: string;
   matchedTerms: string[];
@@ -57,6 +59,7 @@ export type NewsFeed = {
   market?: "IN";
   marketExcluded?: number;
   mode?: "browser-rss";
+  overlayUnavailable?: boolean;
   feeds?: { name: string; url: string; status: "ok" | "unavailable" | "stored"; error: string | null;
     input?: RssInput; observedAt?: string; directError?: string }[];
   skipped: number;

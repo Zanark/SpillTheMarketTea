@@ -7,7 +7,7 @@
 [Docs](docs/README.md) ·
 [Roadmap](TODO/00_INDEX.todo)
 
-**Two editions, one reading desk.** GitHub Pages reads reviewed publisher RSS in your browser and links to the original reports. It does not run Copilot or include prepared local stories. The local edition uses the .NET API for Copilot-prepared Spill the Tea, ELI5, and Investor Mode when available.
+**Two editions, one reading desk.** GitHub Pages reads publisher RSS in your browser and can show separately reviewed Market Tea write-ups for exact source matches. It does not run Copilot. The local edition uses the .NET API for Copilot-prepared Spill the Tea, ELI5, and Investor Mode when available.
 
 On the Brief, swipe right to advance or left to save and advance. The fixed dock also offers Previous, Next, Save, and Mark as read. Open the masthead menu for feed selection, refresh, search, topic filters, source status, and card opacity. Saved stories and read state stay in the current browser.
 
