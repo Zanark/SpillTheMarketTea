@@ -5,6 +5,15 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-11 - Keep related uploads together
+
+The next review request was to put related reports next to each other and
+show the stocks on the actual images. Headline-based sections group repeat
+coverage such as SpiceJet, the KG gas settlement and the Atomberg IPO without
+merging publishers' reports. A ticker directory cross-links the original
+cards instead of duplicating them. On the posters, the badges distinguish
+source mentions from conditional interpretations; none is a live price move.
+
 ## 2026-12-11 - Put the whole Fresh Brew in one upload folder
 
 The owner asked for every available story card and its caption in a single

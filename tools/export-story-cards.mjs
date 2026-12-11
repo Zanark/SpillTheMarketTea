@@ -57,6 +57,56 @@ const notReady = values.all ? feed.articles.filter((article) =>
   && !candidates.includes(article)
 ).map(({ title, url, editorial }) => ({ title, url, reason: `No eligible prepared Tea (${editorial?.status ?? "unavailable"}).` })) : [];
 
+const topicRules = [
+  ["Reliance / KG gas settlement", /\b(?:kg[-\s]?d6|kg basin|gas migration dispute)\b/i],
+  ["Tata Sons / listing dispute", /\b(?:tata sons|tata dispute)\b/i],
+  ["SpiceJet / airline operations", /\bspicejet\b/i],
+  ["Atomberg IPO", /\batomberg\b/i],
+  ["Svatantra Microfin IPO", /\bsvatantra microfin\b/i],
+  ["OYO / Oravel IPO", /\b(?:oyo|oravel stays)\b/i],
+  ["Gold, silver and jewellery", /\b(?:gold|silver|jewellery|jewellers?|mcx)\b/i],
+  ["India / Czech trade", /\bczech\b/i],
+  ["India / UK trade", /\b(?:india[- ]uk|scotch whisky)\b/i],
+  ["Rupee and currencies", /\b(?:rupee|forex)\b/i],
+  ["Dividends, splits and bonuses", /\b(?:dividends?|stock split|bonus record dates?)\b/i],
+  ["IPOs and share offerings", /\b(?:ipos?|anchor book|anchor round|ofs)\b/i],
+  ["Market indices and daily moves", /\b(?:sensex|nifty(?: 50)?)\b/i],
+  ["Funds and investing", /\b(?:mutual funds?|brokerages?|block deals?|stocks to (?:buy|watch))\b/i],
+  ["Trade, energy and supply chains", /\b(?:trade|freight|energy|crude|oil|imports?|exports?)\b/i],
+  ["Banking, savings and payments", /\b(?:banks?|term deposits?|lending|payments)\b/i],
+  ["Economy, jobs and inflation", /\b(?:inflation|jobs|growth forecast|pay commission|consumption|salary|wage)\b/i],
+  ["Technology and chips", /\b(?:chips?|ai|telcos?|it stocks|cto)\b/i],
+];
+function groupStory(article) {
+  const topic = topicRules.find(([, pattern]) => pattern.test(article.title))?.[0];
+  if (topic) return topic;
+  const named = (article.editorial.stocks ?? article.stockMentions ?? []).find((stock) => stock.kind !== "index");
+  return named ? `${named.symbol} / company news` : "Other stories";
+}
+if (values.all) {
+  const groupOrder = [...topicRules.map(([label]) => label), "Other stories"];
+  const rank = (label) => label === "Other stories" ? groupOrder.length
+    : groupOrder.includes(label) ? groupOrder.indexOf(label) : groupOrder.length - 1;
+  candidates.sort((a, b) => {
+    const first = groupStory(a), second = groupStory(b);
+    return rank(first) - rank(second) || first.localeCompare(second);
+  });
+}
+
+function stockBadges(article, impacts) {
+  const stocks = new Map();
+  for (const stock of [...(article.stockMentions ?? []), ...(article.editorial.stocks ?? [])]) {
+    stocks.set(stock.symbol, { symbol: stock.symbol, kind: stock.kind, mentioned: true, tone: "neutral",
+      label: stock.kind === "index" ? "Index mentioned" : "Mentioned" });
+  }
+  for (const { stock, analysis } of impacts) {
+    const tone = analysis.direction === "potential-upside" ? "up" : analysis.direction === "potential-downside" ? "down" : "neutral";
+    const effect = tone === "up" ? "Possible upside" : tone === "down" ? "Possible downside" : "Unclear effect";
+    stocks.set(stock.symbol, { symbol: stock.symbol, kind: stock.kind, mentioned: stocks.has(stock.symbol), tone, label: effect });
+  }
+  return [...stocks.values()];
+}
+
 const template = `<!doctype html><meta charset="utf-8"><style>
 *{box-sizing:border-box}
 body{margin:0;width:1080px;height:1440px;padding:65px 84px;background:
@@ -71,6 +121,13 @@ main{position:relative;margin-top:95px;overflow-wrap:anywhere}
 .label{color:#e7c68e;text-transform:uppercase}
 h1{font:400 var(--headline,92px)/1.02 "Times New Roman",Times,serif;letter-spacing:-.045em;margin:19px 0 35px;text-wrap:pretty}
 h1 em{display:block;color:#cad9c9;font-style:italic;font-weight:400}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:-11px 0 29px}
+.badges[hidden]{display:none}
+.badge{border:1px solid #667d72;border-radius:999px;background:#1f332c;color:#d4dfd6;
+  font:500 23px/1.2 "Segoe UI",sans-serif;padding:7px 12px}
+.badge b{margin-right:7px;letter-spacing:.035em}
+.badge.up{color:#bce5cb;border-color:#789d85}
+.badge.down{color:#f3bfae;border-color:#aa7e70}
 p{font:400 34px/1.35 "Segoe UI","Segoe UI Emoji",sans-serif;margin:13px 0 0;text-align:justify}
 section{max-width:755px}
 section::before{content:"";display:block;width:68px;height:2px;background:#cda366;margin:0 0 24px}
@@ -84,7 +141,7 @@ footer span:last-child{text-align:right}
 .compact aside{margin-top:28px}
 .compact aside p{font-size:25px}
 </style><header><img id="wordmark" alt="The Market Tea"><span>INDIA / FRESH BREW</span></header>
-<main><div class="label" id="source"></div><h1></h1><section><div class="label">Spill the Tea / The short pour</div></section><aside hidden><div class="label">Conditional stock effect</div></aside></main>
+<main><div class="label" id="source"></div><h1></h1><div class="badges" aria-label="Related instruments" hidden></div><section><div class="label">Spill the Tea / The short pour</div></section><aside hidden><div class="label">Conditional stock effect</div></aside></main>
 <footer><span>EDUCATIONAL / NOT INVESTMENT ADVICE</span><span>FULL TEA &amp; SOURCE IN CAPTION</span></footer>`;
 
 const browser = await chromium.launch({ channel: values.channel });
@@ -125,6 +182,7 @@ try {
     if (!values.all && exported.length >= Number(values.limit)) break;
     const receipt = article.editorial.editorial;
     const impacts = article.marketAnalysis?.status === "ready" ? article.marketAnalysis.analysis?.stocks ?? [] : [];
+    const badges = stockBadges(article, impacts);
     const conditions = impacts.map(({ stock, analysis }) => ({
       symbol: stock.symbol, direction: analysis.direction, condition: analysis.condition,
     }));
@@ -155,7 +213,7 @@ try {
       img.src = `data:image/png;base64,${png}`;
       await img.decode();
     }, mastheads.get(teaFont));
-    const placement = await page.evaluate(({ title, source, summary, condition, batch }) => {
+    const placement = await page.evaluate(({ title, source, summary, condition, badges, batch }) => {
       const heading = document.querySelector("h1");
       const [lead, ...accent] = title.split(/\r?\n/);
       heading.textContent = lead;
@@ -165,6 +223,16 @@ try {
         heading.append(emphasis);
       }
       document.querySelector("#source").textContent = source;
+      const strip = document.querySelector(".badges");
+      for (const { symbol, tone, label } of badges) {
+        const chip = document.createElement("span");
+        chip.className = `badge ${tone}`;
+        const name = document.createElement("b");
+        name.textContent = symbol;
+        chip.append(name, label);
+        strip.append(chip);
+      }
+      strip.hidden = !badges.length;
       function append(parent, text) {
         const paragraph = document.createElement("p");
         paragraph.textContent = text;
@@ -197,7 +265,7 @@ try {
       }
       return null;
     }, { title, source: `${article.publisher} / ${displayDate.format(new Date(article.publishedAt))} IST`,
-      summary, condition: conditions[0], batch: values.all });
+      summary, condition: conditions[0], badges, batch: values.all });
     if (!placement) {
       skipped.push({ title: article.title, url: article.url, reason: "The headline or short pour exceeds the poster layout. A reviewed brief headline may fit." });
       continue;
@@ -220,7 +288,7 @@ try {
     exported.push({ file, caption: values.all ? `index.html#${file.replace(".png", "")}` : caption, placement,
       posterHeadline: title, shortPour: summary, teaFont, title: article.title, url: article.url, publisher: article.publisher,
       publishedAt: article.publishedAt, model: receipt.model, generatedAt: receipt.generatedAt,
-      marketAnalysisStatus: article.marketAnalysis?.status ?? "unavailable", conditions });
+      marketAnalysisStatus: article.marketAnalysis?.status ?? "unavailable", group: groupStory(article), badges, conditions });
   }
 } finally {
   await browser.close();
@@ -230,30 +298,45 @@ if (!exported.length) throw new Error(`All ${skipped.length} eligible stories ex
 if (values.all) {
   const escape = (text) => String(text ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-  const items = exported.map(({ file, posterHeadline, url, publisher, marketAnalysisStatus }, index) => {
+  const groups = new Map(), stocks = new Map();
+  exported.forEach(({ file, posterHeadline, url, publisher, marketAnalysisStatus, group, badges }, index) => {
     const caption = captions[index];
-    return `<article id="${file.replace(".png", "")}"><a href="${file}" download><img src="${file}" width="1080" height="1440"
-      loading="lazy" alt="${escape(posterHeadline)}"></a><div><h2>${index + 1}. ${escape(posterHeadline)}</h2>
+    const id = file.replace(".png", "");
+    for (const badge of badges) {
+      if (!stocks.has(badge.symbol)) stocks.set(badge.symbol, []);
+      stocks.get(badge.symbol).push(`<li><a href="#${id}">${index + 1}. ${escape(posterHeadline)}</a>
+        <small>${escape(badge.mentioned ? "Source mention" : "Analysis only")} · ${escape(badge.label)}</small></li>`);
+    }
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(`<article id="${id}"><a href="${file}" download><img src="${file}" width="1080" height="1440"
+      loading="lazy" alt="${escape(posterHeadline)}"></a><div><h3>${index + 1}. ${escape(posterHeadline)}</h3>
       <p><a href="${escape(url)}">${escape(publisher)} source</a> · Stock analysis: ${escape(marketAnalysisStatus)}</p>
+      ${badges.length ? `<p>${badges.map(({ symbol, label }) => `${escape(symbol)} · ${escape(label)}`).join(" / ")}</p>` : ""}
       <label>Full caption<textarea readonly rows="14">${escape(caption)}</textarea></label>
       <button type="button">Copy caption</button> <a href="${file}" download>Download PNG</a>
-      <small role="status">${[...caption].length > 2200 ? "Over 2,200 characters; shorten before posting." : ""}</small></div></article>`;
+      <small role="status">${[...caption].length > 2200 ? "Over 2,200 characters; shorten before posting." : ""}</small></div></article>`);
   });
   const omissions = [...skipped, ...notReady];
   await writeFile(join(output, "index.html"), `<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Market Tea Instagram | ${values.date}</title>
 <style>
 *{box-sizing:border-box}body{max-width:1100px;margin:auto;padding:24px;color:#f3e7d0;background:#101c19;font:16px/1.5 system-ui}
-a{color:#a8d1b9}h1,h2{font-family:"Times New Roman",serif}article{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);
-gap:24px;border-top:1px solid #536a60;padding:24px 0}article h2{margin-top:0}img{display:block;width:100%;height:auto}
+a{color:#a8d1b9}h1,h2,h3{font-family:"Times New Roman",serif}article{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+gap:24px;border-top:1px solid #536a60;padding:24px 0}article h3{margin-top:0}img{display:block;width:100%;height:auto}
+nav ul{display:flex;flex-wrap:wrap;gap:8px 24px;padding-left:22px}details{margin:12px 0}section h2{margin-top:40px}
 textarea{display:block;width:100%;margin:6px 0 12px;padding:12px;background:#1a2c26;color:inherit;font:inherit;resize:vertical;min-height:110px}
 button{font:inherit;padding:6px 12px;margin-right:8px;cursor:pointer}small{display:block;margin-top:8px}
 @media(max-width:680px){article{grid-template-columns:1fr}}
 </style><h1>Market Tea Instagram · ${values.date} IST</h1>
 <p>${exported.length} cards · ${omissions.length} not exported. Local review only: review the copy and source rights before posting.</p>
+<nav aria-label="Topics"><h2>Topics</h2><ul>${[...groups].map(([label, cards], i) =>
+    `<li><a href="#group-${i}">${escape(label)} (${cards.length})</a></li>`).join("")}</ul></nav>
+<details><summary>Browse by stock or index (${stocks.size})</summary>${[...stocks].sort(([a], [b]) => a.localeCompare(b))
+    .map(([symbol, links]) => `<details><summary>${escape(symbol)} (${links.length})</summary><ul>${links.join("")}</ul></details>`).join("")}</details>
+<p>Badges show mentions or conditional effects, not live moves. A story may appear under several stocks in the index, but has only one PNG.</p>
 ${omissions.length ? `<details><summary>Stories not exported</summary><ul>${omissions.map(({ title, reason }) =>
     `<li>${escape(title)} — ${escape(reason)}</li>`).join("")}</ul></details>` : ""}
-${items.join("\n")}
+${[...groups].map(([label, cards], i) => `<section id="group-${i}"><h2>${escape(label)} (${cards.length})</h2>${cards.join("\n")}</section>`).join("\n")}
 <script>document.addEventListener("click", async event => {
   if (!(event.target instanceof HTMLButtonElement)) return;
   const box = event.target.parentElement;

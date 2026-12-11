@@ -61,6 +61,13 @@ and omitted-story reasons. Keep the HTML next to the images. A compact layout
 can fit longer copy or move the stock condition to the caption; if the card
 still does not fit, it is listed rather than clipped.
 
+The gallery puts each PNG in one headline-based topic group, with a separate
+ticker and index directory that can link to the same PNG from several symbols.
+The poster badges use reviewed instrument identities: a source mention is
+neutral unless a ready analysis provides an explicitly labelled possible or
+unclear effect. Indirect candidates are not counted as source mentions.
+Unmatched stories do not get placeholder badges or made-up directions.
+
 Social cards always use the dark frosted background, regardless of the
 website's active theme. The material comes from soft background gradients,
 not extra illustrations, a boxed text overlay or publisher imagery.
