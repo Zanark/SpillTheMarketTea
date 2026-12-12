@@ -5,6 +5,13 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-12 - Make the README showcase fill the reading column
+
+The phone demo was capped at 390 pixels while the other demos relied on their
+intrinsic widths. The README now gives the banner and all six demos the same
+content-column width, without changing the original assets or their aspect
+ratios. It also links the four Market Tea workflows in the shared skill library.
+
 ## 2026-12-12 - Give the comparison a reviewed publication path
 
 The comparison alone could not change Pages. The new overlay keeps publisher
