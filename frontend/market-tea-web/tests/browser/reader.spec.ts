@@ -869,7 +869,11 @@ test("navbar sunrise and sunset animate continuously, survive rapid changes and 
   await expect(toggle).not.toHaveAttribute("data-motion", "sunset");
   await expect(page.locator("html")).not.toHaveAttribute("data-theme-motion");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  expect(await orbit.evaluate(element => getComputedStyle(element).transform)).toBe("matrix(-1, 0, 0, -1, 0, 0)");
+  await expect.poll(() => orbit.evaluate(element => {
+    const matrix = new DOMMatrixReadOnly(getComputedStyle(element).transform);
+    return Math.max(Math.abs(matrix.a + 1), Math.abs(matrix.b), Math.abs(matrix.c),
+      Math.abs(matrix.d + 1), Math.abs(matrix.e), Math.abs(matrix.f));
+  })).toBeLessThan(1e-6);
   await toggle.click();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("market-tea.reader.v1")!).theme)).toBe("light");
   await page.reload();

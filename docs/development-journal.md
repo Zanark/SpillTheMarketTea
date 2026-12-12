@@ -5,6 +5,14 @@
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 
+## 2026-12-12 - A stock story clears review but hits a browser test
+
+The first reviewed overlay pairs the SpiceJet trading-suspension story with
+its existing local write-up. Pages run 48964453998 stopped before deployment:
+Chromium serialized the final theme rotation with a tiny floating-point
+residual, while the test required a literal zero. The assertion now checks
+all six matrix coefficients numerically against the same final rotation.
+
 ## 2026-12-12 - Make the README showcase fill the reading column
 
 The phone demo was capped at 390 pixels while the other demos relied on their
