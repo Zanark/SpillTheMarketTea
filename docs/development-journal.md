@@ -2,6 +2,16 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-17 - Put the Tea on the poster, not just in the caption
+
+The Gadkari story made the mismatch easy to see: the reader showed the
+three-paragraph Spill the Tea version, but the poster took its copy from
+the reported-event field. The caption already had the right text. The
+exporter now sends the same prepared paragraphs to both places. The new
+Gadkari card keeps the three paragraphs and their emoji, with the stock
+condition moved to the caption to make room. If the full copy still cannot
+fit, the exporter reports the omission rather than quietly using a summary.
+
 ## 2026-12-17 - Give every Instagram card its own grain
 
 The dark-green gradient unified the cards, but without texture variation

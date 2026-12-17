@@ -1,5 +1,10 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-17 | Put the reader's full Spill the Tea on Instagram cards
+Action: Render the prepared Tea paragraphs in both image and caption by default. Allow compact layout before omitting an overlong card; prioritize the Tea over the optional condition.
+Evidence: Re-exported the Gadkari story. The rendered poster includes all three paragraphs and the source badge; the receipt and caption match the prepared reader payload verbatim.
+Limits: New private draft only; older cards and reviewed book/journal editions were not overwritten, and nothing was posted to Instagram.
+
 2026-12-17 | Vary the Instagram poster grain
 Action: Keep the green base and text design, but layer seeded grayscale noise behind the copy. Draw seeds per card rather than tying the texture to a story URL.
 Evidence: Three prepared-story PNGs and a second export of the first story show different background pixels in three regions. The visual proof includes full cards and grain at export scale.

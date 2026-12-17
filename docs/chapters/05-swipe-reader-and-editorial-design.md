@@ -39,11 +39,12 @@ ties, so hydrating a copy cannot reorder equally dated fresh stories.
 
 The first 3:4 layout boxed the full Tea under the headline. After the owner
 rejected that density and showed DeepSeaFoam's cover and numbered slides,
-the export separated the poster from its caption. The 1080 x 1440 poster
-uses the ready editorial's reported beat and a compact headline without
-extra illustrations; the caption retains every Tea paragraph, the original
-headline, the source link and any ready conditional stock effects. The
-poster can show the first ready condition. An unavailable analysis does not
+the export separated the poster from its caption. The owner later clarified
+that the 1080 x 1440 poster should carry the actual Spill the Tea version.
+It now uses all the prepared Tea paragraphs in reader order, without
+rewriting or truncating them. The caption repeats the Tea and includes the
+original headline, source link and any ready conditional stock effects. The
+poster can show the first ready condition if it fits after the Tea. An unavailable analysis does not
 mean a stock is unaffected: the receipt preserves its status and the image
 does not substitute an effect.
 
@@ -54,9 +55,10 @@ folder with up to three cards by default, captions and a `receipt.json`.
 accepts 1 through 20. For one exact `--story` URL, provide an optional
 human-reviewed `--headline` (line break before the italic line). Otherwise
 the publisher title is used verbatim. Oversized copy is skipped instead of
-clipped or squeezed past the type-size limit. `--short-pour` is an optional,
-reviewed rewrite for that same exact URL; it never replaces the full Tea in
-the caption. Use an emoji when it clarifies the story, not as decoration.
+clipped or squeezed past the type-size limit. The receipt records the exact
+poster paragraphs in `posterTea`. `--short-pour` explicitly requests shorter,
+reviewed copy for that same exact URL; it never replaces the full Tea in
+the caption. Prepared emojis are retained as part of the text.
 The local website must also be running. The exporter captures its actual
 masthead, preserving Times New Roman for the fixed lettering and freezing a
 different loaded cursive `tea` face for each card until all 30 have been used.
@@ -71,9 +73,10 @@ For the full review batch, add `--all` instead of `--limit`. Open `index.html`
 in the output folder for side-by-side PNGs, copyable full captions, source links
 and omitted-story reasons. Each card displays the full local PNG path for the
 upload dialog. Preview and download links remain relative; if you move the
-folder, they still work together but the displayed paths show the export location. A compact layout
-can fit longer copy or move the stock condition to the caption; if the card
-still does not fit, it is listed rather than clipped.
+folder, they still work together but the displayed paths show the export location.
+In both preview and full-date exports, the compact layout can fit longer copy
+or move the stock condition to the caption; if the full Tea still does not fit,
+the exporter reports the omission rather than silently switching to a summary.
 When revising an existing gallery, pass `--include-receipt` with the previous
 same-date receipt to also retrieve completed cards that aged out of the
 current feed. A failed lookup or an ineligible original is reported rather

@@ -73,7 +73,6 @@ const candidates = feed.articles.filter((article) => {
     && article.publishedAt && Number.isFinite(Date.parse(article.publishedAt))
     && dateInIndia.format(new Date(article.publishedAt)) === values.date
     && article.editorial?.status === "ready" && receipt?.model?.startsWith("github-copilot/")
-    && receipt.draft?.happened?.basis === "reported" && receipt.draft.happened.text?.trim()
     && receipt.draft?.tea?.length && receipt.draft.tea.every((beat) => typeof beat.text === "string" && beat.text.trim());
 });
 if (!candidates.length) throw new Error(`No prepared Tea stories for ${values.date} IST; no cards created.`);
@@ -146,8 +145,10 @@ ${badgeCss}
 .badges .stock-direction{width:19px;height:19px;flex-basis:19px}
 .badge-note{display:block;color:#bdcbbf;font:500 19px/1.4 "Segoe UI",sans-serif;margin-top:8px;white-space:nowrap}
 p{font:400 34px/1.35 "Segoe UI","Segoe UI Emoji",sans-serif;margin:13px 0 0;text-align:justify}
-section{max-width:755px}
+section{max-width:100%}
 section::before{content:"";display:block;width:68px;height:2px;background:#cda366;margin:0 0 24px}
+.tea-copy p{text-align:left}
+.tea-copy p:first-of-type{font-weight:600}
 aside{margin-top:42px;max-width:680px}
 aside p{font-size:27px}
 footer{position:absolute;bottom:56px;left:84px;right:84px;letter-spacing:.04em;padding-top:18px;border-top:1px solid #bdcbbf44}
@@ -158,7 +159,7 @@ footer span:last-child{text-align:right}
 .compact aside{margin-top:28px}
 .compact aside p{font-size:25px}
 </style><header><img id="wordmark" alt="The Market Tea"><span>INDIA / FRESH BREW</span></header>
-<main><div class="label" id="source"></div><h1></h1><div class="badge-block" hidden><div class="badges" aria-label="Related instruments"></div><small class="badge-note"></small></div><section><div class="label">Spill the Tea / The short pour</div></section><aside hidden><div class="label">Conditional stock effect</div></aside></main>
+<main><div class="label" id="source"></div><h1></h1><div class="badge-block" hidden><div class="badges" aria-label="Related instruments"></div><small class="badge-note"></small></div><section><div class="label"></div></section><aside hidden><div class="label">Conditional stock effect</div></aside></main>
 <footer><span>EDUCATIONAL / NOT INVESTMENT ADVICE</span><span>FULL TEA &amp; SOURCE IN CAPTION</span></footer>`;
 
 const browser = await chromium.launch({ channel: values.channel });
@@ -211,7 +212,9 @@ try {
     }));
     await page.setContent(template);
     const title = values.headline?.trim() ?? article.title;
-    const summary = values["short-pour"]?.trim() ?? receipt.draft.happened.text;
+    const tea = receipt.draft.tea.map((beat) => beat.text);
+    const shortPour = values["short-pour"]?.trim();
+    const posterTea = shortPour ? [shortPour] : tea;
     const offset = createHash("sha256").update(article.url).digest().readUInt32BE() % catalog.length;
     if (usedFonts.size === catalog.length) usedFonts.clear();
     const teaFont = [...catalog.slice(offset), ...catalog.slice(0, offset)].find((family) => !usedFonts.has(family));
@@ -236,7 +239,7 @@ try {
       img.src = `data:image/png;base64,${png}`;
       await img.decode();
     }, mastheads.get(teaFont));
-    const placement = await page.evaluate(({ title, source, summary, condition, badges, badgeNote, badgePath, batch }) => {
+    const placement = await page.evaluate(({ title, source, paragraphs, shortPour, condition, badges, badgeNote, badgePath }) => {
       const heading = document.querySelector("h1");
       const [lead, ...accent] = title.split(/\r?\n/);
       heading.textContent = lead;
@@ -277,7 +280,10 @@ try {
         paragraph.textContent = text;
         parent.append(paragraph);
       }
-      append(document.querySelector("section"), summary);
+      const copy = document.querySelector("section");
+      copy.classList.toggle("tea-copy", !shortPour);
+      copy.querySelector(".label").textContent = shortPour ? "Spill the Tea / The short pour" : "Spill the Tea";
+      for (const paragraph of paragraphs) append(copy, paragraph);
       const aside = document.querySelector("aside");
       if (condition) {
         aside.hidden = false;
@@ -295,7 +301,6 @@ try {
         return false;
       }
       if (fits(94, 58, 3.25, 80)) return "standard";
-      if (!batch) return null;
       document.body.classList.add("compact");
       if (fits(76, 52, 5.15, 54)) return "compact";
       if (condition) {
@@ -304,9 +309,9 @@ try {
       }
       return null;
     }, { title, source: `${article.publisher} / ${displayDate.format(new Date(article.publishedAt))} IST`,
-      summary, condition: conditions[0], badges, badgeNote, badgePath, batch: values.all });
+      paragraphs: posterTea, shortPour: Boolean(shortPour), condition: conditions[0], badges, badgeNote, badgePath });
     if (!placement) {
-      skipped.push({ title: article.title, url: article.url, reason: "The headline or short pour exceeds the poster layout. A reviewed brief headline may fit." });
+      skipped.push({ title: article.title, url: article.url, reason: "The headline or Spill the Tea text exceeds the poster layout. A reviewed shorter headline may fit." });
       continue;
     }
     if (!exported.length) await mkdir(output, { recursive: true });
@@ -331,7 +336,7 @@ try {
     usedFonts.add(teaFont);
     const captionText = [
       title.replace(/\s+/g, " "),
-      ...receipt.draft.tea.map((beat) => beat.text),
+      ...tea,
       ...conditions.map(({ symbol, direction, condition }) => `${symbol} · ${direction.replaceAll("-", " ")} — ${condition}`),
       `Original headline (${article.publisher}): ${article.title}`,
       `Source: ${article.url}`,
@@ -340,7 +345,7 @@ try {
     if (values.all) captions.push(captionText);
     else await writeFile(join(output, caption), captionText + "\n", { flag: "wx" });
     exported.push({ file, caption: values.all ? `index.html#${file.replace(".png", "")}` : caption, placement,
-      posterHeadline: title, shortPour: summary, teaFont, grainSeed, title: article.title, url: article.url, publisher: article.publisher,
+      posterHeadline: title, posterTea, shortPour, teaFont, grainSeed, title: article.title, url: article.url, publisher: article.publisher,
       publishedAt: article.publishedAt, model: receipt.model, generatedAt: receipt.generatedAt,
       marketAnalysisStatus: article.marketAnalysis?.status ?? "unavailable", group: groupStory(article), badges, badgeNote, conditions,
       publisherPhoto: article.image?.url ? "not cleared for reuse" : "not attached" });
