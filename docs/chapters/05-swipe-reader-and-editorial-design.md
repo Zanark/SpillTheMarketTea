@@ -5,6 +5,10 @@
 > on Pages; physical-device/human acceptance remains a separate gate.
 > Written December 8; updated December 17, 2026. No human usability or visual acceptance is claimed.
 
+For the current implementation, read [chapter 9's website glass reference](09-website-glass-ui.md).
+It pins the cascade, parameters and test boundaries. The dated sections below
+preserve the decisions and experiments that led there.
+
 ## December 11 candidate: move the controls, not the reading
 
 The toolbar used to compete with the image before the first line of the story.

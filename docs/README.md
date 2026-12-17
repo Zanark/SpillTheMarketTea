@@ -11,8 +11,9 @@ qualification. It does not imply the complete handbook is implemented.
 6. [RSS source research and selectable coverage](chapters/06-rss-sources.md)
 7. [Deterministic editorial engine and evidence gates](chapters/07-editorial-engine.md)
 8. [Grounded AI boundary and standalone local host](chapters/08-grounded-ai-and-native-host.md)
-9. [Development journal](development-journal.md)
-10. [Architecture reviews](architecture-reviews.md)
+9. [Website frosted glass, typography and spacing](chapters/09-website-glass-ui.md)
+10. [Development journal](development-journal.md)
+11. [Architecture reviews](architecture-reviews.md)
 
 The supplied *The Market Tea Product, Design and Architecture Handbook*, v1.0,
 is the working specification. It is not redistributed in this repository.

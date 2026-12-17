@@ -2,6 +2,18 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-17 - Explain the glass from the website backward
+
+The owner liked the glass but wanted the implementation recoverable from the
+project documentation before revising its teaching thread. A blur number
+alone would have taught the wrong thing. The photo owns the fades, the
+card owns tint and backdrop contrast, and fixed controls own their space.
+The new [website UI chapter](chapters/09-website-glass-ui.md) follows that
+division, pins the exact source, and separates the current one-third overlap
+and internal panel scroll from the earlier midpoint and sticky-detector
+experiments. This is source maintenance, not a new deployment or reviewed
+rendered edition.
+
 ## 2026-12-17 - Give the Instagram footer half the room
 
 The footer still advertised text already available in the caption. The
