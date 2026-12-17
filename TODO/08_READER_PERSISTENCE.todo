@@ -18,11 +18,13 @@ Acceptance criteria:
 - No telemetry or account dependency is introduced.
 - Browser-local MVP evidence does not mark future auth/PWA complete.
 - A retained record is labelled as an earlier personal copy. A refresh with
-  changed membership or failed sources never silently discards unread records or
-  passes them off as newly fetched. Storage failures remain explicit.
+  changed membership or failed sources never discards unexpired unread records or
+  passes them off as newly fetched. Copies older than 14 days are removed, with
+  saved original URLs preserved. Storage failures remain explicit.
 Completion evidence: Validated versioned market/feed/theme and200-link local shelf implemented with backward-compatible preferences. Bounded API metadata archive supports saved-detail reopening with original receipts; missing/evicted/out-of-scope records retain original links. Isolated reopen/corruption tests and browser archived-detail regression pass; actual Save/detail/reload/API lookup exercised. Selected RSS survives synchronous save-before-next and reload. Navbar theme persists without replaying sunrise at hydration. Full reset/account/consent/offline requirements remain open.
 Completion log:
 - 2026-12-08: Defined local-first slice and separate future persistence gates.
 - 2026-12-08: Corrected capacity warning that disabled later persistence; saved unknown links explicitly not reverified.
 - 2026-12-08: Added1,000-record/five-MB local metadata archive behind IStoryArchive. It is not PostgreSQL, account sync, backup or indefinite bookmark retention.
 - 2026-12-08: Persisted selected RSS with default all for older preferences; retained existing explicit blocked-storage warnings and all previously saved URLs.
+- 2026-12-17: Added 14-day retention to both browser libraries and the local metadata archive, while preserving bookmarks and the existing 72-hour fresh RSS window.

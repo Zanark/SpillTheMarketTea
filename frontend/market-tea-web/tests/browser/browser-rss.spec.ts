@@ -304,6 +304,32 @@ test("unread library survives replacement, reload and RSS expiry; only explicit 
   await expect(page.getByRole("heading", { name: "That's this response.", exact: true })).toBeVisible();
 });
 
+test("two-week expiry deletes the retained story but preserves its saved source link", async ({ page }) => {
+  const published = new Date(Date.now() - 3_600_000);
+  await routeFeeds(page, feedUrl => feedUrl === RSS_SOURCES[0].url
+    ? xml(item({ date: published.toUTCString() })) : xml(""));
+  await page.goto("./");
+  await expect(page.locator(".swipe-story h2")).toHaveText(title);
+  await page.getByRole("button", { name: `Save ${title}`, exact: true }).click();
+  const stored = () => page.evaluate(() => new Promise<unknown>((resolve, reject) => {
+    const open = indexedDB.open("market-tea.reading-library.v1", 1);
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction("stories");
+      const request = tx.objectStore("stories").getAll();
+      tx.oncomplete = () => { db.close(); resolve(request.result); };
+      tx.onabort = () => { db.close(); reject(tx.error); };
+    };
+  }));
+  await expect.poll(stored).toEqual([expect.objectContaining({ story: expect.objectContaining({ id: articleUrl }) })]);
+  await page.clock.setFixedTime(published.getTime() + 14 * 86_400_000 + 1000);
+  await page.goto("./saved/");
+  await expect(page.getByRole("link", { name: "Open original www.livemint.com" })).toHaveAttribute("href", articleUrl);
+  await expect(page.getByRole("heading", { name: title })).toHaveCount(0);
+  await expect.poll(stored).toEqual([]);
+});
+
 test("share copies attributed original-source content and exposes a manual copy on failure", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "share", { configurable: true, value: undefined });

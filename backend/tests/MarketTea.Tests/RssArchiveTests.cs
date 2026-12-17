@@ -149,9 +149,9 @@ public sealed class RssArchiveTests
         };
         try
         {
-            using (var archive = new JsonStoryArchive(path))
+            using (var archive = new JsonStoryArchive(path, new FixedClock()))
                 await archive.SaveAsync(new NewsSnapshot([article], Now, 0), CancellationToken.None);
-            using var reopened = new JsonStoryArchive(path);
+            using var reopened = new JsonStoryArchive(path, new FixedClock());
             var stored = await reopened.FindAsync(article.Url.AbsoluteUri, CancellationToken.None);
             Assert.NotNull(stored);
             Assert.Equal(Now, stored.ReceivedAt);
@@ -180,7 +180,35 @@ public sealed class RssArchiveTests
         finally { directory.Delete(recursive: true); }
     }
 
-    private sealed class FixedClock : TimeProvider { public override DateTimeOffset GetUtcNow() => Now; }
+    [Fact]
+    public async Task Archive_prunes_expired_publications_without_removing_the_cutoff_or_undated_recent_records()
+    {
+        var directory = Directory.CreateTempSubdirectory("market-tea-retention-test-");
+        var path = Path.Combine(directory.FullName, "archive.json");
+        var clock = new FixedClock { Current = Now.AddDays(-1) };
+        var expired = new SourceArticle("Expired", new("https://example.com/old"), Now) { PublishedAt = Now.AddDays(-14).AddSeconds(-1) };
+        var boundary = new SourceArticle("Boundary", new("https://example.com/boundary"), Now) { PublishedAt = Now.AddDays(-14) };
+        var undated = new SourceArticle("Undated", new("https://example.com/undated"), Now.AddDays(-2));
+        try
+        {
+            using (var archive = new JsonStoryArchive(path, clock))
+                await archive.SaveAsync(new([expired, boundary, undated], clock.Current, 0), default);
+            clock.Current = Now;
+            using var reopened = new JsonStoryArchive(path, clock);
+            Assert.Null(await reopened.FindAsync(expired.Url.AbsoluteUri, default));
+            Assert.NotNull(await reopened.FindAsync(boundary.Url.AbsoluteUri, default));
+            await reopened.SaveAsync(new([expired], Now, 0), default);
+            Assert.NotNull(await reopened.FindAsync(undated.Url.AbsoluteUri, default));
+            Assert.DoesNotContain(expired.Url.AbsoluteUri, await File.ReadAllTextAsync(path));
+        }
+        finally { directory.Delete(recursive: true); }
+    }
+
+    private sealed class FixedClock : TimeProvider
+    {
+        public DateTimeOffset Current { get; set; } = Now;
+        public override DateTimeOffset GetUtcNow() => Current;
+    }
     private sealed class FeedHandler(string body, bool failCompanies = false) : HttpMessageHandler
     {
         private int requests;

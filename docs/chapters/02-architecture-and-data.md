@@ -164,6 +164,10 @@ occurs. Fetch-to-archive persistence completes before current news is returned.
 
 Saved detail lookup only reads stored records; it never fetches a supplied URL.
 Archive copies retain their original receipt and are explicitly not current.
+The archive physically removes records older than 14 days on access, using
+publisher publication time or first observation when no publication time is
+available. Reopening or fetching the same story does not extend a known
+publication date. A record exactly 14 days old is still eligible.
 Older archived RSS records outside the Indian rules cannot appear as Indian
 coverage. Missing/evicted records keep their saved original links. This is bounded
 prototype persistence, not PostgreSQL, account sync, backup, power-loss durability

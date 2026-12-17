@@ -18,7 +18,7 @@ public sealed class CopilotBatchTests
         var cachePath = Path.Combine(fixture.Root, "cache.json");
         var budgetPath = Path.Combine(fixture.Root, "must-not-be-accessed-budget.json");
         var options = fixture.Options with { Revision = "copilot-cli-1.0.124-auto-balance-v1", BudgetPath = budgetPath };
-        using var archive = new JsonStoryArchive(Path.Combine(fixture.Root, "archive.json"));
+        using var archive = new JsonStoryArchive(Path.Combine(fixture.Root, "archive.json"), fixture.Clock);
         using var cache = new JsonEditorialCache(cachePath);
         using var client = new CopilotJsonClient(options, fixture.Command);
         using var store = fixture.Store();
@@ -53,7 +53,7 @@ public sealed class CopilotBatchTests
         using var fixture = new Fixture();
         var article = fixture.Items(1)[0].Article;
         var options = fixture.Options with { Revision = "copilot-cli-1.0.124-auto-balance-v1" };
-        using var archive = new JsonStoryArchive(Path.Combine(fixture.Root, "archive.json"));
+        using var archive = new JsonStoryArchive(Path.Combine(fixture.Root, "archive.json"), fixture.Clock);
         using var cache = new JsonEditorialCache(Path.Combine(fixture.Root, "cache.json"));
         using var client = new CopilotJsonClient(options, fixture.Command);
         using var writer = new CopilotEditorialWriter(options, fixture.Command, client);
@@ -76,7 +76,7 @@ public sealed class CopilotBatchTests
         using var fixture = new Fixture();
         var article = fixture.Items(1)[0].Article;
         var options = fixture.Options with { Revision = "copilot-cli-1.0.124-auto-balance-v1" };
-        using var archive = new JsonStoryArchive(Path.Combine(fixture.Root, "archive.json"));
+        using var archive = new JsonStoryArchive(Path.Combine(fixture.Root, "archive.json"), fixture.Clock);
         using var cache = new JsonEditorialCache(Path.Combine(fixture.Root, "cache.json"));
         using var client = new CopilotJsonClient(options, fixture.Command);
         using var writer = new CopilotEditorialWriter(options, fixture.Command, client);
@@ -158,7 +158,7 @@ public sealed class CopilotBatchTests
             };
         };
         using (var client = new CopilotJsonClient(options, fixture.Command))
-        using (var archive = new JsonStoryArchive(archivePath))
+        using (var archive = new JsonStoryArchive(archivePath, fixture.Clock))
         using (var cache = new JsonEditorialCache(cachePath))
         using (var store = fixture.Store())
         using (var writer = new CopilotEditorialWriter(options, fixture.Command, client, store))
@@ -178,7 +178,7 @@ public sealed class CopilotBatchTests
             Assert.True(File.Exists(cachePath));
         }
         using (var client = new CopilotJsonClient(options, fixture.Command))
-        using (var archive = new JsonStoryArchive(archivePath))
+        using (var archive = new JsonStoryArchive(archivePath, fixture.Clock))
         using (var cache = new JsonEditorialCache(cachePath))
         using (var store = fixture.Store())
         using (var writer = new CopilotEditorialWriter(options, fixture.Command, client, store))

@@ -6,7 +6,7 @@ import { apiOrigin, fetchFeed, isStale, NewsFeed, safeSourceUrl, type Story, typ
 import { RSS_SOURCES } from "../lib/rss-sources";
 import { browserRssFeed, fetchBrowserRss, readPersonalRss, snapshotReceipt, writePersonalRss } from "../lib/browser-rss";
 import { parseRss, RSS_MAX_BYTES, type RssSnapshot } from "../lib/rss-parser";
-import { mergeLibrary, readLibrary, retainStories } from "../lib/reading-library";
+import { isExpiredStory, mergeLibrary, readLibrary, retainStories } from "../lib/reading-library";
 import { publicTeaFor } from "../lib/public-tea";
 
 type TeaState = {
@@ -133,6 +133,7 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
     });
   }, [browserOnly, persistContent]);
 
+  const expiredLibraryStory = library.some(story => isExpiredStory(story, now));
   useEffect(() => {
     mounted.current = true;
     setNow(Date.now());
@@ -205,7 +206,7 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
       if (active) setLibraryError(`The personal reading library could not be restored. Mark-as-read is disabled to protect existing history. ${failure instanceof Error ? failure.message : "Browser storage is unavailable."}`);
     }).finally(() => { if (active) setLibraryReady(true); });
     return () => { active = false; };
-  }, [browserOnly]);
+  }, [browserOnly, expiredLibraryStory]);
 
   useEffect(() => {
     if (!libraryReady || !feed || libraryError) return;
@@ -299,7 +300,7 @@ export function TeaProvider({ children }: { children: React.ReactNode }) {
     setSaved(next);
     return true;
   };
-  const allStories = useMemo(() => mergeLibrary(feed?.stories ?? [], library), [feed, library]);
+  const allStories = useMemo(() => mergeLibrary(feed?.stories ?? [], library, now), [feed, library, now]);
   const markRead = async (id: string): Promise<boolean> => {
     const story = allStories.find(item => item.id === id);
     if (!story || !libraryReady || libraryError) {

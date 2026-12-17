@@ -2,6 +2,16 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-17 - Expire the copy, not the bookmark
+
+The 72-hour feed rule already stopped older entries from arriving as fresh
+news, but it did not govern copies retained for later reading. The owner
+chose to keep the original links even when those copies expire. Both browser
+editions now drop story content after 14 days, and the local API applies the
+same cutoff to its archive. Publication time takes precedence over observation
+time so reopening an older story cannot renew it. See the
+[storage boundary](chapters/02-architecture-and-data.md) for what is deleted.
+
 ## 2026-12-17 - Explain the glass from the website backward
 
 The owner liked the glass but wanted the implementation recoverable from the

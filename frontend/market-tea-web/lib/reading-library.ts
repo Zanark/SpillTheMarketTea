@@ -5,6 +5,12 @@ type Mode = "browser" | "prepared";
 type Record = { mode: Mode; story: Story; readAt: string | null };
 export type ReadingLibrary = { stories: Story[]; read: string[] };
 
+const retentionMs = 14 * 24 * 60 * 60_000;
+
+export function isExpiredStory(story: Pick<Story, "publishedAt" | "firstSeenAt">, now: number): boolean {
+  return Date.parse(story.publishedAt ?? story.firstSeenAt) < now - retentionMs;
+}
+
 function restore(value: unknown, mode: Mode): Record {
   if (!value || typeof value !== "object" || !("mode" in value) || value.mode !== mode
     || !("story" in value) || !value.story || typeof value.story !== "object"
@@ -53,19 +59,34 @@ async function open(): Promise<IDBDatabase> {
 export async function readLibrary(mode: Mode): Promise<ReadingLibrary> {
   const db = await open();
   try {
-    const values = await new Promise<unknown[]>((resolve, reject) => {
-      const tx = db.transaction("stories", "readonly");
-      const request = tx.objectStore("stories").getAll(IDBKeyRange.bound([mode, ""], [mode, "\uffff"]));
-      tx.oncomplete = () => resolve(request.result);
-      tx.onabort = () => reject(tx.error ?? new Error("Reading-library read failed."));
+    const records = await new Promise<Record[]>((resolve, reject) => {
+      const tx = db.transaction("stories", "readwrite");
+      const store = tx.objectStore("stories");
+      const request = store.getAll(IDBKeyRange.bound([mode, ""], [mode, "\uffff"]));
+      const now = Date.now();
+      let failure: unknown;
+      let kept: Record[] = [];
+      request.onsuccess = () => {
+        try {
+          kept = request.result.map(value => restore(value, mode)).filter(record => {
+            if (!isExpiredStory(record.story, now)) return true;
+            store.delete([mode, record.story.id]);
+            return false;
+          });
+        } catch (error) { failure = error; tx.abort(); }
+      };
+      tx.oncomplete = () => resolve(kept);
+      tx.onabort = () => reject(failure ?? tx.error ?? new Error("Reading-library retention check failed."));
       tx.onerror = () => reject(tx.error ?? new Error("Reading-library read failed."));
     });
-    const records = values.map(value => restore(value, mode));
     return { stories: records.map(value => value.story), read: records.filter(value => value.readAt).map(value => value.story.id) };
   } finally { db.close(); }
 }
 
 export async function retainStories(stories: Story[], mode: Mode, markRead?: string): Promise<void> {
+  const now = Date.now();
+  if (markRead && stories.some(story => story.id === markRead && isExpiredStory(story, now)))
+    throw new Error("This story is past the 14-day retention limit.");
   const db = await open();
   try {
     await new Promise<void>((resolve, reject) => {
@@ -73,6 +94,7 @@ export async function retainStories(stories: Story[], mode: Mode, markRead?: str
       const store = tx.objectStore("stories");
       let failure: unknown;
       for (const story of stories) {
+        if (isExpiredStory(story, now)) continue;
         const request = store.get([mode, story.id]);
         request.onsuccess = () => {
           try {
@@ -90,8 +112,9 @@ export async function retainStories(stories: Story[], mode: Mode, markRead?: str
   } finally { db.close(); }
 }
 
-export function mergeLibrary(current: Story[], retained: Story[]): Story[] {
+export function mergeLibrary(current: Story[], retained: Story[], now = Date.now()): Story[] {
   const liveIds = new Set(current.map(story => story.id));
   return [...current, ...retained.filter(story => !liveIds.has(story.id)).map(story => ({ ...story, retained: true }))]
+    .filter(story => !isExpiredStory(story, now))
     .sort((a, b) => (b.publishedAt ?? b.firstSeenAt).localeCompare(a.publishedAt ?? a.firstSeenAt));
 }

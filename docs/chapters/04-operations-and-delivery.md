@@ -525,3 +525,10 @@ unapproved, and won't attach overlays to personal XML or retained stories.
 The publication window is bounded by the existing 72-hour RSS window; the
 footprint of a published Git blob remains public after the reader stops
 displaying it. No model or local API runs on Pages.
+
+Both readers erase expired story copies from their own browser reading library
+on open and when a loaded story crosses the 14-day limit. A saved URL remains
+in the bookmark list and can open the publisher's original report. Fresh RSS
+retains its stricter 72-hour window. The local API prunes its metadata archive
+on access; this is not a purge of publisher sites, Git history, or independent
+editorial job and audit artifacts.
