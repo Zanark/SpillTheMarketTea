@@ -1034,7 +1034,7 @@ Which state should the reader show? [Answer08-A2](#answer08-a2).
 Run from the candidate root, with installed frontend/build prerequisites:
 
 ```powershell
-Set-Location C:\devdesk\homedesk\SpillTheMarketTea\.local\swipe-reader-candidate
+Set-Location C:\devdesk\homedesk\SpillTheMarketTea
 .\tools\build-native.ps1
 ```
 

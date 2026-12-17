@@ -2,6 +2,16 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-17 - Return the local reader to main
+
+The redesign had already landed on GitHub `main`, but the root checkout
+lagged behind it. Its extra local commit contained the same historical review,
+journal and generated declarations already present on GitHub. The root now
+uses the shared history without publishing the local-only commit metadata.
+The archive, caches and preparation ledger moved to the root; the reader kept
+port 3101 so its browser-local saves and preferences retain the same origin.
+GitHub Pages still deploys from `main`.
+
 December 9/10 scenes have date-only precision; their within-day order is narrative,
 not a timestamped timeline.
 

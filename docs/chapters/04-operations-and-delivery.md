@@ -67,28 +67,25 @@ To use the optional local API, set `$env:NEXT_PUBLIC_API_ORIGIN` to
 `http://127.0.0.1:5100` **before** starting/building the frontend. `NEXT_PUBLIC_*`
 is public browser configuration, never a secret store.
 
-## Live redesign review lane
+## Local reader from main
 
-The owner requested a continuously current local review app. The active URL is
-**http://127.0.0.1:3101/**, served by the `design/swipe-reader` worktree at
-`C:\devdesk\homedesk\SpillTheMarketTea\.local\swipe-reader-candidate`.
+The local reader uses **http://127.0.0.1:3101/** and runs from the root
+`main` checkout at `C:\devdesk\homedesk\SpillTheMarketTea`.
 From that root, `npm run dev:review` starts Next development mode with Webpack,
 loopback binding and automatic source updates. Verify the existing URL before
 launching another process. Development indicators are hidden; runtime errors
 are not suppressed. Configuration changes can trigger a development restart.
 
-The original main checkout and its port-3100 runtime were not overwritten.
-Source, `.next` output and browser origins differ; installed ancestor packages
-are read-only shared dependencies. No installation or dependency mutation was
-performed. Use a disposable browser profile for automated checks, not the
-operator's tabs or local storage. Do not run a production build against the
-live lane's mutable output while the user is reviewing it.
+Keeping port 3101 preserves the browser origin for saved stories and preferences.
+Use a disposable browser profile for automated checks, not the operator's tabs
+or local storage. Do not run a production build against the live reader's
+mutable output.
 
 To run the browser regressions against this existing preview without starting
 another server:
 
 ```powershell
-Set-Location C:\devdesk\homedesk\SpillTheMarketTea\.local\swipe-reader-candidate
+Set-Location C:\devdesk\homedesk\SpillTheMarketTea
 $env:MARKET_TEA_TEST_ORIGIN='http://127.0.0.1:3101'
 npm run test:e2e
 ```
@@ -185,11 +182,11 @@ news as US coverage. Switching back retains Indian bookmarks and theme.
 
 ## Local news API
 
-Requirements: .NET 10 SDK. To use the current candidate's local-reader policy,
-run its API source, not the older main checkout. Open a separate terminal:
+Requirements: .NET 10 SDK. Run the API from the root checkout in a separate
+terminal:
 
 ```powershell
-Set-Location C:\devdesk\homedesk\SpillTheMarketTea\.local\swipe-reader-candidate
+Set-Location C:\devdesk\homedesk\SpillTheMarketTea
 dotnet restore MarketTea.sln --locked-mode
 dotnet run --project backend\src\MarketTea.Api --no-launch-profile --urls http://127.0.0.1:5100
 ```
@@ -215,7 +212,7 @@ initialize a missing allowance or configure an authenticated provider.
 
 No database, Docker service or migration is needed for this slice. Fetched
 metadata persists to the ignored file
-`C:\devdesk\homedesk\SpillTheMarketTea\.local\swipe-reader-candidate\backend\src\MarketTea.Api\.local\news-archive.json`.
+`C:\devdesk\homedesk\SpillTheMarketTea\backend\src\MarketTea.Api\.local\news-archive.json`.
 Do not commit, publish or casually delete it. One API process owns its lock;
 a competing process fails explicitly. Maximum retention is 1,000 fetched
 records/five MB, not unlimited saved history or power-loss-safe database storage.
