@@ -3,7 +3,7 @@
 > State: initial candidate implemented and locally hosted on port 3101;
 > the current photo/glass reader is also published and actual-target qualified
 > on Pages; physical-device/human acceptance remains a separate gate.
-> Written December 8; updated December 11, 2026. No human usability or visual acceptance is claimed.
+> Written December 8; updated December 17, 2026. No human usability or visual acceptance is claimed.
 
 ## December 11 candidate: move the controls, not the reading
 
@@ -60,6 +60,10 @@ the caption. Use an emoji when it clarifies the story, not as decoration.
 The local website must also be running. The exporter captures its actual
 masthead, preserving Times New Roman for the fixed lettering and freezing a
 different loaded cursive `tea` face for each card until all 30 have been used.
+Each PNG also blends a fresh procedural grain over the same dark-green
+gradient. The exporter draws a new seed for every card, avoids reusing
+seeds within a batch, and records the seed as `grainSeed` in the receipt.
+Re-exporting a story draws again instead of deriving its grain from its URL.
 It never fetches publisher images or requests generation. Review content and rights before
 sharing; the outputs are not part of Pages.
 

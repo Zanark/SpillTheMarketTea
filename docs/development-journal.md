@@ -2,6 +2,16 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-17 - Give every Instagram card its own grain
+
+The dark-green gradient unified the cards, but without texture variation
+the backgrounds looked copied. Rather than change the palette for every
+story, the exporter now blends a new procedural grain into the existing
+background and records its seed. Three prepared-story posters kept the
+same visual identity while showing different grain in the margins. Exporting
+the first story again changed those background pixels, too. The old drafts
+were left alone; the new previews are local and were not posted.
+
 ## 2026-12-17 - Return the local reader to main
 
 The redesign had already landed on GitHub `main`, but the root checkout

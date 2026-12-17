@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -126,8 +126,10 @@ const badgeCss = await readFile(new URL("../frontend/market-tea-web/app/stock-ba
 const template = `<!doctype html><meta charset="utf-8"><style>
 *{box-sizing:border-box}
 body{margin:0;width:1080px;height:1440px;padding:65px 84px;background:
+var(--paper-grain,none),
 radial-gradient(ellipse at 92% 63%,#273f39 0%,transparent 47%),
 radial-gradient(ellipse at 8% 0%,#243d35 0%,transparent 55%),#101c19;
+background-blend-mode:soft-light,normal,normal;background-repeat:no-repeat;
 color:#f3e7d0;font-family:"Segoe UI",sans-serif;overflow:hidden}
 header,footer,.label{font:500 19px/1.4 Consolas,monospace;letter-spacing:.12em}
 header,footer{display:flex;justify-content:space-between;align-items:center;color:#bdcbbf}
@@ -162,6 +164,7 @@ footer span:last-child{text-align:right}
 const browser = await chromium.launch({ channel: values.channel });
 const exported = [], skipped = [];
 const captions = [];
+const usedGrainSeeds = new Set();
 try {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   await page.route("**/*", (route) => route.abort());
@@ -309,6 +312,21 @@ try {
     if (!exported.length) await mkdir(output, { recursive: true });
     const file = `${String(exported.length + 1).padStart(2, "0")}-story.png`;
     const caption = file.replace(".png", "-caption.txt");
+    let grainSeed;
+    do {
+      grainSeed = randomInt(1, 2 ** 24);
+    } while (usedGrainSeeds.has(grainSeed));
+    usedGrainSeeds.add(grainSeed);
+    const grain = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".38" numOctaves="3" seed="${grainSeed}"/>
+      <feColorMatrix type="matrix" values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 0 .55"/>
+    </filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>`;
+    await page.evaluate(async (grainUrl) => {
+      const image = new Image();
+      image.src = grainUrl;
+      await image.decode();
+      document.body.style.setProperty("--paper-grain", `url("${grainUrl}")`);
+    }, `data:image/svg+xml,${encodeURIComponent(grain)}`);
     await page.screenshot({ path: join(output, file) });
     usedFonts.add(teaFont);
     const captionText = [
@@ -322,7 +340,7 @@ try {
     if (values.all) captions.push(captionText);
     else await writeFile(join(output, caption), captionText + "\n", { flag: "wx" });
     exported.push({ file, caption: values.all ? `index.html#${file.replace(".png", "")}` : caption, placement,
-      posterHeadline: title, shortPour: summary, teaFont, title: article.title, url: article.url, publisher: article.publisher,
+      posterHeadline: title, shortPour: summary, teaFont, grainSeed, title: article.title, url: article.url, publisher: article.publisher,
       publishedAt: article.publishedAt, model: receipt.model, generatedAt: receipt.generatedAt,
       marketAnalysisStatus: article.marketAnalysis?.status ?? "unavailable", group: groupStory(article), badges, badgeNote, conditions,
       publisherPhoto: article.image?.url ? "not cleared for reuse" : "not attached" });

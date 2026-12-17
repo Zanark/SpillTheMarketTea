@@ -1,5 +1,10 @@
 DEVELOPMENT LEDGER - PERPETUAL, EXCLUDED FROM FEATURE ISSUES
 
+2026-12-17 | Vary the Instagram poster grain
+Action: Keep the green base and text design, but layer seeded grayscale noise behind the copy. Draw seeds per card rather than tying the texture to a story URL.
+Evidence: Three prepared-story PNGs and a second export of the first story show different background pixels in three regions. The visual proof includes full cards and grain at export scale.
+Limits: Private preview only. No full-date export, photo reuse, reader restart, or Instagram upload; existing book and journal editions are unchanged.
+
 2026-12-11 | Portrait poster redesign after explicit visual rejection
 Action: Use the DeepSeaFoam references for hierarchy and room around the composition, not for assets. Move full Tea and source links to the caption; keep a reported short pour and a ready conditional effect on the poster.
 Evidence: Re-rendered the same rejected 1080 x 1440 story with a reviewed display headline and original illustration. Inspected both the revised proof and the overly long default headline that motivated the cover line limit. The revised caption retains the original title, all prepared paragraphs, source and conditions.
