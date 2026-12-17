@@ -2,6 +2,15 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-17 - Carry the Brief's reading rhythm into story detail
+
+Clicking a headline opened the full story using the same glass treatment,
+but the detail surface had no inner padding. Its heavy headline started at
+the edge and Share occupied a separate row. The detail card now owns its
+responsive inset, uses a Georgia headline, and groups Save and Share by the
+byline. It still scrolls as a normal page and preserves all reading modes
+and source links.
+
 ## 2026-12-17 - Expire the copy, not the bookmark
 
 The 72-hour feed rule already stopped older entries from arriving as fresh

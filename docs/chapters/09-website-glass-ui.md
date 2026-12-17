@@ -145,6 +145,7 @@ it is not an instruction to shadow every text run.
 | Reader part | Normal layout | Narrow or short behavior |
 | --- | --- | --- |
 | Brief card padding | 36px inline; block `clamp(10px, 2.5dvh, 28px)`. | 22px inline up to 600px; `10px 16px` at heights up to 650px. |
+| Detail card | `clamp(16px, 4vw, 36px)` inline; `clamp(20px, 4vw, 40px)` block. | Georgia headline `clamp(26px, 4vw, 42px)`; publisher and Save/Share row wraps independently of the headline. |
 | Opening and headline | 22px after opening; topic label has 14px separation; Georgia regular `clamp(30px, 3vw, 40px)` / `1.25`, `-.035em`, with 18px bottom margin. | 18px opening inset up to 600px; 24px headline in short Brief. |
 | Byline and photo credit | Byline wrap gap `4px 12px`; credit gap `0 12px`, 16px bottom margin, 11px/1.55, 44px link target. | Wrap cleanly; keep the link keyboard reachable instead of hiding the credit. |
 | Tea and hook | Segoe UI body, 17.1px/1.75, 18px paragraph separation; hook 24.7px/1.45. | 17.1px/1.7 and 22.8px/1.45 hook on narrow cards. |

@@ -178,7 +178,13 @@ html{scroll-padding-top:calc(var(--masthead-height) + 20px)}
 .story-image-original{display:block;height:100%;min-height:44px}
 .story-image-original:focus-visible{outline:2px solid var(--blue);outline-offset:-3px}
 .story-backdrop img{--photo-fade:linear-gradient(to bottom,transparent,rgb(0 0 0 / .06) 4%,rgb(0 0 0 / .22) 8%,rgb(0 0 0 / .5) 12%,rgb(0 0 0 / .78) 16%,rgb(0 0 0 / .94) 20%,#000 24%,#000 55%,rgb(0 0 0 / .94) 62%,rgb(0 0 0 / .78) 69%,rgb(0 0 0 / .5) 77.5%,rgb(0 0 0 / .22) 86%,rgb(0 0 0 / .06) 94%,transparent),linear-gradient(to right,transparent,rgb(0 0 0 / .15) 2%,rgb(0 0 0 / .5) 4%,rgb(0 0 0 / .85) 6%,#000 8%,#000 92%,rgb(0 0 0 / .85) 94%,rgb(0 0 0 / .5) 96%,rgb(0 0 0 / .15) 98%,transparent);display:block;width:100%;height:100%;object-fit:contain;object-position:top;filter:brightness(.8);-webkit-mask-image:var(--photo-fade);mask-image:var(--photo-fade);-webkit-mask-composite:source-in;mask-composite:intersect}
-.article-main .story-scene>article{position:relative;display:flow-root;background:var(--surface)}
+.article-main .story-scene>article{position:relative;display:flow-root;padding:clamp(20px,4vw,40px) clamp(16px,4vw,36px);background:var(--surface)}
+.article-main .article-header{margin:0 0 12px}
+.article-main .article-header h1{font-family:Georgia,serif;font-size:clamp(26px,4vw,42px);font-weight:400;line-height:1.18;letter-spacing:-.035em;margin:10px 0 16px}
+.article-main .article-meta{align-items:center;flex-wrap:wrap;gap:8px 16px}
+.article-actions{display:flex;align-items:center;gap:8px}
+.article-actions .share-story{margin:0}
+.article-actions button{min-height:44px}
 @supports(backdrop-filter:blur(18px)){.article-main .story-scene>article{background:var(--reader-glass);-webkit-backdrop-filter:blur(24px) saturate(.9) var(--reader-photo-tone,brightness(1));backdrop-filter:blur(24px) saturate(.9) var(--reader-photo-tone,brightness(1))}}
 .story-image-link{display:inline-flex;align-items:center;min-height:44px;color:var(--blue)}
 .story-image-credit{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;margin:0 0 16px;color:var(--muted);font-size:11px;line-height:1.55;overflow-wrap:anywhere}

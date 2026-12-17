@@ -39,8 +39,16 @@ export function StoryReader() {
   return <main id="main-content" className="reader-main article-main">
     <Link href="/" className="back-link"><ArrowLeft size={16} /> Back to The Brief</Link>
     <SourceStatus compact />
-    <StoryBackdrop story={story}>{imageCredit => <article key={story.id}><header className="article-header"><StockBadges story={story} /><span className={`topic-label topic-${story.topic.toLowerCase()}`}>{story.topic}</span><h1>{story.title}</h1><div className="article-meta"><span>{story.publisher ?? story.domain}<small>{storyTime(story)}</small></span><SaveButton story={story} /></div></header>
-      <ShareStory story={story} />
+    <StoryBackdrop story={story}>{imageCredit => <article key={story.id}>
+      <header className="article-header">
+        <StockBadges story={story} />
+        <span className={`topic-label topic-${story.topic.toLowerCase()}`}>{story.topic}</span>
+        <h1>{story.title}</h1>
+        <div className="article-meta">
+          <span>{story.publisher ?? story.domain}<small>{storyTime(story)}</small></span>
+          <div className="article-actions"><SaveButton story={story} /><ShareStory story={story} /></div>
+        </div>
+      </header>
       {imageCredit}
       {story.archived && <p className="evidence-notice">Local archive copy, not current news. Source last observed {formatTime(story.firstSeenAt)}. Reopening does not refresh its source receipt.</p>}
       {story.retained && !story.archived && <p className="evidence-notice">Earlier personal copy, not current news. Source last observed {formatTime(story.firstSeenAt)}.</p>}

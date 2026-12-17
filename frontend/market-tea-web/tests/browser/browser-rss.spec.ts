@@ -304,6 +304,30 @@ test("unread library survives replacement, reload and RSS expiry; only explicit 
   await expect(page.getByRole("heading", { name: "That's this response.", exact: true })).toBeVisible();
 });
 
+test("opening a Brief headline keeps a padded detail card with readable type and actions", async ({ page }) => {
+  await routeFeeds(page, feedUrl => feedUrl === RSS_SOURCES[0].url ? xml(item()) : xml(""));
+  await page.goto("./");
+  await page.locator(".swipe-story").getByRole("link", { name: title, exact: true }).click();
+  const article = page.locator(".article-main article");
+  const heading = article.getByRole("heading", { name: title, exact: true });
+  await expect(heading).toBeVisible();
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const geometry = await heading.evaluate(el => {
+      const card = el.closest("article")!.getBoundingClientRect();
+      const title = el.getBoundingClientRect();
+      return { left: title.left - card.left, right: card.right - title.right,
+        font: getComputedStyle(el).fontFamily, fits: document.documentElement.scrollWidth <= innerWidth };
+    });
+    expect(geometry.left).toBeGreaterThanOrEqual(16);
+    expect(geometry.right).toBeGreaterThanOrEqual(16);
+    expect(geometry.font).toContain("Georgia");
+    expect(geometry.fits).toBe(true);
+    await expect(article.getByRole("button", { name: "Share story" })).toBeVisible();
+    await expect(article.getByRole("tab", { name: "Investor Mode" })).toBeVisible();
+  }
+});
+
 test("two-week expiry deletes the retained story but preserves its saved source link", async ({ page }) => {
   const published = new Date(Date.now() - 3_600_000);
   await routeFeeds(page, feedUrl => feedUrl === RSS_SOURCES[0].url
