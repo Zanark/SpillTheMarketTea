@@ -2,6 +2,15 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-17 - Give the Instagram footer half the room
+
+The footer still advertised text already available in the caption. The
+owner asked to remove that reminder and keep only a smaller educational
+disclaimer. Removing the rule and dropping the disclaimer closer to the
+edge cut the reserved area from roughly 102 to 50 pixels. On the new
+Gadkari proof, the extra room lets the conditional stock note fit below
+all three Tea paragraphs without clipping.
+
 ## 2026-12-17 - Put the Tea on the poster, not just in the caption
 
 The Gadkari story made the mismatch easy to see: the reader showed the

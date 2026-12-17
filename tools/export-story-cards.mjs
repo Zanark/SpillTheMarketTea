@@ -130,9 +130,9 @@ radial-gradient(ellipse at 92% 63%,#273f39 0%,transparent 47%),
 radial-gradient(ellipse at 8% 0%,#243d35 0%,transparent 55%),#101c19;
 background-blend-mode:soft-light,normal,normal;background-repeat:no-repeat;
 color:#f3e7d0;font-family:"Segoe UI",sans-serif;overflow:hidden}
-header,footer,.label{font:500 19px/1.4 Consolas,monospace;letter-spacing:.12em}
-header,footer{display:flex;justify-content:space-between;align-items:center;color:#bdcbbf}
-header{border-bottom:1px solid #bdcbbf44;padding-bottom:24px}
+header,.label{font:500 19px/1.4 Consolas,monospace;letter-spacing:.12em}
+header{display:flex;justify-content:space-between;align-items:center;color:#bdcbbf;
+border-bottom:1px solid #bdcbbf44;padding-bottom:24px}
 header img{display:block;width:360px;height:auto}
 main{position:relative;margin-top:95px;overflow-wrap:anywhere}
 .label{color:#e7c68e;text-transform:uppercase}
@@ -151,8 +151,8 @@ section::before{content:"";display:block;width:68px;height:2px;background:#cda36
 .tea-copy p:first-of-type{font-weight:600}
 aside{margin-top:42px;max-width:680px}
 aside p{font-size:27px}
-footer{position:absolute;bottom:56px;left:84px;right:84px;letter-spacing:.04em;padding-top:18px;border-top:1px solid #bdcbbf44}
-footer span:last-child{text-align:right}
+footer{position:absolute;bottom:28px;left:84px;color:#bdcbbf;
+font:500 16px/1.35 Consolas,monospace;letter-spacing:.04em}
 .compact main{margin-top:60px}
 .compact h1{margin-bottom:26px}
 .compact p{font-size:30px}
@@ -160,7 +160,7 @@ footer span:last-child{text-align:right}
 .compact aside p{font-size:25px}
 </style><header><img id="wordmark" alt="The Market Tea"><span>INDIA / FRESH BREW</span></header>
 <main><div class="label" id="source"></div><h1></h1><div class="badge-block" hidden><div class="badges" aria-label="Related instruments"></div><small class="badge-note"></small></div><section><div class="label"></div></section><aside hidden><div class="label">Conditional stock effect</div></aside></main>
-<footer><span>EDUCATIONAL / NOT INVESTMENT ADVICE</span><span>FULL TEA &amp; SOURCE IN CAPTION</span></footer>`;
+<footer>EDUCATIONAL / NOT INVESTMENT ADVICE</footer>`;
 
 const browser = await chromium.launch({ channel: values.channel });
 const exported = [], skipped = [];

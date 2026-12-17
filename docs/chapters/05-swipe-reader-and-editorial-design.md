@@ -47,6 +47,8 @@ original headline, source link and any ready conditional stock effects. The
 poster can show the first ready condition if it fits after the Tea. An unavailable analysis does not
 mean a stock is unaffected: the receipt preserves its status and the image
 does not substitute an effect.
+The image footer contains only a small educational disclaimer. Source
+links and the complete caption remain in the export, not in the footer.
 
 Run `node tools/export-story-cards.mjs --channel msedge` from the repository
 root while the prepared API is running. It creates a new ignored review
