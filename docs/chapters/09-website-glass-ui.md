@@ -152,7 +152,9 @@ it is not an instruction to shadow every text run.
 | Explanation typography | Justify `p`, `dd`, and `blockquote` in the panel, normal last-line alignment and auto hyphenation. The impact separator gets a 16px top inset. | Never justify labels, headings, buttons, or tabs. Test actual long words and zoom. |
 | Three mode tabs | Equal columns, 8px gap, minimum 44px per control, 14px label, 2px selected underline, visible inset focus. | 12px labels in narrow/short states; preserve targets, not just visible text. |
 
-Keep the badge rail's geometry stable before the title. The badges have
+Reserve a minimum space for one badge row before the title. When badges
+do not fit, the group grows vertically so every badge stays accessible
+without horizontal scrolling. The source note follows the last row. The badges have
 square edges, directional ink, modest shadow, a top highlight and glow;
 they are not miniature blur panels. The compact context line preserves
 access to details without repeating them in each badge. Story actions use

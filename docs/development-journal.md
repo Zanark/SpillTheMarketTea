@@ -2,6 +2,13 @@
 
 > Causal public engineering history. Private conversation and credentials excluded.
 
+## 2026-12-17 - Let stock badges wrap instead of scrolling sideways
+
+A crowded badge row made readers drag sideways to see every issuer. The
+owner chose wrapping instead. The Brief still reserves space for a single
+row, but extra rows push the source note and headline down instead of
+clipping buttons or creating a horizontal scrollbar.
+
 ## 2026-12-17 - Carry the Brief's reading rhythm into story detail
 
 Clicking a headline opened the full story using the same glass treatment,

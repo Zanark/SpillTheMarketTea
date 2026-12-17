@@ -110,11 +110,15 @@ test("direct RSS renders compact sourced badges with one note below them", async
   const note = opening.locator(".stock-badge-note");
   await expect(note).toHaveText("Group decline; individual moves not stated");
   const geometry = await opening.evaluate(element => ({
+    rows: new Set(Array.from(element.querySelectorAll<HTMLElement>(".stock-badge"), badge => badge.offsetTop)).size,
+    overflow: getComputedStyle(element.querySelector(".stock-badges")!).overflowX,
     railBottom: element.querySelector(".stock-badges")!.getBoundingClientRect().bottom,
     noteTop: element.querySelector(".stock-badge-note")!.getBoundingClientRect().top,
     noteBottom: element.querySelector(".stock-badge-note")!.getBoundingClientRect().bottom,
     headlineTop: element.querySelector("h2")!.getBoundingClientRect().top,
   }));
+  expect(geometry.rows).toBeGreaterThan(1);
+  expect(geometry.overflow).toBe("visible");
   expect(geometry.noteTop).toBeGreaterThanOrEqual(geometry.railBottom);
   expect(geometry.noteBottom).toBeLessThan(geometry.headlineTop);
   await opening.getByRole("button", { name: /^Titan Company:/ }).click();

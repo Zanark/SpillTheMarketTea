@@ -760,7 +760,7 @@ test("square glowing instrument badges keep independent arrows above news in eve
 });
 
 for (const width of [1280, 320]) {
-  test(`stock badges keep the Brief header aligned at ${width}px`, async ({ page }) => {
+  test(`stock badges wrap without horizontal scrolling at ${width}px`, async ({ page }) => {
     test.skip(!apiMode, "Local stock metadata requires the backend origin.");
     await page.setViewportSize({ width, height: 900 });
     const stocks = [
@@ -798,22 +798,29 @@ for (const width of [1280, 320]) {
       await page.getByRole("button", { name: "Next story", exact: true }).click();
       await expect(page.locator(".swipe-story")).not.toHaveAttribute("data-story-id", previous!);
       await expect(opening.locator(".stock-badge")).toHaveCount(count);
-      expect(await geometry()).toEqual(original);
+      if (count === 1 || width === 1280) expect(await geometry()).toEqual(original);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
     const rail = opening.locator(".stock-badges");
+    const wrapped = await rail.evaluate(element => ({
+      rows: new Set(Array.from(element.children, badge => (badge as HTMLElement).offsetTop)).size,
+      overflow: element.scrollWidth > element.clientWidth,
+      scrollMode: getComputedStyle(element).overflowX,
+    }));
+    expect(wrapped).toEqual({ rows: width === 320 ? 2 : 1, overflow: false, scrollMode: "visible" });
+    const beforeExpansion = await geometry();
     await opening.getByRole("button", { name: /HDFC Bank:/ }).focus();
     if (width === 320) {
-      expect(await rail.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+      expect(await rail.evaluate(element => element.scrollLeft)).toBe(0);
       const last = await opening.locator(".stock-badge").last().boundingBox();
       const bounds = await rail.boundingBox();
       expect(last!.x + last!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width);
     }
     await page.keyboard.press("Enter");
     await expect(opening.locator(".impact-explanation")).toBeVisible();
-    expect((await geometry()).headline).toBe(original.headline);
+    expect((await geometry()).headline).toBe(beforeExpansion.headline);
     await page.keyboard.press("Enter");
-    expect(await geometry()).toEqual(original);
+    expect(await geometry()).toEqual(beforeExpansion);
     await rail.scrollIntoViewIfNeeded();
     const bounds = await rail.boundingBox();
     const activeStory = await page.locator(".swipe-story").getAttribute("data-story-id");
